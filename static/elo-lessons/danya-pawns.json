@@ -1,0 +1,176 @@
+{
+  "id": "danya-pawns",
+  "name": "Pawn structures",
+  "side": "w",
+  "tiers": [
+    {
+      "elo": 0, "name": "Beginner",
+      "hook": "Open or closed? Read the centre first",
+      "takeaway": "Pawns can't move backward, so every pawn move changes the position for good. Open centre: develop fast and put your rooks on the open files. Closed centre: the fight moves to the wings, and plans matter more than single moves.",
+      "sources": [
+        { "title": "Grandmaster Explains How To Handle Closed Chess Positions", "url": "https://youtu.be/hetJTjwGt3A?t=195", "label": "3:15" },
+        { "title": "Grandmaster Explains How To Handle Closed Chess Positions", "url": "https://youtu.be/hetJTjwGt3A?t=1409", "label": "23:29" },
+        { "title": "Mastering Positional Chess", "url": "https://youtu.be/NKBbyDDzzmw?t=1059", "label": "17:39" }
+      ],
+      "scenes": [
+        {
+          "title": "An open centre",
+          "fen": "r4rk1/ppp2ppp/2n5/2b5/2B5/2N5/PPP2PPP/R4RK1 w - - 0 1",
+          "steps": [
+            { "who": "student", "say": "Both centre pawns are gone on both sides. Does that change how I should play?" },
+            { "who": "coach", "say": "A lot. With no pawns in the middle the d- and e-files are open roads. Pieces move freely, so the side whose pieces get to the roads first takes over. Think of a highway with no traffic: speed and coordination win.", "marks": ["d1", "d8", "e1", "e8"] },
+            { "who": "coach", "say": "You have two rooks still sitting at home. Pick the move that fits an open position.", "quiz": { "kind": "choice", "prompt": "White to play", "options": [
+              { "t": "1.Rad1, a rook onto the open d-file", "ok": true, "why": "Right. A rook on an open file reaches all the way to Black's camp. Stockfish rates it about level with its own top choices." },
+              { "t": "1.h3, a safe little pawn move", "ok": false, "why": "It doesn't lose anything, but it doesn't use the open file either. In open positions a quiet move gives your opponent the first claim on the road." },
+              { "t": "1.Rab1, guard the b-pawn", "ok": false, "why": "The b-pawn isn't attacked. The rook moves sideways and still has no open file to work on." }
+            ] } },
+            { "who": "coach", "say": "Black will answer by putting a rook on the same file, and the fight is about who controls it. That's the open game: tempo, files and tactics." }
+          ]
+        },
+        {
+          "title": "A centre that locks for good",
+          "steps": [
+            { "who": "coach", "say": "Now the opposite. This is a King's Indian. Watch White's last pawn move.", "play": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5", "marks": ["d5", "e5"] },
+            { "who": "student", "say": "It just chased the knight. Why is that a big deal?" },
+            { "who": "coach", "say": "Because it can never be undone. The pawns on d5, e4, d6 and e5 now block each other, so neither side can break through the middle. Naroditsky's point in his closed-positions lesson: a pawn push decides whether the position opens or stays shut, so ask which one you want before you push.", "arrows": [["d5", "d6", "bad"], ["e5", "e4", "bad"]] },
+            { "who": "coach", "say": "So what kind of centre is this now?", "quiz": { "kind": "choice", "prompt": "The centre is...", "options": [
+              { "t": "Closed. The pawns block each other.", "ok": true, "why": "Right. Pieces can't use the middle, so the game will be decided on the wings. The next level shows which wing." },
+              { "t": "Open. There are open files.", "ok": false, "why": "There are no open files at all. Every file still has pawns on it, and the d- and e-pawns are jammed." }
+            ] } },
+            { "who": "coach", "say": "In a closed position you don't win by speed. Naroditsky's advice is to look at squares: you get in through weak squares on the side, not through the centre, like climbing a wall by grabbing the rocks that stick out." }
+          ]
+        }
+      ],
+      "drills": [
+        { "name": "Lock the centre", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5" }
+      ]
+    },
+    {
+      "elo": 850, "name": "Improver",
+      "hook": "Play where your pawn chain points",
+      "takeaway": "A pawn chain is an arrow. Attack on the side it points to, and break it at its base, the back pawn that holds the others up. In closed centres both sides often race on opposite wings, so count who gets there first.",
+      "sources": [
+        { "title": "Mastering Positional Chess", "url": "https://youtu.be/NKBbyDDzzmw?t=1059", "label": "17:39" },
+        { "title": "Grandmaster Explains How To Handle Closed Chess Positions", "url": "https://youtu.be/hetJTjwGt3A?t=65", "label": "1:05" }
+      ],
+      "scenes": [
+        {
+          "title": "Which wing is yours?",
+          "steps": [
+            { "who": "coach", "say": "Same King's Indian, one move later. Black's knight has stepped back to e7.", "play": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7" },
+            { "who": "coach", "say": "Look at White's pawns: c4, d5 and e4. They lean toward the queenside. Black's d6 and e5 lean toward the kingside. Each chain is an arrow, and it points at the side where its owner has more space.", "arrows": [["e4", "d5", "good"], ["d6", "e5", "bad"]] },
+            { "who": "student", "say": "So I should attack on the queenside even though Black's king is on the other side?" },
+            { "who": "coach", "say": "Yes. You attack where you have space, and the target is Black's pawns, not the king. Pick White's plan.", "quiz": { "kind": "choice", "prompt": "White to play", "options": [
+              { "t": "9.b4, then c4-c5 on the queenside", "ok": true, "why": "Right. This is the Bayonet Attack, and Stockfish's first choice here. The c5 push will hit d6, the base of Black's chain." },
+              { "t": "9.g4, go after the king", "ok": false, "why": "This opens your own king. Black simply takes it: 9...Nxg4 or 9...Bxg4, and Stockfish gives Black nearly two pawns." },
+              { "t": "9.Bd2, develop and wait", "ok": false, "why": "Not a mistake, but it has no target. In closed positions a move without a plan lets the other side's attack arrive first." }
+            ] } },
+            { "who": "coach", "say": "Watch the queenside open up after b4.", "play": "b4 a5 bxa5 Rxa5", "arrows": [["c4", "c5", "good"]] }
+          ]
+        },
+        {
+          "title": "The race on opposite wings",
+          "steps": [
+            { "who": "coach", "say": "In the main line White goes Ne1 and Be3, and Black does the mirror image: knight back, then ...f5, the break that points at e4, the base of White's chain.", "play": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 Ne1 Nd7 Be3 f5 f3 f4 Bf2 g5", "arrows": [["g5", "g4", "bad"], ["f4", "f3", "bad"]] },
+            { "who": "student", "say": "Black's pawns are pouring toward my king. Should I defend over there?" },
+            { "who": "coach", "say": "Your job is to be faster on your own wing. Rook to c1, then c4-c5, aimed at d6. Stockfish calls it close to level, with a small edge for White, which is the point: two attacks, and whoever arrives first decides it.", "play": "Rc1 Ng6 c5", "arrows": [["c5", "d6", "good"]] },
+            { "who": "coach", "say": "Naroditsky's tip for these positions: you get in through squares and files near the side you're attacking. When your opponent pushes pawns in front of their king, those pawns become hooks you can hit with a pawn of your own to open a file." }
+          ]
+        }
+      ],
+      "drills": [
+        { "name": "The Bayonet", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 b4 a5 bxa5 Rxa5" },
+        { "name": "The race", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 Ne1 Nd7 Be3 f5 f3 f4 Bf2 g5 Rc1 Ng6 c5" }
+      ]
+    },
+    {
+      "elo": 1900, "name": "Club player",
+      "hook": "Passed pawns: the decoy and the checkpoint",
+      "takeaway": "A passed pawn has no enemy pawn in front of it or beside it. An outside passer is a decoy: keep it back, walk your king to their pawns, and push it only when you need their king to leave. A protected passer looks after itself, so your king is free to go hunting.",
+      "sources": [
+        { "title": "Understanding Passed Pawns | Principles of Chess Endgames", "url": "https://youtu.be/W0Lw4ox_n_M?t=158", "label": "2:38" },
+        { "title": "Understanding Passed Pawns | Principles of Chess Endgames", "url": "https://youtu.be/W0Lw4ox_n_M?t=1359", "label": "22:39" },
+        { "title": "Understanding Passed Pawns | Principles of Chess Endgames", "url": "https://youtu.be/W0Lw4ox_n_M?t=1475", "label": "24:35" }
+      ],
+      "scenes": [
+        {
+          "title": "The outside passer",
+          "fen": "8/4kppp/8/8/P7/8/4KPPP/8 w - - 0 1",
+          "steps": [
+            { "who": "student", "say": "Material is level, three pawns each on the kingside, and I have the a-pawn. Is that really winning?" },
+            { "who": "coach", "say": "Stockfish says clearly winning. The a-pawn is far from everything else, so Black's king has to go and stop it. Naroditsky calls it one of the greatest assets in an endgame.", "marks": ["a4"] },
+            { "who": "coach", "say": "Pick the plan.", "quiz": { "kind": "choice", "prompt": "White to play", "options": [
+              { "t": "1.Kf3, walk toward Black's pawns", "ok": true, "why": "Right. The a-pawn is the decoy. While Black's king goes after it, your king eats the kingside." },
+              { "t": "1.a5, run with the pawn", "ok": false, "why": "Stockfish still wins here, but this is the habit to unlearn. Every push brings the pawn closer to Black's king, so the decoy drags it less far. Naroditsky's rule: outside passers often shouldn't be pushed." },
+              { "t": "1.Kd3, guard the a-pawn", "ok": false, "why": "Also still winning, but your king follows Black's king to the side that doesn't matter. The pawn needs no guard. Its job is to be chased." }
+            ] } },
+            { "who": "coach", "say": "Watch the trade. White pushes the a-pawn only once Black's king is close, to keep pulling it away. Then White's king walks into the kingside.", "play": "Kf3 Kd6 h4 Kc5 Ke4 Kc6 a5 Kb5 Kd5 h5 Kd6 f6 f4 Kxa5 Ke7 f5 Kf8 Kb5 Kxg7", "arrows": [["g7", "h6", "good"]] }
+          ]
+        },
+        {
+          "title": "The protected passer",
+          "fen": "8/6pp/3k4/2pP4/2P5/4K3/6PP/8 w - - 0 1",
+          "steps": [
+            { "who": "coach", "say": "Your d5 pawn is passed and protected by c4. Naroditsky likens a protected passer to a video-game checkpoint: it looks after itself, and you can always come back to it.", "marks": ["d5", "c4"] },
+            { "who": "student", "say": "So Black's king is stuck in front of it?" },
+            { "who": "coach", "say": "Exactly. It can't take d5, and if it wanders off the pawn runs. That leaves your king free. Send it to the kingside.", "quiz": { "kind": "move", "answer": "Ke4", "hint": "A king move toward the centre and the kingside pawns.", "hit": "Right. Stockfish's first choice. Your king heads for g7 and h7." } },
+            { "who": "coach", "say": "Black tries to grab c4 in return, but by then the d-pawn is too fast.", "play": "g6 Kf4 g5+ Kxg5 Ke5 g4 Kd4 d6 Kxc4 d7", "arrows": [["d7", "d8", "good"]] }
+          ]
+        }
+      ],
+      "drills": [
+        { "name": "Decoy and eat", "fen": "8/4kppp/8/8/P7/8/4KPPP/8 w - - 0 1", "moves": "Kf3 Kd6 h4 Kc5 Ke4 Kc6 a5 Kb5 Kd5 h5 Kd6 f6 f4 Kxa5 Ke7 f5 Kf8 Kb5 Kxg7" },
+        { "name": "Checkpoint", "fen": "8/6pp/3k4/2pP4/2P5/4K3/6PP/8 w - - 0 1", "moves": "Ke4 g6 Kf4 g5+ Kxg5 Ke5 g4 Kd4 d6 Kxc4 d7" }
+      ]
+    },
+    {
+      "elo": 2350, "name": "Expert",
+      "hook": "Breakthroughs: sacrifice pawns to make a queen",
+      "takeaway": "A breakthrough is a pawn sacrifice that creates a passed pawn or improves your structure. Strip the position down to the pawns involved, then check every push, because the natural one can lose while the right one wins.",
+      "sources": [
+        { "title": "Pawn Breakthroughs | Principles of Chess Endgames", "url": "https://youtu.be/iyl_vVXeFuI?t=63", "label": "1:03" },
+        { "title": "Pawn Breakthroughs | Principles of Chess Endgames", "url": "https://youtu.be/iyl_vVXeFuI?t=258", "label": "4:18" },
+        { "title": "Pawn Breakthroughs | Principles of Chess Endgames", "url": "https://youtu.be/iyl_vVXeFuI?t=1129", "label": "18:49" }
+      ],
+      "scenes": [
+        {
+          "title": "Three against three",
+          "fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1",
+          "steps": [
+            { "who": "student", "say": "Three pawns each, all blocked. That has to be a draw." },
+            { "who": "coach", "say": "It's the most famous breakthrough there is. Both kings are far away, so if one pawn gets through, it queens. Naroditsky's definition is the one to hold on to: a sacrifice that creates a passed pawn.", "marks": ["a5", "b5", "c5"] },
+            { "who": "coach", "say": "Three pushes are possible. Only one wins, and Stockfish says the other two lose.", "quiz": { "kind": "move", "answer": "b6", "hint": "Sacrifice the middle pawn.", "hit": "Right. Whichever pawn takes, the pawn beside the gap breaks through." } },
+            { "who": "coach", "say": "If 1...axb6, then 2.c6! and the a-pawn walks in.", "play": "axb6 c6 bxc6 a6", "arrows": [["a6", "a8", "good"]] }
+          ]
+        },
+        {
+          "title": "The other capture, and the wrong push",
+          "fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1",
+          "steps": [
+            { "who": "coach", "say": "1...cxb6 is the mirror image: 2.a6! and the c-pawn goes through.", "play": "b6 cxb6 a6 bxa6 c6", "arrows": [["c6", "c8", "good"]] },
+            { "who": "student", "say": "Couldn't I start with 1.a6 or 1.c6 instead?" },
+            { "who": "coach", "say": "No. After 1.a6 bxa6 or 1.c6 bxc6 nothing breaks through, Black's king walks over and eats your pawns, and Stockfish gives Black a winning game. And with Black to move in the start position, 1...b6! shuts the door and it's a draw. That's Naroditsky's point: check every breakthrough before you push, because the obvious one can be the losing one." }
+          ]
+        }
+      ],
+      "drills": [
+        { "name": "Breakthrough, a-file", "fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1", "moves": "b6 axb6 c6 bxc6 a6" },
+        { "name": "Breakthrough, c-file", "fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1", "moves": "b6 cxb6 a6 bxa6 c6" }
+      ]
+    }
+  ],
+  "checks": [
+    { "name": "Rad1 is a fine move in the open centre", "fen": "r4rk1/ppp2ppp/2n5/2b5/2B5/2N5/PPP2PPP/R4RK1 w - - 0 1", "moves": "Rad1", "eval": 0 },
+    { "name": "Bayonet 9.b4 is good for White", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 b4", "eval": 0.7 },
+    { "name": "9.g4 loses material", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 g4", "max": -1.2 },
+    { "name": "Race after c5 is about level", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 Ne1 Nd7 Be3 f5 f3 f4 Bf2 g5 Rc1 Ng6 c5", "eval": 0.2 },
+    { "name": "Outside passer: Kf3 wins", "fen": "8/4kppp/8/8/P7/8/4KPPP/8 w - - 0 1", "moves": "Kf3", "min": 4 },
+    { "name": "Outside passer: a5 also wins", "fen": "8/4kppp/8/8/P7/8/4KPPP/8 w - - 0 1", "moves": "a5", "min": 4 },
+    { "name": "Outside passer: Kd3 also wins", "fen": "8/4kppp/8/8/P7/8/4KPPP/8 w - - 0 1", "moves": "Kd3", "min": 4 },
+    { "name": "Protected passer: Ke4 wins", "fen": "8/6pp/3k4/2pP4/2P5/4K3/6PP/8 w - - 0 1", "moves": "Ke4", "min": 5 },
+    { "name": "Breakthrough 1.b6 wins", "fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1", "moves": "b6", "min": 5 },
+    { "name": "1.a6 loses", "fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1", "moves": "a6", "max": -5 },
+    { "name": "1.c6 loses", "fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1", "moves": "c6", "max": -5 },
+    { "name": "Black to move: 1...b6 draws", "fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 b - - 0 1", "moves": "b6", "eval": 0 }
+  ]
+}
