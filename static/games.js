@@ -1,4 +1,4 @@
-// Games tab: every game played in the Play tab, kept for good. A game is saved from your first
+// Games tab: every game played in the Play tab, plus pasted games you chose to save, kept for good. A game is saved from your first
 // move (see logLiveGame in app.js), so one you abandon or close stays here as "Unfinished".
 // Picking a row shows the game on the main board; the arrow keys step through it.
 import { P, today, addDays, storageFailed } from './profile.js';
@@ -29,8 +29,9 @@ function matches(g, q) {
 export function gamesToPgn(games) {
   const TOKEN = { win: { w: '1-0', b: '0-1' }, loss: { w: '0-1', b: '1-0' }, draw: { w: '1/2-1/2', b: '1/2-1/2' } };
   return games.map((g) => {
+    if (g.imported && /^\s*\[/.test(g.pgn)) return g.pgn.trim();   // its own headers
     const res = TOKEN[g.result]?.[g.color] || '*';
-    const opp = `Stockfish (${g.oppLabel || g.elo})`;
+    const opp = g.imported ? g.oppLabel : `Stockfish (${g.oppLabel || g.elo})`;
     const moves = g.pgn.replace(/^(\s*\[[^\]]*\]\s*)+/, '').replace(/\s*(1-0|0-1|1\/2-1\/2|\*)\s*$/, '').trim();
     return [`[Event "Chess Coach game"]`, `[Date "${g.date.replace(/-/g, '.')}"]`,
       `[White "${g.color === 'w' ? 'You' : opp}"]`, `[Black "${g.color === 'b' ? 'You' : opp}"]`, `[Result "${res}"]`, '', `${moves} ${res}`].join('\n');
@@ -77,19 +78,19 @@ export function renderGames(el, api) {
     }).join('');
     const list = el.querySelector('#gm-list'), scroll = list.scrollTop;
     if (!shown.length) {
-      list.innerHTML = `<div class="empty">${all.length ? 'No game matches these filters.' : 'No games yet. Play a game in the Play tab: it is saved here from your first move.'}</div>`;
+      list.innerHTML = `<div class="empty">${all.length ? 'No game matches these filters.' : 'No games yet. Play a game in the Play tab: it is saved here from your first move. Games you paste in Analyze can be saved here too.'}</div>`;
       return;
     }
     let html = '', day = null;
     for (const g of shown.slice(0, F.limit)) {
       if (g.date !== day) { day = g.date; html += `<div class="gm-day eyebrow">${esc(dayLabel(day))}</div>`; }
       const [word, cls] = RESULT[g.result] || ['?', 'u'], on = g.id === api.selected();
-      const bits = [`vs ${g.oppLabel || g.elo}`, `${fullMoves(g)} move${fullMoves(g) === 1 ? '' : 's'}`, g.acc == null ? '' : `${g.acc}% accuracy`, timeOf(g)].filter(Boolean);
+      const bits = [`vs ${g.oppLabel || g.elo}${g.oppElo ? ` (${g.oppElo})` : ''}`, g.imported && g.played ? `played ${g.played}` : '', `${fullMoves(g)} move${fullMoves(g) === 1 ? '' : 's'}`, g.acc == null ? '' : `${g.acc}% accuracy`, timeOf(g)].filter(Boolean);
       html += `<div class="gm-item${on ? ' active' : ''}"><button class="gm-row" data-id="${esc(g.id)}"${on ? ' aria-current="true"' : ''}>` +
         `<img src="pieces/${g.color}K.svg" alt="${g.color === 'w' ? 'White' : 'Black'}">` +
         `<span class="gm-main"><b>${esc(g.opening?.name || 'Unnamed opening')}</b><span class="muted small">${esc(bits.join(' · '))}</span></span>` +
         `<span class="gm-res ${cls}">${word}${g.resigned ? ' (resigned)' : ''}</span></button>` +
-        (on ? `<div class="gm-actions">${g.result === 'unfinished' ? '<button data-act="continue" class="primary">Continue</button>' : ''}<button data-act="analyze"${g.result === 'unfinished' ? '' : ' class="primary"'}>Analyze</button><button data-act="review">Review with the coach</button><button data-act="copy">Copy PGN</button></div>` : '') + '</div>';
+        (on ? `<div class="gm-actions">${g.result === 'unfinished' && !g.imported ? '<button data-act="continue" class="primary">Continue</button>' : ''}<button data-act="analyze"${g.result === 'unfinished' ? '' : ' class="primary"'}>Analyze</button><button data-act="review">Review with the coach</button><button data-act="copy">Copy PGN</button></div>` : '') + '</div>';
     }
     if (shown.length > F.limit) html += `<button class="gm-more" id="gm-more">Show ${Math.min(PAGE, shown.length - F.limit)} more of ${shown.length - F.limit}</button>`;
     list.innerHTML = html;

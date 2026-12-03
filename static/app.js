@@ -2920,9 +2920,10 @@ $('#btn-load').addEventListener('click', () => {
   const text = $('#load-text').value.trim();
   if (!text) return;
   const g = new Chess();
+  let isGame = false;
   try {
     if (/^[pnbrqkPNBRQK1-8]+(\/[pnbrqkPNBRQK1-8]+){7} [wb] /.test(text)) g.load(text);
-    else g.loadPgn(text);
+    else { g.loadPgn(text); isGame = g.history().length > 0; }
   } catch (e) {
     $('#lines').textContent = `Could not load: ${e.message}`;
     return;
@@ -2930,7 +2931,7 @@ $('#btn-load').addEventListener('click', () => {
   S.game = g; S.tags = {}; S.selected = null; S.viewPly = null; S.boardColor = null;
   render();
   runAnalysis();
-  Review.show();
+  if (isGame) Review.offerSave(text); else Review.show('home');
 });
 
 function copy(text, what) {
@@ -2988,7 +2989,7 @@ function restart() {
   if (S.tab === 'openings') startOpening();
   else if (S.tab === 'play') { if (!gameInProgress() || confirm('Start a new game? This one stays in Games as unfinished.')) newGame(); }
   else if (S.tab === 'puzzles') loadPuzzle();
-  else if (S.tab === 'analyze') { if (S.review) Review.exit(); S.game = new Chess(); S.tags = {}; S.arrows = []; S.viewPly = null; S.boardColor = null; render(); runAnalysis(); Review.show(); }
+  else if (S.tab === 'analyze') { if (S.review) Review.exit(); S.game = new Chess(); S.tags = {}; S.arrows = []; S.viewPly = null; S.boardColor = null; render(); runAnalysis(); Review.dropAsk(); Review.show(); }
 }
 
 $('#btn-undo').addEventListener('click', takeBack);
@@ -3027,6 +3028,7 @@ placeHud();
 
 function switchTab(tab, reset = true) {
   if (S.tab === tab && reset) return;
+  if (S.tab === 'analyze' && tab !== S.tab) Review.dropAsk();
   if (S.tab === 'analyze' && tab !== S.tab && S.review) { Review.leave(); S.tags = {}; S.arrows = []; }
   if ((S.tab === 'play' || S.tab === 'puzzles') && tab !== S.tab) {
     // keep this game to come back to; other tabs work on a copy

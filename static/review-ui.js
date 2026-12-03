@@ -3,7 +3,7 @@
 // the words, profile.js remembers. Speech is the browser's own (Web Speech API), so it costs nothing,
 // needs no server and also works on the hosted version.
 import { Chess } from './vendor/chess.js';
-import { P, save, today, addMistake, saveReview, getReview, reviewPatterns, findMoment } from './profile.js';
+import { P, save, today, addMistake, saveReview, getReview, reviewPatterns, findMoment, recordGame } from './profile.js';
 import { moveSound } from './sound.js';
 import { parsePgnFile, gameFromPgn, analyseGame, classifyGame, summarise, trapIndex, findTraps, momentsOf, winWhite, moveNum, mateWords, BAD, LABEL, themeWords } from './review.js';
 import { commentFor, bookNotes, toSpeech, swapSides } from './review-words.js';
@@ -42,7 +42,7 @@ export const legendHtml = (mode) => `
   <details class="lg-symbols"><summary>Symbols</summary><div class="lg-pop">${Object.keys(LABEL).map((k) => `<span class="rv-badge ${k}">${MARK[k]}</span><b>${LABEL[k]}</b><span class="muted">${MEANS[k]}</span>`).join('')}<span class="muted small lg-note">Percentages are winning chances, compared with the best move.</span></div></details>`;
 
 export function createReview({ S, $, esc, render, syncTools, runAnalysis, setView, drawArrows, updateEval, evalText, toast, api, switchTab, ecoReady, openings, showLines }) {
-  let view = 'home', running = null, pending = null, notes = null, traps = null, lastKey = -1, linesTimer = 0;
+  let view = 'home', running = null, pending = null, ask = null, declined = null, notes = null, traps = null, lastKey = -1, linesTimer = 0;
   const panel = () => $('#review');
   const settings = () => P.data.settings;
   const search = (fen, movetime, multipv) => api('/api/analyse', { fen, movetime, multipv });
@@ -54,6 +54,7 @@ export function createReview({ S, $, esc, render, syncTools, runAnalysis, setVie
     if (view === 'review') renderReview();
     else if (view === 'running') renderRunning();
     else if (view === 'pick') renderPick();
+    else if (view === 'ask' && ask) renderAsk();
     else renderHome();
   }
 
@@ -86,7 +87,7 @@ export function createReview({ S, $, esc, render, syncTools, runAnalysis, setVie
     drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('over'); };
     drop.ondragleave = () => drop.classList.remove('over');
     drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); readFiles(e.dataTransfer.files); };
-    if (onBoard) $('#rv-board').onclick = () => (S.boardColor ? reviewGame(S.game.pgn(), S.boardColor) : takeText(S.game.pgn()));
+    if (onBoard) $('#rv-board').onclick = () => (S.boardColor ? reviewGame(S.game.pgn(), S.boardColor) : takeText(S.game.pgn(), true));
     panel().querySelectorAll('[data-open]').forEach((b) => { b.onclick = () => openSaved(b.dataset.open, b.dataset.ply === undefined ? null : +b.dataset.ply); });
   }
 
@@ -111,7 +112,8 @@ export function createReview({ S, $, esc, render, syncTools, runAnalysis, setVie
     takeText(texts.join('\n\n'));
   }
 
-  function takeText(text) {
+  function takeText(text, fromBoard = false) {
+    if (!fromBoard) declined = null;   // a fresh paste always asks
     const { games, errors } = parsePgnFile(text);
     if (!games.length) { view = 'home'; return renderHome(errors[0] ? `Could not read that: ${errors[0]}` : 'No games found in that text.'); }
     const known = settings().reviewName;
@@ -123,7 +125,7 @@ export function createReview({ S, $, esc, render, syncTools, runAnalysis, setVie
     }
     if (you) { settings().reviewName = you; save(); }
     pending = { games, you, side: null, errors };
-    if (games.length === 1 && you) return startGame(games[0], sideOf(games[0]), true);
+    if (games.length === 1 && you && sideOf(games[0])) return askThenReview(games[0], sideOf(games[0]));
     show('pick');
   }
 
@@ -155,7 +157,7 @@ export function createReview({ S, $, esc, render, syncTools, runAnalysis, setVie
     const choose = (c) => {
       const name = c === 'w' ? g0.headers.White : g0.headers.Black;
       if (name && name !== '?') { settings().reviewName = name; save(); pending.you = name; } else pending.side = c;
-      if (games.length === 1) return startGame(g0, c, true);
+      if (games.length === 1) return askThenReview(g0, c);
       renderPick();
     };
     if (chosen) {
@@ -166,9 +168,83 @@ export function createReview({ S, $, esc, render, syncTools, runAnalysis, setVie
       $('#rv-n').onclick = () => startGame(g0, 'w', false);
     }
     if (games.length > 1) {
-      if (chosen) $('#rv-all').onclick = () => reviewAll(fresh);
-      panel().querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => { const g = games[+b.dataset.i], c = sideOf(g); startGame(g, c || 'w', !!c); }; });
+      if (chosen) $('#rv-all').onclick = () => askSave(fresh, sideOf, (yes) => (yes ? reviewAll(fresh) : show('pick')), true);
+      panel().querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => { const g = games[+b.dataset.i], c = sideOf(g); if (c) askThenReview(g, c); else startGame(g, 'w', false); }; });
     }
+  }
+
+  // -------------------------------------------------------- save to my history? ---
+
+  // A pasted or uploaded game goes in the Games tab, and in what the coach remembers, only when you say so.
+  const movesKey = (g) => g.moves.map((m) => m.san).join(' ');
+  function inHistory(game) {
+    if (P.data.games.some((x) => x.id === game.id)) return true;
+    const h = game.headers;   // a Play game copied out and pasted back carries no real player names
+    if (![h.White, h.Black].every((n) => !n || n === '?' || n === 'You' || n.startsWith('Stockfish ('))) return false;
+    return P.data.games.some((x) => {
+      if (x.imported || x.moves !== game.moves.length) return false;
+      try { return movesKey(gameFromPgn(x.pgn)) === movesKey(game); } catch { return false; }
+    });
+  }
+
+  function addToHistory(game, you) {
+    const h = game.headers, last = game.moves.at(-1);
+    const score = /^(1-0|0-1|1\/2-1\/2)$/.test(h.Result || '') ? h.Result : last.san.endsWith('#') ? (last.color === 'w' ? '1-0' : '0-1') : '*';
+    const result = score === '1/2-1/2' ? 'draw' : score === '*' ? 'unfinished' : (score === '1-0') === (you === 'w') ? 'win' : 'loss';
+    const played = h.UTCDate || h.Date || '', other = you === 'w' ? 'Black' : 'White';
+    recordGame({ id: game.id, imported: true, result, resigned: false, color: you, oppLabel: who(h, other), oppElo: h[`${other}Elo`] || '',
+      played: played.startsWith('?') ? '' : played, acc: getReview(game.id)?.acc ?? null, moves: game.moves.length, pgn: game.pgn });
+  }
+
+  function askSave(games, side, done, batch = false) {
+    const list = games.filter((g) => !inHistory(g)).map((game) => ({ game, you: side(game) }));
+    if (!list.length) return done(true);
+    ask = { list, done, batch };
+    show('ask');
+  }
+  function askThenReview(game, you) {
+    if (declined === game.id) return startGame(game, you, false);   // already said no to this one
+    askSave([game], () => you, (yes) => startGame(game, you, yes));
+  }
+
+  /** After Load: the game is on the board, so ask whether to keep it. */
+  function offerSave(text) {
+    declined = null; ask = null;
+    const game = parsePgnFile(text).games[0];
+    if (!game) return show('home');
+    const n = settings().reviewName?.toLowerCase(), h = game.headers;
+    const you = !n ? null : h.White?.toLowerCase() === n ? 'w' : h.Black?.toLowerCase() === n ? 'b' : null;
+    if (inHistory(game)) { S.boardColor = P.data.games.find((x) => x.id === game.id)?.color || null; return show('home'); }
+    ask = { list: [{ game, you }], done: (yes, c) => { const same = S.game.history().join(' ') === movesKey(game); if (yes) { if (same) S.boardColor = c; } else declined = game.id; show('home'); } };
+    show('ask');
+  }
+
+  function renderAsk() {
+    const { list, done, batch } = ask, one = list[0], n = list.length, h = one.game.headers;
+    const name = (c) => who(h, c === 'w' ? 'White' : 'Black');
+    const side = (c) => { const colour = c === 'w' ? 'White' : 'Black'; return name(c) === colour ? colour : `${name(c)} (${colour})`; };
+    const known = batch || one.you;
+    panel().innerHTML = `
+      <div class="olist-head"><span class="eyebrow">Your history</span></div>
+      <div class="banner warn" role="group" aria-label="Save to history">
+        <b>${n > 1 ? `Save these ${n} games to your history?` : 'Save this game to your history?'}</b>
+        <div class="small">${n > 1 ? '' : `${esc(title(one.game))}. `}${known ? (batch ? '' : `You played ${esc(side(one.you))}. `) : 'Which side were you? '}Saved games go in the Games tab, and the coach learns how you play when they are reviewed.</div>
+        <div class="actions">
+          ${known ? '<button class="primary" data-save="yes">' + (batch ? 'Save and review all' : 'Save') + '</button>' : ['w', 'b'].map((c) => `<button class="primary" data-save="${c}">Save, I was ${esc(side(c))}</button>`).join('')}
+          <button data-save="no">${batch ? 'Back to the list' : "Don't save"}</button>
+        </div>
+      </div>`;
+    panel().querySelectorAll('[data-save]').forEach((b) => {
+      b.onclick = () => {
+        const v = b.dataset.save, yes = v !== 'no', c = v === 'w' || v === 'b' ? v : one.you;
+        ask = null; view = 'home';
+        if (yes) {
+          for (const x of list) addToHistory(x.game, x.you || c);
+          toast(`<b>Saved</b>${n > 1 ? `${n} games are` : 'This game is'} in your history`);
+        }
+        done(yes, c);
+      };
+    });
   }
 
   // --------------------------------------------------------------- running it ---
@@ -206,6 +282,7 @@ export function createReview({ S, $, esc, render, syncTools, runAnalysis, setVie
       whiteElo: h.WhiteElo || '', blackElo: h.BlackElo || '', result: h.Result || '*', you, pgn: game.pgn, opening: name, eco: code,
       acc: sum[you].acc, oppAcc: sum[you === 'w' ? 'b' : 'w'].acc, counts: sum[you].counts, phases: sum[you].phases, traps: trapHits, moments, evals,
     });
+    if (P.data.games.some((g) => g.id === game.id)) recordGame({ id: game.id, acc: sum[you].acc });
     for (const m of moments) {
       if (DECK.has(m.cls) && m.best) addMistake({ fen: m.fen, best: m.best, played: m.label, cls: m.cls });
     }
@@ -346,7 +423,7 @@ export function createReview({ S, $, esc, render, syncTools, runAnalysis, setVie
           ${Object.keys(LABEL).filter((k) => count('w', k) + count('b', k)).map((k) => `<tr><th scope="row"><span class="rv-badge ${k}">${MARK[k]}</span>${LABEL[k]}</th><td>${count('w', k)}</td><td>${count('b', k)}</td></tr>`).join('')}
         </tbody></table>
         <p class="muted small rv-phase">${Object.entries(s.phases).filter(([, v]) => v !== null).map(([k, v]) => `${k} ${v}%`).join(' · ')}</p>
-        ${r.mine ? `<p class="muted small">${savedLine(r)}</p>` : '<p class="muted small">Not your game, so nothing went in the memory.</p>'}
+        ${r.mine ? `<p class="muted small">${savedLine(r)}</p>` : '<p class="muted small">Not saved to your history, so nothing went in the memory.</p>'}
       </details>`;
     $('#rv-exit').onclick = () => { exit(); render(); runAnalysis(); };
     $('#rv-best').onclick = toggleBest;
@@ -774,6 +851,11 @@ export function createReview({ S, $, esc, render, syncTools, runAnalysis, setVie
     lineTo(ply === k + 1 ? at + 1 : ply === k - 1 ? at - 1 : ply === 0 ? 0 : S.review.preview.ucis.length);
   }
 
+  function dropAsk() {   // the board is moving on: an unanswered question saves nothing
+    ask = null;
+    if (view === 'ask') view = 'home';
+  }
+
   function leave() {   // going to another tab
     stopVoice();
     clearTimeout(linesTimer);
@@ -782,5 +864,5 @@ export function createReview({ S, $, esc, render, syncTools, runAnalysis, setVie
     if (S.review) { S.review.preview = null; S.review.at = S.viewPly; }
   }
 
-  return { show, sync, exit, restore, reviewGame, decorateBoard, togglePlay, context, leave, lineNav };
+  return { show, offerSave, dropAsk, sync, exit, restore, reviewGame, decorateBoard, togglePlay, context, leave, lineNav };
 }
