@@ -17,6 +17,7 @@ const CATALOG = [
   { id: 'danya-loose', group: 'danya', name: 'Loose pieces', side: 'w', role: 'Spot them, count them, overload the guard' },
   { id: 'danya-pawns', group: 'danya', name: 'Pawn structures', side: 'w', role: 'Open or closed, where the chain points, passed pawns, breakthroughs',
     credit: `Topics and principles come from GM Daniel Naroditsky's YouTube lessons ("How To Handle Closed Chess Positions", "Mastering Positional Chess", and "Understanding Passed Pawns" and "Pawn Breakthroughs" from his endgame series), paraphrased, with the video moments linked at the end of each level. The script, the coach and the positions are ours, not by or from him. Lines checked with Stockfish 19. To watch next: GothamChess's <a href="https://www.youtube.com/watch?v=yAnNQY2Ac6w" target="_blank" rel="noopener">"Top 5 Pawn Structures You Should Know"</a>, Mayhem Chess's <a href="https://www.youtube.com/watch?v=PAM-BhPF3bI" target="_blank" rel="noopener">"This Video Will Make You A Pawn GENIUS"</a>, and Hanging Pawns' <a href="https://www.youtube.com/watch?v=sVWwCGrPDDM" target="_blank" rel="noopener">"Understanding Pawn Structures"</a> course.` },
+  { id: 'structures', group: 'structures', name: 'Pawn structures in depth', side: 'w', role: 'Lone wolf, tram, twins, python, hedgehog and more' },
   { id: 'walk-london', group: 'walk', walk: 'london', drill: 'london', name: 'London System', side: 'w', role: 'The setup, the punch, then ideas and traps from three coaches, about 40 minutes',
     credit: `Presentation borrowed from ChessPage1's <a href="https://www.youtube.com/watch?v=dksvHyyI_Vo" target="_blank" rel="noopener">"London System: One Opening against anything"</a>. The "More ideas" chapters retell Coach Kestony's <a href="https://www.youtube.com/watch?v=X0OperXCJMY" target="_blank" rel="noopener">"Top 10 Key Concepts in the London System"</a>, and the "Sharper" chapters GM Igor Smirnov's <a href="https://www.youtube.com/watch?v=dMNnjwT0RPE" target="_blank" rel="noopener">"London System Every Single Line Explained"</a> (Remote Chess Academy), and the "Traps" chapters Chess Vibes' <a href="https://www.youtube.com/watch?v=bMMNRqYNZ8E" target="_blank" rel="noopener">"The 17 BEST Traps In The London System"</a>, in our own words, some with our own example positions. These are original scripts, not by or from any of these channels. The example games are made up. Every line checked with Stockfish 19; where the engine disagrees with a video (Qa4+ and Rc1 against Nb4, dxe5 against the pawn wall, e5 at once against the King's Indian, a3 before the Rb1 queen hunt), the script says so.` },
   { id: 'walk-scotch', group: 'walk', walk: 'scotch', name: 'Scotch Game', side: 'w', role: 'Watch it start to finish, about 10 minutes' },
@@ -30,10 +31,11 @@ const CATALOG = [
   { id: 'walk-friedliver', group: 'walk', walk: 'friedliver', name: 'Fried Liver Attack', side: 'w', role: 'The attack, its mates and every refutation, about 15 minutes',
     credit: `An original script, not taken from a video. Presentation borrowed from ChessPage1's <a href="https://www.youtube.com/watch?v=dksvHyyI_Vo" target="_blank" rel="noopener">"London System: One Opening against anything"</a>. Every line checked with Stockfish 19; how often each move is played comes from a sample of Lichess games by players under 1800 (Sept 2026).` },
 ].map((c) => ({ group: 'openings', ...c }));
-const GROUPS = [['openings', 'Openings'], ['danya', "Danya's lessons"], ['walk', 'Walkthroughs']];
+const GROUPS = [['openings', 'Openings'], ['danya', "Danya's lessons"], ['structures', 'Pawn structures'], ['walk', 'Walkthroughs']];
 const CREDITS = {
   openings: `Format borrowed from Team Liquid's <a href="https://www.youtube.com/watch?v=baJ848UCB-0" target="_blank" rel="noopener">"Magnus Teaches the London System (to every Elo)"</a>. These are original lessons, not by or from Magnus Carlsen. Lines checked with Stockfish 19. Frequencies come from a sample of 812,516 Lichess rated games (Sept 2026), and some cells are small.`,
   danya: `Topics and principles come from GM Daniel Naroditsky's YouTube lessons, paraphrased, with the video moments linked at the end of each level. He did not teach these as four levels: the script, the coach and the choice of positions are ours, including classic studies and games. Lines checked with Stockfish 19.`,
+  structures: `Ideas gathered from the websites linked at the end of each level, retold in our own words. The nicknames and the four levels are ours; two examples are real 1972 Fischer-Spassky games. Lines checked with Stockfish 19.`,
   walk: `Presentation borrowed from ChessPage1's <a href="https://www.youtube.com/watch?v=dksvHyyI_Vo" target="_blank" rel="noopener">"London System: One Opening against anything"</a>. These are original scripts, not by or from ChessPage1. The example games are made up, not real games. Lines checked with Stockfish 19.`,
 };
 const STORE_KEY = 'chess-coach-elo-v1';
@@ -42,7 +44,7 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const E = {
   ready: false, root: null, cache: {}, lesson: null, id: 'carokann',
-  tier: 0, scene: 0, step: 0, solved: {}, doneDrills: {}, places: {}, lastIn: {},
+  tier: 0, startTier: 0, scene: 0, step: 0, solved: {}, doneDrills: {}, places: {}, lastIn: {},
   misses: 0, drill: null, watch: null, auto: null, sel: null, game: new Chess(), last: null, busy: false, anim: null, pick: 0,
 };
 const $ = (id) => E.root.querySelector(`[data-el="${id}"]`);
@@ -463,7 +465,7 @@ function renderWrap() {
       a.rel = 'noopener';
       src.append(i ? ' · ' : '', a);
     });
-    card.append(mk('h3', '', 'From Naroditsky\'s videos'), src);
+    card.append(mk('h3', '', groupOf(E.id) === 'danya' ? 'From Naroditsky\'s videos' : 'Read more'), src);
   }
   box.appendChild(card);
   renderChrome();
@@ -697,7 +699,7 @@ async function selectOpening(id) {
     b.addEventListener('click', () => setTier(i));
     tabs.appendChild(b);
   });
-  const [t, sc, st] = E.places[id] || [0, 0, 0];
+  const [t, sc, st] = E.places[id] || [Math.min(E.startTier, E.lesson.tiers.length - 1), 0, 0];   // a new lesson opens at your placement level
   const T = E.lesson.tiers[t];
   const validScene = T && sc <= T.scenes.length;
   E.tier = T ? t : 0;
@@ -794,6 +796,9 @@ function build(root) {
   new MutationObserver(() => { if (document.body.dataset.tab !== 'elo') pauseWalkthrough(); }).observe(document.body, { attributes: true, attributeFilter: ['data-tab'] });
 }
 
+// Placement (placement.js): lessons you haven't opened yet start at this level (0-3).
+export function setStartTier(t) { E.startTier = Math.max(0, Math.min(3, t | 0)); }
+
 // at = { id, tier } jumps straight to one level, for a lesson opened from the coach's library.
 export async function openLessons(root, at) {
   const first = !E.ready;
@@ -804,6 +809,6 @@ export async function openLessons(root, at) {
   }
   if (at) {
     await selectOpening(at.id);
-    if (!E.walking) setTier(at.tier);
+    if (!E.walking && at.tier != null) setTier(at.tier);
   } else if (first) selectOpening(E.id);
 }

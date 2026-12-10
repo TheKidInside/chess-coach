@@ -314,6 +314,7 @@ class Server(ThreadingHTTPServer):
     """Refuses to share the port: on Windows SO_REUSEADDR would let a second copy bind it too."""
     allow_reuse_address = False
     daemon_threads = True
+    request_queue_size = 64   # the page loads ~30 modules at once; the default 5 refuses some on Windows
 
     def server_bind(self):
         if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):

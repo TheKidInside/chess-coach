@@ -30,14 +30,27 @@ export function passFen(fen) {
 }
 
 // Play the line out and count what changed hands. Stop after a reply, so a capture isn't
-// counted as a win just because the recapture falls past the end of the sample.
+// counted as a win just because the recapture falls past the end of the sample. Likewise, if the
+// sample ends with the other side to capture next, play on (up to 4 more plies) until the trade is
+// done: Qxg4 Bb4 Qxg7 Bxc3+ Kd1 Rf8 | bxc3 must not read as "nothing lost" after a hung knight.
 export function pvGain(fen, pv, plies) {
   const g = new Chess(fen), me = g.turn(), start = materialFor(g, me), taken = [];
   let n = Math.min(pv.length, plies);
   if (n > 1 && n % 2) n--;
-  for (const uci of pv.slice(0, n)) {
+  const limit = Math.min(pv.length, n + 4);
+  for (let i = 0; i < limit; i++) {
+    if (i >= n) {
+      if (i % 2) break;                     // only extend in whole pairs
+      const next = pv[i];
+      const peek = new Chess(g.fen());
+      let pm;
+      try { pm = play(peek, next); } catch { break; }
+      if (!pm.captured) break;
+      if (i + 1 >= pv.length) break;        // a capture with no reply sampled: stay where we were
+      n = i + 2;
+    }
     let m;
-    try { m = play(g, uci); } catch { break; }
+    try { m = play(g, pv[i]); } catch { break; }
     if (m.captured && m.color === me) taken.push(m);
   }
   return { gain: materialFor(g, me) - start, taken };

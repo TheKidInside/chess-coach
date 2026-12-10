@@ -1,5 +1,5 @@
 // Runs the review core against real Stockfish (server.py must be up: CHESS_PORT=8766).
-// Calibration: the game in Kevin's Chess.com screenshot, 2026-11-03. Its first two moves were off screen,
+// Calibration: the game in a Chess.com review screenshot, 2026-11-03. Its first two moves were off screen,
 // so they are worked out from the moves that follow.
 //   node tools/review/test_review.mjs [--words]
 import { readFileSync } from 'node:fs';
@@ -87,6 +87,25 @@ if (process.argv.includes('--words')) {
     console.log(`\n${p.ply}. ${c.head}\n   ${c.text}\n   SPOKEN: ${toSpeech(`${c.head}. ${c.text}`)}`);
   });
 }
+// Englund Gambit, a Chess.com live game (2026-12-04). Chess.com's own labels need a login,
+// so these checks are the clear-cut moves only. 8...Ng4 hangs the knight; when Stockfish's line went
+// Qxg4 Bb4 Qxg7 Bxc3+ Kd1 Rf8 bxc3, the 6-ply window stopped before bxc3 and the coach said "Nothing is lost".
+import { pvGain } from '../../static/why.js';
+const NG4 = 'rnb1k2r/pppp1ppp/8/q1b1P3/5Bn1/2N1P2N/PPP2PPP/R2QKB1R w KQkq - 1 9';
+const cut = pvGain(NG4, ['d1g4', 'c5b4', 'g4g7', 'b4c3', 'e1d1', 'h8f8', 'b2c3', 'd7d6'], 6).gain;
+check(cut === 4, `trade finished past the window (knight + pawn won, bishop traded): gain ${cut}`);
+check(pvGain(NG4, ['d1g4', 'c5b4', 'g4g7', 'b4c3', 'e1d1', 'h8f8'], 6).gain === 1, 'no recapture sampled: line stops where it was');
+const ENGLUND = '[White "PlayerA"]\n[Black "PlayerB"]\n[Result "1-0"]\n\n1. d4 e5 2. dxe5 Bc5 3. Nf3 Qe7 4. Bf4 Qe6 5. Ng5 Qb6 6. Nh3 Qa5+ 7. Nc3 Nh6 8. e3 Ng4 9. Qxg4 Bb6 10. Qxg7 Qc5 11. Qxh8+ Qf8 12. Qf6 Qb4 13. Bg5 Qc5 14. Qd8# 1-0\n';
+const eg = parsePgnFile(ENGLUND).games[0];
+const ee = await analyseGame(eg, search, { speed: 'deep', eco });
+const ep = classifyGame(eg, ee, { eco });
+console.log('englund', ep.map((p) => `${Math.floor(p.ply / 2) + 1}${p.ply % 2 ? '...' : '.'}${p.san}:${p.cls}${p.theme ? `/${p.theme}` : ''}`).join(' '));
+const at = (ply) => ep[ply];
+check(at(15).cls === 'blunder' && at(15).theme === 'hung-material', `8...Ng4 hangs the knight: ${at(15).cls}/${at(15).theme}`);
+check(commentFor(15, { you: 'b', plies: ep, evals: ee, game: eg }).text.includes('simply taken by Qxg4'), '8...Ng4 comment names Qxg4');
+check([16, 18, 20, 26].every((i) => at(i).cls === 'best'), `Qxg4 Qxg7 Qxh8+ Qd8# are best: ${[16, 18, 20, 26].map((i) => at(i).cls)}`);
+check(at(25).theme === 'allowed-mate', `13...Qc5 allows Qd8#: ${at(25).cls}/${at(25).theme}`);
+
 // A real brilliancy, and a long game for timing: Kasparov-Topalov, Wijk aan Zee 1999.
 const KT = '1.e4 d6 2.d4 Nf6 3.Nc3 g6 4.Be3 Bg7 5.Qd2 c6 6.f3 b5 7.Nge2 Nbd7 8.Bh6 Bxh6 9.Qxh6 Bb7 10.a3 e5 11.O-O-O Qe7 12.Kb1 a6 13.Nc1 O-O-O 14.Nb3 exd4 15.Rxd4 c5 16.Rd1 Nb6 17.g3 Kb8 18.Na5 Ba8 19.Bh3 d5 20.Qf4+ Ka7 21.Rhe1 d4 22.Nd5 Nbxd5 23.exd5 Qd6 24.Rxd4 cxd4 25.Re7+ Kb6 26.Qxd4+ Kxa5 27.b4+ Ka4 28.Qc3 Qxd5 29.Ra7 Bb7 30.Rxb7 Qc4 31.Qxf6 Kxa3 32.Qxa6+ Kxb4 33.c3+ Kxc3 34.Qa1+ Kd2 35.Qb2+ Kd1 36.Bf1 Rd2 37.Rd7 Rxd7 38.Bxc4 bxc4 39.Qxh8 Rd3 40.Qa8 c3 41.Qa4+ Ke1 42.f4 f5 43.Kc1 Rd2 44.Qa7 1-0';
 const kt = parsePgnFile(KT).games[0];

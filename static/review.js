@@ -17,7 +17,7 @@ export const LABEL = {
 export const CLASSES = Object.keys(LABEL);
 export const BAD = new Set(['inaccuracy', 'mistake', 'miss', 'blunder']);
 const CURVE = 0.0016;
-const SPEEDS = { fast: 250, standard: 500, deep: 1200 };   // ms per position
+const SPEEDS = { scan: 150, fast: 250, standard: 500, deep: 1200 };   // ms per position; scan = the many-game diagnosis (diagnosis.js)
 
 const other = (c) => (c === 'w' ? 'b' : 'w');
 const posKey = (fen) => fen.split(' ').slice(0, 4).join(' ');

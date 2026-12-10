@@ -1,0 +1,1174 @@
+{
+ "id": "structures",
+ "name": "Pawn structures in depth",
+ "side": "w",
+ "tiers": [
+  {
+   "elo": 0,
+   "name": "Beginner",
+   "hook": "Read the pawns: broken, stacked and in a tram",
+   "takeaway": "Pawns are the riverbed and pieces are the water. Ask four things: which squares can no pawn guard, which files are open, which pawns are weak, and which pawn push opens the game? Stacked pawns are not always bad. Ask what you got for them.",
+   "sources": [
+    {
+     "title": "AcademiaTal: The 6 You Will Meet Most",
+     "url": "https://www.academiatal.com/en/blog/pawn-structures",
+     "label": "read"
+    },
+    {
+     "title": "Chess.com: First You Smile, Then You Resign",
+     "url": "https://www.chess.com/article/view/tripled-pawns-chess",
+     "label": "read"
+    },
+    {
+     "title": "Wikipedia: Doubled pawns",
+     "url": "https://en.wikipedia.org/wiki/Doubled_pawns",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "Four questions",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Before plans, learn to look. This is an Exchange Queen's Gambit. For now, see only the pawns.",
+       "play": "d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5",
+       "marks": [
+        "d4",
+        "d5"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Ask four questions. Which squares can no pawn guard? Which files are open? Which pawns are weak? Which pawn push opens the game?"
+      },
+      {
+       "who": "student",
+       "say": "The c-file has no White pawn now. Is that mine?"
+      },
+      {
+       "who": "coach",
+       "say": "Yes. It is half-open: no pawn of yours, one of theirs. So what is it good for?",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "White uses the half-open c-file to...",
+        "options": [
+         {
+          "t": "Put a rook there and press the c7 pawn",
+          "ok": true,
+          "why": "Right. A half-open file is a road that ends at an enemy pawn."
+         },
+         {
+          "t": "Push a pawn down it",
+          "ok": false,
+          "why": "You have no c-pawn left. The road is for rooks."
+         },
+         {
+          "t": "Hide the king there",
+          "ok": false,
+          "why": "An open road is the last place a king wants to live."
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "The tram: three pawns in a row",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Now a funny one. This is a Scotch Game. White has just offered to trade bishops.",
+       "play": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Nxc6 bxc6 Bd3 d6 O-O Nf6 Be3",
+       "arrows": [
+        [
+         "e3",
+         "c5",
+         "good"
+        ]
+       ]
+      },
+      {
+       "who": "student",
+       "say": "If Black ignores it, I take on c5 and Black has to retake with a pawn?"
+      },
+      {
+       "who": "coach",
+       "say": "Yes. Watch: three Black pawns on one file. People call it a tram, or an Irish pawn centre.",
+       "play": "O-O Bxc5 dxc5",
+       "marks": [
+        "c5",
+        "c6",
+        "c7"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Can those three pawns protect each other?",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "The three c-pawns...",
+        "options": [
+         {
+          "t": "Cannot protect each other and block their own pieces",
+          "ok": true,
+          "why": "Right. Pawns guard sideways, never straight ahead. GM Serper adds that they make a fence their own pieces can't cross."
+         },
+         {
+          "t": "Protect each other in a chain",
+          "ok": false,
+          "why": "A pawn guards diagonally. Three in a column guard nothing for each other."
+         },
+         {
+          "t": "Make Black faster on the c-file",
+          "ok": false,
+          "why": "Black has three pawns on it, so no Black rook gets through."
+         }
+        ]
+       }
+      },
+      {
+       "who": "coach",
+       "say": "Stockfish says White is now ahead by about a pawn, with material equal. White heads for the front pawn.",
+       "play": "Nd2",
+       "arrows": [
+        [
+         "d2",
+         "b3",
+         "good"
+        ],
+        [
+         "b3",
+         "c5",
+         "good"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Black had a better answer: 8...Bxe3, taking first. Then White's own pawns get doubled, and Stockfish slightly prefers Black. Serper's line for tripled pawns: first you smile, then you resign."
+      }
+     ]
+    },
+    {
+     "title": "Stacked, but happy",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Are doubled pawns always bad? No. This is the Exchange Ruy Lopez. Black let White double the c-pawns.",
+       "play": "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 d4 exd4 Qxd4 Qxd4 Nxd4",
+       "marks": [
+        "c6",
+        "c7"
+       ]
+      },
+      {
+       "who": "student",
+       "say": "So White is better?"
+      },
+      {
+       "who": "coach",
+       "say": "Stockfish calls it level. What did Black get in return?",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "Black got...",
+        "options": [
+         {
+          "t": "Both bishops",
+          "ok": true,
+          "why": "Right. Two bishops on an open board are the payment for the doubled pawns."
+         },
+         {
+          "t": "An extra pawn",
+          "ok": false,
+          "why": "Count: seven each."
+         },
+         {
+          "t": "An attack on the king",
+          "ok": false,
+          "why": "Queens are off. This is about long-term trade-offs."
+         }
+        ]
+       }
+      },
+      {
+       "who": "coach",
+       "say": "But doubled pawns cost you later. White has four healthy kingside pawns against three and can make a passed pawn. The fight is bishops now against pawns later.",
+       "marks": [
+        "e4",
+        "f2",
+        "g2",
+        "h2"
+       ]
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Build the tram",
+     "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Nxc6 bxc6 Bd3 d6 O-O Nf6 Be3 O-O Bxc5 dxc5 Nd2"
+    },
+    {
+     "name": "Exchange Ruy",
+     "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 d4 exd4 Qxd4 Qxd4 Nxd4"
+    }
+   ]
+  },
+  {
+   "elo": 850,
+   "name": "Improver",
+   "hook": "The lone wolf, the small army and the stone wall",
+   "takeaway": "Lone wolf (isolated pawn): attack before the pieces come off. Small army (minority attack): two pawns hit three to leave one weak. Stone wall: own one square and live with a bad bishop.",
+   "sources": [
+    {
+     "title": "AcademiaTal: The 6 You Will Meet Most",
+     "url": "https://www.academiatal.com/en/blog/pawn-structures",
+     "label": "read"
+    },
+    {
+     "title": "House of Staunton: Pawn structures",
+     "url": "https://www.houseofstaunton.com/chess-blog/chess-pawn-structures/",
+     "label": "read"
+    },
+    {
+     "title": "ChessWorld: Pawn structure plans",
+     "url": "https://www.chessworld.net/chessclubs/openingguide/pawn-structure-plans.asp",
+     "label": "read"
+    },
+    {
+     "title": "Wikipedia: Pawn structure",
+     "url": "https://en.wikipedia.org/wiki/Pawn_structure",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "The lone wolf",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "The d4 pawn has no friends on the c- or e-file. It is an isolated queen pawn. Think of a lone wolf: dangerous now, hungry later.",
+       "play": "e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3 e6 Nf3 Be7 cxd5 Nxd5 Bd3 Nc6 O-O O-O Re1 Nf6 a3 b6 Bc2 Bb7 Qd3 Re8",
+       "marks": [
+        "d4"
+       ]
+      },
+      {
+       "who": "student",
+       "say": "It looks weak. Should I just defend it?"
+      },
+      {
+       "who": "coach",
+       "say": "No. It is weak only if you wait. With lots of pieces on, you attack. Black just played ...Re8, a natural move and a mistake. Find the push.",
+       "quiz": {
+        "kind": "move",
+        "answer": "d5",
+        "hint": "The lone pawn itself moves.",
+        "hit": "Yes! The pawn gives itself up to open every road at once. Stockfish gives White about three pawns."
+       }
+      },
+      {
+       "who": "coach",
+       "say": "If Black takes, 15.Bg5 comes. White threatens Bxf6 and then Qxh7.",
+       "play": "exd5 Bg5",
+       "arrows": [
+        [
+         "g5",
+         "f6",
+         "good"
+        ],
+        [
+         "d3",
+         "h7",
+         "good"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "If Black stops the mate with ...g6, White has a rook sacrifice.",
+       "play": "g6",
+       "quiz": {
+        "kind": "move",
+        "answer": "Rxe7",
+        "hint": "Take the bishop that holds f6 together.",
+        "hit": "Yes. Once the queen takes back, Nxd5 hits the queen and the pinned knight on f6."
+       }
+      },
+      {
+       "who": "coach",
+       "say": "The knight hits e7 and f6 together. Stockfish is at about +4.",
+       "play": "Qxe7 Nxd5",
+       "arrows": [
+        [
+         "d5",
+         "e7",
+         "good"
+        ],
+        [
+         "d5",
+         "f6",
+         "good"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "The other side of the deal: facing a lone wolf, park a knight in front of it and trade pieces. Fewer pieces, hungrier wolf."
+      }
+     ]
+    },
+    {
+     "title": "The small army",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "This is the Carlsbad structure. On the queenside you have two pawns, a and b. Black has three.",
+       "play": "d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 O-O Bd3 Nbd7 Nf3 Re8 Qc2 c6 O-O Nf8 Rab1 Ng6",
+       "marks": [
+        "a2",
+        "b2",
+        "a7",
+        "b7",
+        "c6"
+       ]
+      },
+      {
+       "who": "student",
+       "say": "Two against three? I would stay away."
+      },
+      {
+       "who": "coach",
+       "say": "Two pawns are there to damage, not to win a race. Start the minority attack.",
+       "quiz": {
+        "kind": "move",
+        "answer": "b4",
+        "hint": "The b-pawn goes forward two squares.",
+        "hit": "Right. The plan is b5 and a trade on c6."
+       }
+      },
+      {
+       "who": "coach",
+       "say": "Black lets it come.",
+       "play": "Bd6 b5",
+       "arrows": [
+        [
+         "b5",
+         "c6",
+         "good"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "After bxc6 bxc6, what is left?",
+       "play": "h6 Bxf6 Qxf6 bxc6 bxc6",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "Black's c6 pawn is now...",
+        "options": [
+         {
+          "t": "Weak: no pawn can guard it and it sits on a half-open file",
+          "ok": true,
+          "why": "Right. You spent one pawn to leave a target for life."
+         },
+         {
+          "t": "A strong passed pawn",
+          "ok": false,
+          "why": "It isn't free. White still stops it and attacks it."
+         },
+         {
+          "t": "Guarded by the d-pawn",
+          "ok": false,
+          "why": "Pawns guard forward. d5 cannot guard c6."
+         }
+        ]
+       },
+       "marks": [
+        "c6"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Stockfish still says nearly level here, because Black gets kingside play with ...Bg4. A small army wins slowly. It does not win at once."
+      }
+     ]
+    },
+    {
+     "title": "The stone wall",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Pawns on c3, d4, e3 and f4. A wall. One square is now your fortress.",
+       "play": "d4 d5 e3 Nf6 Bd3 e6 f4 c5 c3 Nc6 Nf3 Be7 O-O O-O",
+       "marks": [
+        "c3",
+        "d4",
+        "e3",
+        "f4"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Put your best piece there.",
+       "quiz": {
+        "kind": "move",
+        "answer": "Ne5",
+        "hint": "A knight jumps in where d4 and f4 both guard it.",
+        "hit": "Right. No trade of pawns can easily kick it."
+       }
+      },
+      {
+       "who": "student",
+       "say": "What does the wall cost?"
+      },
+      {
+       "who": "coach",
+       "say": "Two things. The e4 hole can never be guarded by a pawn again. And your c1 bishop is locked in. Stockfish calls it about level.",
+       "marks": [
+        "e4",
+        "c1"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "A hole in the wall",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Here Black wants to trade off your good bishop with ...Ba6. A good plan, with the move order wrong.",
+       "play": "d4 d5 e3 Nf6 Bd3 e6 f4 c5 c3 b6 Nf3 Ba6",
+       "arrows": [
+        [
+         "a6",
+         "d3",
+         "bad"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Find the punishment.",
+       "quiz": {
+        "kind": "move",
+        "answer": "Bxa6",
+        "hint": "Take first.",
+        "hit": "Right. Now Black must take back with the knight."
+       }
+      },
+      {
+       "who": "coach",
+       "say": "And a queen check picks up the loose knight. White is a whole piece up.",
+       "play": "Nxa6 Qa4+ Qd7 Qxa6",
+       "arrows": [
+        [
+         "a4",
+         "a6",
+         "good"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Lone wolf breaks free",
+     "moves": "e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3 e6 Nf3 Be7 cxd5 Nxd5 Bd3 Nc6 O-O O-O Re1 Nf6 a3 b6 Bc2 Bb7 Qd3 Re8 d5 exd5 Bg5 g6 Rxe7 Qxe7 Nxd5"
+    },
+    {
+     "name": "Small army",
+     "moves": "d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 O-O Bd3 Nbd7 Nf3 Re8 Qc2 c6 O-O Nf8 Rab1 Ng6 b4 Bd6 b5 h6 Bxf6 Qxf6 bxc6 bxc6"
+    },
+    {
+     "name": "Hole in the wall",
+     "moves": "d4 d5 e3 Nf6 Bd3 e6 f4 c5 c3 b6 Nf3 Ba6 Bxa6 Nxa6 Qa4+ Qd7 Qxa6"
+    }
+   ]
+  },
+  {
+   "elo": 1900,
+   "name": "Club player",
+   "hook": "The twins, the python, the hedgehog and the pawn for two roads",
+   "takeaway": "Twins (hanging pawns): strong side by side, weak once one steps forward. Python (Maróczy): keep the squeeze and avoid trades. Hedgehog: never lunge at it. Benko: an open road can be worth a pawn.",
+   "sources": [
+    {
+     "title": "UMBC lecture: Hanging pawns",
+     "url": "https://userpages.cs.umbc.edu/sherman/Chess/masterprep/lectures/fall95/lesson5.html",
+     "label": "read"
+    },
+    {
+     "title": "AcademiaTal: The 6 You Will Meet Most",
+     "url": "https://www.academiatal.com/en/blog/pawn-structures",
+     "label": "read"
+    },
+    {
+     "title": "Wikipedia: Hedgehog",
+     "url": "https://en.wikipedia.org/wiki/Hedgehog_(chess)",
+     "label": "read"
+    },
+    {
+     "title": "Wikipedia: Benko Gambit",
+     "url": "https://en.wikipedia.org/wiki/Benko_Gambit",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "The twins",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "A real game: Fischer against Spassky, 1972, game 6. Black gets pawns on c5 and d5 with no friends beside them: hanging pawns.",
+       "play": "c4 e6 Nf3 d5 d4 Nf6 Nc3 Be7 Bg5 O-O e3 h6 Bh4 b6 cxd5 Nxd5 Bxe7 Qxe7 Nxd5 exd5 Rc1 Be6 Qa4 c5 Qa3 Rc8 Bb5 a6 dxc5 bxc5",
+       "marks": [
+        "c5",
+        "d5"
+       ]
+      },
+      {
+       "who": "student",
+       "say": "They control a lot of squares. Are they good or bad?"
+      },
+      {
+       "who": "coach",
+       "say": "Both. Side by side they are strong. So the goal against them is to make one step forward.",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "How do you fight the twins?",
+        "options": [
+         {
+          "t": "Pressure them until one must move, then use the squares left behind",
+          "ok": true,
+          "why": "Right. Once one steps up, they stop guarding each other."
+         },
+         {
+          "t": "Trade queens and wait",
+          "ok": false,
+          "why": "Trades help, but waiting alone gives Black time to push well."
+         },
+         {
+          "t": "Ignore them and attack the king",
+          "ok": false,
+          "why": "Attack with a target. First break the pair."
+         }
+        ]
+       }
+      },
+      {
+       "who": "coach",
+       "say": "Fischer takes the bishop on e6, then hits the centre with e4. Spassky pushes ...d4.",
+       "play": "O-O Ra7 Be2 Nd7 Nd4 Qf8 Nxe6 fxe6 e4 d4 f4",
+       "marks": [
+        "c5",
+        "d4"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "The twins have split. Now c5 is stuck, the d-pawn is blocked, and White rolls on the other wing. Stockfish: about +1.3.",
+       "arrows": [
+        [
+         "e4",
+         "e5",
+         "good"
+        ],
+        [
+         "f4",
+         "f5",
+         "good"
+        ],
+        [
+         "e2",
+         "c4",
+         "good"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Fischer plays e5, puts the bishop on c4 and breaks with f5. Stockfish now has White about four pawns better. He won.",
+       "play": "Qe7 e5 Rb8 Bc4 Kh8 Qh3 Nf8 b3 a5 f5 exf5 Rxf5 Nh7",
+       "arrows": [
+        [
+         "c4",
+         "g8",
+         "good"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "title": "The python",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Pawns on c4 and e4 against a Sicilian: the Maróczy Bind. They choke the ...d5 push.",
+       "play": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 c4 Bg7 Be3 Nf6 Nc3 O-O Be2 d6 O-O Bd7",
+       "marks": [
+        "c4",
+        "e4",
+        "d5"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "You have more space. Do you want trades?",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "White to move: keep pieces on or trade?",
+        "options": [
+         {
+          "t": "Keep them on: 10.Nc2 or 10.Qd2",
+          "ok": true,
+          "why": "Right. Stockfish picks these first, at about +0.6. A crowded room feels worse when nobody leaves."
+         },
+         {
+          "t": "Trade at once: 10.Nxc6",
+          "ok": false,
+          "why": "Still a small plus for White, about +0.4, but each trade gives Black room to breathe."
+         }
+        ]
+       }
+      },
+      {
+       "who": "coach",
+       "say": "Watch the squeeze. The knight steps back to dodge a trade.",
+       "play": "Nc2",
+       "arrows": [
+        [
+         "c2",
+         "e3",
+         "good"
+        ],
+        [
+         "e3",
+         "d5",
+         "good"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "For Black: trade knights, then break with ...b5 or ...f5. With no break, you suffocate."
+      }
+     ]
+    },
+    {
+     "title": "The hedgehog",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Black curls up: pawns on a6, b6, d6 and e6. It looks passive. Each pawn is a spine.",
+       "play": "c4 c5 Nf3 Nf6 g3 b6 Bg2 Bb7 O-O e6 Nc3 Be7 d4 cxd4 Qxd4 d6 Rd1 a6 b3 Nbd7 e4 Qc7 Bb2 O-O Qe3 Rfe8",
+       "marks": [
+        "a6",
+        "b6",
+        "d6",
+        "e6"
+       ]
+      },
+      {
+       "who": "student",
+       "say": "They're cramped! Can't I just throw my g-pawn at them?"
+      },
+      {
+       "who": "coach",
+       "say": "That is exactly what the hedgehog wants. After 14.g4, what does Black do?",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "Black answers 14.g4 with...",
+        "options": [
+         {
+          "t": "14...Nxg4, simply winning a pawn",
+          "ok": true,
+          "why": "Right. The g-pawn had no guard, and Stockfish gives Black about two and a half pawns. A lunge needs support first."
+         },
+         {
+          "t": "14...b5, opening the wing",
+          "ok": false,
+          "why": "A real break, and about level, but there was a free pawn."
+         },
+         {
+          "t": "Nothing, Black is too cramped",
+          "ok": false,
+          "why": "Cramped is not the same as helpless."
+         }
+        ]
+       },
+       "arrows": [
+        [
+         "f6",
+         "g4",
+         "bad"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "A calm move is better. Now Black waits, then springs with ...d5. But timing matters. Here Black goes too early.",
+       "play": "Rd2 Rac8 Rad1 Qb8 h3 d5",
+       "marks": [
+        "d5"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Find the answer.",
+       "quiz": {
+        "kind": "move",
+        "answer": "e5",
+        "hint": "Push past it and hit the knight.",
+        "hit": "Right. The centre shuts and the f6 knight is kicked. Stockfish: nearly +2."
+       }
+      },
+      {
+       "who": "coach",
+       "say": "The spines work only when the break does. Fischer's slow way in 1970, against Andersson, was Kh1, Rg1 and only then g4. He was White, but playing the hedgehog side."
+      }
+     ]
+    },
+    {
+     "title": "A pawn for two roads",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "The Benko Gambit. Black gives up a queenside pawn on purpose.",
+       "play": "d4 Nf6 c4 c5 d5 b5 cxb5 a6 bxa6 g6 Nc3 Bxa6 e4 Bxf1 Kxf1 d6 Nf3 Bg7 g3 O-O Kg2 Nbd7",
+       "marks": [
+        "a8",
+        "b8"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "What did the pawn buy?",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "Black got...",
+        "options": [
+         {
+          "t": "The half-open a- and b-files, plus the g7 bishop down the long diagonal",
+          "ok": true,
+          "why": "Right. Three long roads, all pointing at your queenside pawns."
+         },
+         {
+          "t": "A quick kingside attack",
+          "ok": false,
+          "why": "Your king is fine. Black plays on the queenside."
+         },
+         {
+          "t": "The pawn back by force",
+          "ok": false,
+          "why": "No. Black stays a pawn down and is happy to."
+         }
+        ]
+       },
+       "arrows": [
+        [
+         "a8",
+         "a2",
+         "bad"
+        ],
+        [
+         "b8",
+         "b2",
+         "bad"
+        ],
+        [
+         "g7",
+         "b2",
+         "bad"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Look at the pressure. Black even offers to trade queens, which is rare for a gambit.",
+       "play": "a4 Qb6 Qc2 Qb4 Bd2 Rfb8 Rhb1 Qb3",
+       "arrows": [
+        [
+         "b8",
+         "b2",
+         "bad"
+        ],
+        [
+         "g7",
+         "b2",
+         "bad"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Be honest about the price. Stockfish prefers White here, by half a pawn to a pawn. But the plan is easy to play for Black, and the pressure lasts into the endgame."
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Fischer splits the twins",
+     "moves": "c4 e6 Nf3 d5 d4 Nf6 Nc3 Be7 Bg5 O-O e3 h6 Bh4 b6 cxd5 Nxd5 Bxe7 Qxe7 Nxd5 exd5 Rc1 Be6 Qa4 c5 Qa3 Rc8 Bb5 a6 dxc5 bxc5 O-O Ra7 Be2 Nd7 Nd4 Qf8 Nxe6 fxe6 e4 d4 f4 Qe7 e5 Rb8 Bc4 Kh8 Qh3 Nf8 b3 a5 f5 exf5 Rxf5 Nh7"
+    },
+    {
+     "name": "Python",
+     "moves": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 c4 Bg7 Be3 Nf6 Nc3 O-O Be2 d6 O-O Bd7 Nc2"
+    },
+    {
+     "name": "Shut the hedgehog",
+     "moves": "c4 c5 Nf3 Nf6 g3 b6 Bg2 Bb7 O-O e6 Nc3 Be7 d4 cxd4 Qxd4 d6 Rd1 a6 b3 Nbd7 e4 Qc7 Bb2 O-O Qe3 Rfe8 Rd2 Rac8 Rad1 Qb8 h3 d5 e5"
+    }
+   ]
+  },
+  {
+   "elo": 2350,
+   "name": "Expert",
+   "hook": "Holes, locks and targets: breaking the rules on purpose",
+   "takeaway": "A weakness matters only if someone can use it. Black takes a hole on d5 for active pieces, White takes a big centre that becomes a target, and doubled pawns become a disaster once they are locked.",
+   "sources": [
+    {
+     "title": "Wikipedia: Pawn structure",
+     "url": "https://en.wikipedia.org/wiki/Pawn_structure",
+     "label": "read"
+    },
+    {
+     "title": "Wikipedia: Doubled pawns",
+     "url": "https://en.wikipedia.org/wiki/Doubled_pawns",
+     "label": "read"
+    },
+    {
+     "title": "ChessWorld: Pawn structure plans",
+     "url": "https://www.chessworld.net/chessclubs/openingguide/pawn-structure-plans.asp",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "A hole on purpose",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "The Sveshnikov Sicilian. Black plays ...e5 and leaves a hole on d5 and a weak d6 pawn. On purpose.",
+       "play": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 Ndb5 d6 Bg5 a6 Na3 b5",
+       "marks": [
+        "d5",
+        "d6"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Use the hole.",
+       "quiz": {
+        "kind": "move",
+        "answer": "Nd5",
+        "hint": "Jump in.",
+        "hit": "Right, and Stockfish's first choice."
+       }
+      },
+      {
+       "who": "student",
+       "say": "That knight is huge. Why does anyone play this?"
+      },
+      {
+       "who": "coach",
+       "say": "Because Black's pieces get active squares, and your a3 knight is on the edge. Stockfish gives you only about +0.2. A weak square is just a square until a piece stays there for good.",
+       "marks": [
+        "a3"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "The fight: you keep a piece on d5. Black trades off whatever lands there and aims for ...d5 or ...f5.",
+       "arrows": [
+        [
+         "a3",
+         "c2",
+         "good"
+        ],
+        [
+         "d6",
+         "d5",
+         "bad"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "title": "The lock",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Spassky against Fischer, 1972, game 5. Black gave up a bishop to double your c-pawns.",
+       "play": "d4 Nf6 c4 e6 Nc3 Bb4 Nf3 c5 e3 Nc6 Bd3 Bxc3+ bxc3 d6 e4 e5 d5 Ne7 Nh4 h6 f4 Ng6",
+       "marks": [
+        "c3",
+        "c4"
+       ]
+      },
+      {
+       "who": "student",
+       "say": "But I have two bishops and a big centre."
+      },
+      {
+       "who": "coach",
+       "say": "And look where they can go. The centre is locked, so the bishops hit their own pawns. The knights do not care.",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "Why is a locked centre bad for White here?",
+        "options": [
+         {
+          "t": "Doubled c-pawns cannot move or be traded, and bishops need open lines",
+          "ok": true,
+          "why": "Right. The lock turns a small flaw into a lasting one."
+         },
+         {
+          "t": "White is a pawn down",
+          "ok": false,
+          "why": "Material is level."
+         },
+         {
+          "t": "The king is in check",
+          "ok": false,
+          "why": "No check. The problem is the structure."
+         }
+        ]
+       },
+       "marks": [
+        "c4",
+        "d5",
+        "e4"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Spassky trades on g6 and on e5. The second trade opens the f-file but gives up his last pawn lever. After ...a5 the queenside is locked too.",
+       "play": "Nxg6 fxg6 fxe5 dxe5 Be3 b6 O-O O-O a4 a5",
+       "marks": [
+        "a4",
+        "c4",
+        "e4"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Stockfish has Black a little better: not winning, but Black has every easy move. Fischer shifts his pieces around the wall.",
+       "play": "Rb1 Bd7 Rb2 Rb8 Rbf2 Qe7 Bc2 g5 Bd2 Qe8 Be1 Qg6 Qd3 Nh5 Rxf8+ Rxf8 Rxf8+ Kxf8 Bd1 Nf4 Qc2 Bxa4",
+       "arrows": [
+        [
+         "a4",
+         "c2",
+         "bad"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "The last White move, 27.Qc2, was a blunder. 27...Bxa4 wins: if the queen takes, ...Qxe4 threatens mate on e1 and g2. Spassky resigned. The weak a4 and e4 pawns were the targets."
+      }
+     ]
+    },
+    {
+     "title": "The centre that is bait",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "The Grünfeld. Black lets White build c3, d4 and e4 and then shoots at it.",
+       "play": "d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Bc4 c5 Ne2 Nc6 Be3 O-O O-O",
+       "marks": [
+        "c3",
+        "d4",
+        "e4"
+       ],
+       "arrows": [
+        [
+         "g7",
+         "d4",
+         "bad"
+        ],
+        [
+         "c5",
+         "d4",
+         "bad"
+        ],
+        [
+         "c6",
+         "d4",
+         "bad"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Is that centre strong or weak?",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "The big centre is...",
+        "options": [
+         {
+          "t": "Both: strong if it can advance, a target if it stands still",
+          "ok": true,
+          "why": "Right. Stockfish says a small plus for White, about +0.2."
+         },
+         {
+          "t": "Always winning",
+          "ok": false,
+          "why": "Three Black pieces and pawns already hit d4."
+         },
+         {
+          "t": "Always losing",
+          "ok": false,
+          "why": "White holds it and has space. It is a real fight."
+         }
+        ]
+       }
+      },
+      {
+       "who": "student",
+       "say": "So how do I sort out any new structure I meet?"
+      },
+      {
+       "who": "coach",
+       "say": "Strip the pieces off in your head. Name the shape. Find both sides' pawn breaks. Ask who can use each weak square. Then pick where your worst piece belongs. After each game, name the structure you had and check if you followed its plan."
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Sveshnikov hole",
+     "moves": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 Ndb5 d6 Bg5 a6 Na3 b5 Nd5"
+    },
+    {
+     "name": "Fischer locks the centre",
+     "moves": "d4 Nf6 c4 e6 Nc3 Bb4 Nf3 c5 e3 Nc6 Bd3 Bxc3+ bxc3 d6 e4 e5 d5 Ne7 Nh4 h6 f4 Ng6 Nxg6 fxg6 fxe5 dxe5 Be3 b6 O-O O-O a4 a5"
+    },
+    {
+     "name": "Grünfeld bait",
+     "moves": "d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Bc4 c5 Ne2 Nc6 Be3 O-O O-O"
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "name": "tram +1 or more",
+   "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Nxc6 bxc6 Bd3 d6 O-O Nf6 Be3 O-O Bxc5 dxc5 Nd2",
+   "min": 0.7
+  },
+  {
+   "name": "8...Bxe3 fine for Black",
+   "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Nxc6 bxc6 Bd3 d6 O-O Nf6 Be3 Bxe3",
+   "max": 0
+  },
+  {
+   "name": "Exchange Ruy level",
+   "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 d4 exd4 Qxd4 Qxd4 Nxd4",
+   "eval": -0.1
+  },
+  {
+   "name": "IQP d5",
+   "moves": "e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3 e6 Nf3 Be7 cxd5 Nxd5 Bd3 Nc6 O-O O-O Re1 Nf6 a3 b6 Bc2 Bb7 Qd3 Re8 d5",
+   "min": 2.3
+  },
+  {
+   "name": "IQP Nxd5",
+   "moves": "e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3 e6 Nf3 Be7 cxd5 Nxd5 Bd3 Nc6 O-O O-O Re1 Nf6 a3 b6 Bc2 Bb7 Qd3 Re8 d5 exd5 Bg5 g6 Rxe7 Qxe7 Nxd5",
+   "min": 3.3
+  },
+  {
+   "name": "minority c6",
+   "moves": "d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 O-O Bd3 Nbd7 Nf3 Re8 Qc2 c6 O-O Nf8 Rab1 Ng6 b4 Bd6 b5 h6 Bxf6 Qxf6 bxc6 bxc6",
+   "eval": 0.2
+  },
+  {
+   "name": "stonewall",
+   "moves": "d4 d5 e3 Nf6 Bd3 e6 f4 c5 c3 Nc6 Nf3 Be7 O-O O-O Ne5",
+   "eval": -0.2
+  },
+  {
+   "name": "Ba6 loses piece",
+   "moves": "d4 d5 e3 Nf6 Bd3 e6 f4 c5 c3 b6 Nf3 Ba6 Bxa6 Nxa6 Qa4+ Qd7 Qxa6",
+   "min": 3
+  },
+  {
+   "name": "twins split",
+   "moves": "c4 e6 Nf3 d5 d4 Nf6 Nc3 Be7 Bg5 O-O e3 h6 Bh4 b6 cxd5 Nxd5 Bxe7 Qxe7 Nxd5 exd5 Rc1 Be6 Qa4 c5 Qa3 Rc8 Bb5 a6 dxc5 bxc5 O-O Ra7 Be2 Nd7 Nd4 Qf8 Nxe6 fxe6 e4 d4 f4",
+   "eval": 1.4
+  },
+  {
+   "name": "twins end",
+   "moves": "c4 e6 Nf3 d5 d4 Nf6 Nc3 Be7 Bg5 O-O e3 h6 Bh4 b6 cxd5 Nxd5 Bxe7 Qxe7 Nxd5 exd5 Rc1 Be6 Qa4 c5 Qa3 Rc8 Bb5 a6 dxc5 bxc5 O-O Ra7 Be2 Nd7 Nd4 Qf8 Nxe6 fxe6 e4 d4 f4 Qe7 e5 Rb8 Bc4 Kh8 Qh3 Nf8 b3 a5 f5 exf5 Rxf5 Nh7",
+   "min": 3.2
+  },
+  {
+   "name": "Maroczy",
+   "moves": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 c4 Bg7 Be3 Nf6 Nc3 O-O Be2 d6 O-O Bd7",
+   "eval": 0.6
+  },
+  {
+   "name": "Maroczy Nxc6",
+   "moves": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 c4 Bg7 Be3 Nf6 Nc3 O-O Be2 d6 O-O Bd7 Nxc6",
+   "eval": 0.4
+  },
+  {
+   "name": "Maroczy Nc2",
+   "moves": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 c4 Bg7 Be3 Nf6 Nc3 O-O Be2 d6 O-O Bd7 Nc2",
+   "eval": 0.6
+  },
+  {
+   "name": "hedgehog g4 Nxg4",
+   "moves": "c4 c5 Nf3 Nf6 g3 b6 Bg2 Bb7 O-O e6 Nc3 Be7 d4 cxd4 Qxd4 d6 Rd1 a6 b3 Nbd7 e4 Qc7 Bb2 O-O Qe3 Rfe8 g4 Nxg4",
+   "max": -1.8
+  },
+  {
+   "name": "hedgehog g4 b5",
+   "moves": "c4 c5 Nf3 Nf6 g3 b6 Bg2 Bb7 O-O e6 Nc3 Be7 d4 cxd4 Qxd4 d6 Rd1 a6 b3 Nbd7 e4 Qc7 Bb2 O-O Qe3 Rfe8 g4 b5",
+   "eval": -0.1
+  },
+  {
+   "name": "hedgehog e5",
+   "moves": "c4 c5 Nf3 Nf6 g3 b6 Bg2 Bb7 O-O e6 Nc3 Be7 d4 cxd4 Qxd4 d6 Rd1 a6 b3 Nbd7 e4 Qc7 Bb2 O-O Qe3 Rfe8 Rd2 Rac8 Rad1 Qb8 h3 d5 e5",
+   "min": 1.3
+  },
+  {
+   "name": "Benko",
+   "moves": "d4 Nf6 c4 c5 d5 b5 cxb5 a6 bxa6 g6 Nc3 Bxa6 e4 Bxf1 Kxf1 d6 Nf3 Bg7 g3 O-O Kg2 Nbd7",
+   "eval": 0.8
+  },
+  {
+   "name": "Benko late",
+   "moves": "d4 Nf6 c4 c5 d5 b5 cxb5 a6 bxa6 g6 Nc3 Bxa6 e4 Bxf1 Kxf1 d6 Nf3 Bg7 g3 O-O Kg2 Nbd7 a4 Qb6 Qc2 Qb4 Bd2 Rfb8 Rhb1 Qb3",
+   "eval": 0.7
+  },
+  {
+   "name": "Sveshnikov",
+   "moves": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 Ndb5 d6 Bg5 a6 Na3 b5 Nd5",
+   "eval": 0.2
+  },
+  {
+   "name": "Lock",
+   "moves": "d4 Nf6 c4 e6 Nc3 Bb4 Nf3 c5 e3 Nc6 Bd3 Bxc3+ bxc3 d6 e4 e5 d5 Ne7 Nh4 h6 f4 Ng6 Nxg6 fxg6 fxe5 dxe5 Be3 b6 O-O O-O a4 a5",
+   "eval": -0.4
+  },
+  {
+   "name": "Bxa4 wins",
+   "moves": "d4 Nf6 c4 e6 Nc3 Bb4 Nf3 c5 e3 Nc6 Bd3 Bxc3+ bxc3 d6 e4 e5 d5 Ne7 Nh4 h6 f4 Ng6 Nxg6 fxg6 fxe5 dxe5 Be3 b6 O-O O-O a4 a5 Rb1 Bd7 Rb2 Rb8 Rbf2 Qe7 Bc2 g5 Bd2 Qe8 Be1 Qg6 Qd3 Nh5 Rxf8+ Rxf8 Rxf8+ Kxf8 Bd1 Nf4 Qc2 Bxa4",
+   "max": -5
+  },
+  {
+   "name": "queen takes a4: Qxe4",
+   "moves": "d4 Nf6 c4 e6 Nc3 Bb4 Nf3 c5 e3 Nc6 Bd3 Bxc3+ bxc3 d6 e4 e5 d5 Ne7 Nh4 h6 f4 Ng6 Nxg6 fxg6 fxe5 dxe5 Be3 b6 O-O O-O a4 a5 Rb1 Bd7 Rb2 Rb8 Rbf2 Qe7 Bc2 g5 Bd2 Qe8 Be1 Qg6 Qd3 Nh5 Rxf8+ Rxf8 Rxf8+ Kxf8 Bd1 Nf4 Qc2 Bxa4 Qxa4 Qxe4",
+   "max": -5
+  },
+  {
+   "name": "Grunfeld",
+   "moves": "d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Bc4 c5 Ne2 Nc6 Be3 O-O O-O",
+   "eval": 0.25
+  }
+ ]
+}

@@ -101,6 +101,7 @@
             </label>
           </div>
         </div>
+        <button id="rep-build" class="rep-build" title="Pick one opening as White, one against 1.e4, one against 1.d4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6" fill="none"/></svg>Build my repertoire <span class="muted small">3 openings, 5 steps</span></button>
         <div id="coverage" class="coverage hidden"></div>
         <div id="opening-list" class="olist"></div>
       </div>
@@ -223,6 +224,7 @@
     <!-- Puzzles: stats, then where puzzles come from. The prompt (#pz-status) sits above the board,
          and Hint / Show solution / Next sit under it (.pz-actions). -->
     <div class="panel-stack hidden" id="panel-puzzles">
+      <div class="panel judge hidden" id="pz-judge"></div>
       <div class="pstats">
         <div class="stat"><span class="eyebrow">Puzzle rating</span><b id="pz-rating" class="bignum">1200</b><span id="pz-delta" class="delta"></span></div>
         <div class="stat"><span class="eyebrow">Run</span><b id="pz-run" class="bignum">0</b><span class="muted small">best <span id="pz-best">0</span></span></div>
@@ -234,6 +236,7 @@
             <button class="seg-btn active" data-psrc="lichess">Lichess</button>
             <button class="seg-btn" data-psrc="danya">Danya's openings</button>
             <button class="seg-btn" data-psrc="mistakes">My mistakes <span id="mistake-count" class="count"></span></button>
+            <button class="seg-btn" data-psrc="judge" title="Look at a position and say who stands better">Who is better?</button>
           </div>
         </div>
         <div id="pz-lesson" class="note hidden"></div>
@@ -283,7 +286,6 @@
         <div id="sf-note" class="muted small hidden">Using it halves this game's XP, and the move won't count toward your accuracy.</div>
         <div id="sf-card" class="sf-card hidden" aria-live="polite"></div>
       </div>
-      <div class="card play-note-card"><div id="play-note" class="note"></div></div>
       <details id="play-plan" class="mg play-plan hidden" open></details>
       <div class="panel play-setup">
         <div class="field"><span class="eyebrow">Next game</span>
@@ -307,6 +309,7 @@
 
     <!-- Analyze -->
     <div class="panel hidden" id="panel-analyze">
+      <button type="button" class="scan-cta" id="btn-scan"><span class="coach-av" aria-hidden="true"></span><span><b>Scan my games</b><small>Find what's costing you points across many games</small></span></button>
       <div id="review" class="review"></div>
       <div id="analyze-free" class="review">
       <div class="olist-head"><span class="eyebrow">Stockfish top lines</span><span class="muted small">click a line to play its first move</span></div>
@@ -328,6 +331,8 @@
     <!-- Progress -->
     <div class="panel hidden" id="panel-progress"></div>
 
+    <!-- Play: the coach's voice, first thing under the board -->
+    <div class="say play-say" id="play-say"><span class="coach-av" aria-hidden="true"></span><div class="say-b"><div id="play-book" class="say-book"></div><div id="play-note" class="note"></div></div></div>
     <div class="card moves-card" id="moves-card">
       <div class="card-head"><span class="eyebrow">Moves</span><span class="muted small" id="moves-hint">Left / Right arrows to step through</span></div>
       <div id="movelist" class="movelist"></div>
@@ -363,6 +368,28 @@
   </div>
   <p class="muted small" id="lessons-source"></p>
   <div id="lessons-body" class="lessons-body"></div>
+</dialog>
+
+<dialog id="builder-dlg" class="lessons-dlg builder-dlg" aria-labelledby="builder-title">
+  <div class="dlg-head">
+    <b id="builder-title">Build your repertoire</b>
+    <button class="icon-btn" id="builder-close" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none"/></svg></button>
+  </div>
+  <div id="builder-body" class="lessons-body builder-body"></div>
+</dialog>
+
+<dialog id="place-dlg" class="lessons-dlg blend-dlg" aria-labelledby="place-title">
+  <div class="dlg-head"><b>Where should lessons start?</b>
+    <button class="icon-btn" data-place-close aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none"/></svg></button>
+  </div>
+  <div data-place-body class="blend-body"></div>
+</dialog>
+
+<dialog id="diag-dlg" class="lessons-dlg blend-dlg" aria-labelledby="diag-title">
+  <div class="dlg-head"><b id="diag-title">Game scan</b>
+    <button class="icon-btn" data-diag-close aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none"/></svg></button>
+  </div>
+  <div data-diag-body class="blend-body"></div>
 </dialog>
 
 <!-- Phones: the sections live in a bottom bar; More holds the rest plus the streak, goal, sound and theme -->

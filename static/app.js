@@ -17,6 +17,11 @@ import { VALUE, PIECE, materialFor, passFen, threatIn, explainMove } from './why
 import { createReview, MARK, matePill, arrowKey, badgeOn, legendHtml } from './review-ui.js';
 import { lineQuality, labelMove, LABEL } from './review.js';
 import { userArrows } from './board-input.js';
+import { initBuilder } from './builder.js';
+import { createJudge } from './judge.js';
+import { createPlacement, LEVEL_NAMES } from './placement.js';
+import { createDiagnosis } from './diagnosis.js';
+import { setStartTier } from './elo.js';
 
 const $ = (s) => document.querySelector(s);
 const boardEl = $('#board');
@@ -58,13 +63,14 @@ const S = {
   anim: null,              // {from, to} to slide on the next render
   flash: null,             // {sq, kind} to flash on the next render
   hint: null,              // square to pulse (puzzle hint)
-  pz: { src: 'lichess', p: null, mistake: null, color: 'w', step: 0, failed: false, done: false, next: null, pending: null, skipped: new Set() },
+  pz: { src: 'lichess', judge: null, p: null, mistake: null, color: 'w', step: 0, failed: false, done: false, next: null, pending: null, skipped: new Set() },
   lineDone: false,         // current opening run already recorded
   takebacks: 0,            // take-backs in the current Play game
   peek: null,              // Play: Stockfish's move on show { fen, san, reasons, ... }; why is null while it thinks
   peeks: {},               // ply index -> you looked at Stockfish's move before playing it
   chat: [],
   coachStyle: 'standard',  // standard | danya
+  book: { name: null, ply: 0, shown: false, fen: null, next: [] },   // Play: where you are in your repertoire
   otab: 'train',           // Openings tab: train | lines | plan | about | coach
   studyPane: 'why',        // Study card: why (this move) | options (what can be played here)
   gameId: null,            // the Play game being saved
@@ -401,9 +407,9 @@ function renderBoardHead(info) {
   $('#you-tag').innerHTML = S.tab === 'play'
     ? `<img src="pieces/${S.playColor}K.svg" alt=""><span>You · ${colorName(S.playColor)}</span>` : '';
   if (S.tab === 'puzzles') {   // a prompt card: whose move, then #pz-status says what to find
-    const z = S.pz, side = z.p || z.mistake ? z.color : null;
+    const z = S.pz, side = z.p || z.mistake || z.judge ? z.color : null;
     const sub = z.p ? (z.p.lesson ? "Danya's opening puzzle" : `Rated ${Number(z.p.rating) || '?'}`)
-      : z.mistake ? `Your mistake from ${esc(z.mistake.date)}` : '';
+      : z.mistake ? `Your mistake from ${esc(z.mistake.date)}` : z.judge ? 'Who is better?' : '';
     el.innerHTML = side
       ? `<span class="pz-side ${side}" aria-hidden="true"></span><b class="pz-title">${colorName(side)} to move</b><span class="pz-rated">${sub}</span>`
       : '<span class="pz-side" aria-hidden="true"></span><b class="pz-title">Puzzles</b>';
@@ -449,6 +455,7 @@ function squareCenter(sq) {
 }
 
 function render() {
+  syncBook();
   $('#evalbar').classList.toggle('flipped', S.orient === 'b');   // your colour sits at the bottom, like the board
   const g = viewGame();
   const live = S.viewPly === null;
@@ -977,6 +984,10 @@ $('#coverage').addEventListener('click', (e) => {   // a gap: search the whole l
   fillOpeningList();
 });
 
+// "Build my repertoire" (builder.js): pick a player type and one opening per slot, from HighChess's video.
+initBuilder({ FAMILY, FAMILIES, P, mainOf, famPrefix, myRep, save, fillOpeningList, toast, esc,
+  selectFamily: (f) => selectFamily(f), switchTab: (t) => switchTab(t) });
+
 // ------------------------------------------------------- repertoire picker ---
 // Filter by your colour, the first move and progress; search by name, ECO code or moves;
 // group by first move, difficulty or progress. Filters persist in settings.repFilter.
@@ -1394,7 +1405,7 @@ const studying = () => S.tab === 'openings' && S.omode === 'study';
 // The phone layout (style.css) keys off these: the board sticks while an opening is open.
 function syncPage() {
   const d = document.body.dataset;
-  d.tab = S.tab; d.omode = S.omode; d.otab = S.otab;
+  d.tab = S.tab; d.omode = S.omode; d.otab = S.otab; d.psrc = S.pz.src;
   d.rep = $('#repertoire').classList.contains('closed') ? 'closed' : 'open';
 }
 const narrow = matchMedia('(max-width: 960px)');
@@ -2109,6 +2120,67 @@ function startPlayFrom(sans, color, line) {
   afterPositionChange();
 }
 
+// Placement ("Which sounds most like you?") and the game scan ("What's costing you points").
+const Place = createPlacement({
+  dlg: $('#place-dlg'),
+  get: () => P.data.settings.startTier ?? null,
+  set: (t) => {
+    P.data.settings.startTier = t; save(); setStartTier(t);
+    toast(`<b>Lessons start at level ${LEVEL_NAMES[t]}</b>Lessons you've already opened keep their place.`);
+    if (S.tab === 'progress') paintProgressExtras();
+  },
+  onScan: () => Diag.open(),
+});
+const Diag = createDiagnosis({
+  dlg: $('#diag-dlg'), esc, P, ecoReady: () => ecoReady,
+  search: (fen, movetime, multipv) => api('/api/analyse', { fen, movetime, multipv }),
+  onDone: () => { if (S.tab === 'progress') paintProgressExtras(); },
+  go: (a) => {
+    if (a.puzzles || a.judge) {
+      S.pz.src = a.judge ? 'judge' : 'lichess';
+      if (a.puzzles) { $('#pz-theme').value = a.puzzles; S.pz.next = null; }
+      document.querySelectorAll('[data-psrc]').forEach((x) => x.classList.toggle('active', x.dataset.psrc === S.pz.src));
+      S.saved.puzzles = null; S.pz.p = null; S.pz.mistake = null; S.pz.judge = null;
+      if (S.tab === 'puzzles') loadPuzzle(); else switchTab('puzzles');
+    } else if (a.lesson) { S.eloAt = { id: a.lesson }; switchTab('elo'); }
+    else if (a.openings) switchTab('openings');
+  },
+});
+$('#btn-scan').addEventListener('click', () => Diag.open());
+// Progress gets a card for both: where lessons start, and the last scan.
+function paintProgressExtras() {
+  const el = $('#panel-progress');
+  el.querySelector('.blend-card')?.remove();
+  const t = P.data.settings.startTier, last = Diag.last();
+  const card = document.createElement('div');
+  card.className = 'blend-card';
+  card.innerHTML = `<div><span class="eyebrow">Lessons start at</span><b>${t == null ? 'Not set' : `Level ${LEVEL_NAMES[t]}`}</b><button type="button" class="linkish small" data-act="place">Change</button></div>
+    <div><span class="eyebrow">Game scan</span><b>${last ? `${last.games} games, accuracy ${last.score ?? '–'}` : 'Not run yet'}</b><button type="button" class="linkish small" data-act="scan">${last ? 'Scan again' : 'Scan my games'}</button></div>`;
+  card.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) (b.dataset.act === 'place' ? Place.open() : Diag.open()); });
+  el.prepend(card);
+}
+
+// Play on from any position (the "Who is better?" drill's Play it out). Not a repertoire game.
+function startPlayFromFen(fen, color) {
+  const parked = S.saved.play;
+  if (parked && !parked.recorded && parked.game.history().length && !parked.game.isGameOver()
+    && !confirm('You have a game in progress in Play. Abandon it and play on from this position?')) return;
+  S.playColor = color;
+  switchTab('play', false);
+  S.saved.play = null;
+  S.epoch++;
+  S.game = new Chess(fen);
+  resetPlayState();
+  S.mg = null;
+  renderPlayPlan();
+  S.orient = S.playColor;
+  hideBanner();
+  setPlayNote(`Play it out: you have ${colorName(color)} against ${oppLabel()}. Practice only, no XP. ${S.coachOn ? 'The coach checks every move.' : ''}`);
+  render();
+  refreshChips();
+  afterPositionChange();
+}
+
 function renderPlayPlan() {
   const el = $('#play-plan');
   const o = S.mg && LINE.get(S.mg.line), f = o && familyOf(o), plan = f && planOf(f);
@@ -2174,7 +2246,9 @@ function puzzleButtons() {
   const active = (z.p || z.mistake) && !z.done;
   $('#pz-hint').disabled = !active || S.busy;
   $('#pz-solution').disabled = !active || S.busy;
-  $('#pz-next .lbl').textContent = z.src === 'mistakes' ? 'Next mistake' : 'Next puzzle';
+  $('#pz-next .lbl').textContent = z.src === 'mistakes' ? 'Next mistake' : z.src === 'judge' ? 'Skip' : 'Next puzzle';
+  $('#pz-judge').classList.toggle('hidden', z.src !== 'judge');
+  syncPage();
   $('#pz-theme-field').classList.toggle('hidden', z.src !== 'lichess');
   $('#pz-danya-field').classList.toggle('hidden', z.src !== 'danya');
   syncThemeChips();
@@ -2242,13 +2316,14 @@ async function loadPuzzle() {
   const z = S.pz;
   const ep = ++S.epoch;
   if (z.mistake && !z.done) z.skipped.add(z.mistake.id);   // skipping rotates to the next due mistake
-  Object.assign(z, { p: null, mistake: null, step: 0, failed: false, done: false, pending: null });
+  Object.assign(z, { p: null, mistake: null, judge: null, judgeAnswered: false, step: 0, failed: false, done: false, pending: null });
   S.viewPly = null; S.arrows = []; S.hint = null; S.tags = {}; S.lastVerdict = null; S.busy = false;
   $('#pz-meta').innerHTML = '';
   hideBanner();
   updateEval(null);
   refreshChips();
   if (z.src === 'mistakes') return loadMistake();
+  if (z.src === 'judge') return loadJudge(ep);
   pzStatus('', 'Loading a puzzle…');
   puzzleButtons();
   let p = null;
@@ -2285,6 +2360,35 @@ async function loadPuzzle() {
     puzzleButtons();
   }, 500);
   prefetchPuzzle();
+}
+
+// "Who is better?": the board shows the position, the side panel takes the answer (judge.js).
+const Judge = createJudge({
+  esc,
+  addXp: (n, why) => { addXp(n, why); updateHud(); },
+  onPlay: (fen, color) => startPlayFromFen(fen, color),
+  onAnswer: () => { S.pz.judgeAnswered = true; pzStatus('', 'Read what stands out, then Next for another position.'); refreshChips(); },
+});
+async function loadJudge(ep) {
+  const z = S.pz;
+  pzStatus('', 'Loading a position…');
+  puzzleButtons();
+  let item;
+  try { item = await Judge.next(); } catch (e) {
+    if (ep === S.epoch) pzStatus('bad', `<b>Couldn't load the positions.</b> ${esc(e.message)}`);
+    return;
+  }
+  if (ep !== S.epoch || S.tab !== 'puzzles') return;
+  z.judge = item;
+  z.color = item.fen.split(' ')[1];
+  S.game = new Chess(item.fen);
+  S.orient = 'w';
+  pzStatus('', `Who stands better here? Pick one ${narrow.matches ? 'below' : 'on the right'}.`);
+  const box = $('#pz-judge');
+  box.innerHTML = Judge.html();
+  Judge.bind(box, loadPuzzle);
+  render();
+  puzzleButtons();
 }
 
 function loadMistake() {
@@ -2546,9 +2650,61 @@ document.querySelectorAll('[data-psrc]').forEach((b) => b.addEventListener('clic
 
 function setPlayNote(html) { $('#play-note').innerHTML = html; }
 
+// The coach bubble also says whether you are still in your repertoire. "Book move" draws your own
+// line's next move. It is your preparation, not Stockfish's, so it costs no XP.
+const START_BOARD = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
+function fromPosition(g) {   // started from a set-up position (Who is better? Play it out), not move 1
+  const v = g.history({ verbose: true });
+  return (v.length ? v[0].before : g.fen()).split(' ')[0] !== START_BOARD;
+}
+function repLinesNow() {
+  const h = S.game.history();
+  if (fromPosition(S.game)) return [];   // a game from a position (Who is better?) has no book
+  return OPENINGS.filter((o) => {
+    const f = familyOf(o);
+    return f && f.side === S.playColor && isMine(f) && h.length <= o.moves.length && h.every((m, i) => o.moves[i] === m);
+  });
+}
+function syncBook() {
+  const el = $('#play-book');
+  if (S.tab !== 'play' || S.recorded) { el.innerHTML = ''; return; }
+  const h = S.game.history(), lines = repLinesNow();
+  // the family most of the matching lines belong to
+  const tally = new Map();
+  for (const o of lines) { const n = familyOf(o).name; tally.set(n, (tally.get(n) || 0) + 1); }
+  const fams = [...tally.keys()].sort((a, b) => tally.get(b) - tally.get(a));
+  const myTurn = S.game.turn() === S.playColor && !S.game.isGameOver() && S.viewPly == null;
+  const next = myTurn ? [...new Set(lines.map((o) => o.moves[h.length]).filter(Boolean))] : [];
+  if (S.book.shown && S.book.fen !== S.game.fen()) { S.book.shown = false; S.arrows = []; }
+  if (fams.length) { S.book.ply = h.length; if (h.length) S.book.name = fams[0]; else S.book.start = true; }
+  let html = '';
+  if (fams.length) {
+    const ended = !next.length && myTurn && lines.every((o) => o.moves.length === h.length);
+    const title = h.length ? `Still in your ${esc(fams[0])}` : fams.length === 1 ? `Your ${esc(fams[0])} starts here` : 'Your repertoire starts here';
+    html = `<b class="say-t">${title}</b>` +
+      (next.length ? `<span class="small"> Next: ${next.map(esc).join(' or ')}.</span> <button class="linkish small" id="book-show" aria-pressed="${S.book.shown}">${S.book.shown ? 'Hide book move' : 'Book move'}</button>`
+        : ended ? '<span class="small"> End of your prepared line. Play on with the plan.</span>' : '');
+  } else if (S.book.name || S.book.start) {
+    const where = S.book.ply ? `after move ${Math.ceil(S.book.ply / 2)}` : 'from move 1';
+    html = `<b class="say-t">${S.book.name ? `Out of your ${esc(S.book.name)} lines` : 'Not in your repertoire'}</b><span class="small"> ${where}. From here it's your own plan.</span>`;
+  }
+  el.innerHTML = html;
+  S.book.next = next;
+}
+$('#play-book').addEventListener('click', (e) => {
+  if (!e.target.closest('#book-show')) return;
+  S.book.shown = !S.book.shown;
+  S.book.fen = S.game.fen();
+  S.arrows = S.book.shown ? S.book.next.map((san) => { const m = new Chess(S.game.fen()).move(san); return { from: m.from, to: m.to, kind: 'good' }; }) : [];
+  drawArrows();
+  syncBook();
+  $('#book-show')?.focus();
+});
+
 function resetPlayState() {
   S.tags = {}; S.lossByPly = {}; S.recorded = false; S.takebacks = 0; S.peek = null; S.peeks = {};
   S.paused = false; S.busy = false; S.arrows = []; S.lastVerdict = null; S.viewPly = null;
+  S.book = { name: null, start: false, ply: 0, shown: false, fen: null, next: [] };
   S.gameId = S.resumeId;   // null for a new game
   S.resumeId = null;
 }
@@ -2558,7 +2714,7 @@ function logLiveGame() {
   if (S.recorded || !S.game.history().length) return;
   S.gameId ||= newGameId();
   recordGame({ id: S.gameId, result: 'unfinished', resigned: false, color: S.playColor, elo: S.elo, oppLabel: oppLabel(), acc: null,
-    takebacks: S.takebacks, peeks: Object.keys(S.peeks).length, moves: S.game.history().length, pgn: S.game.pgn(), opening: savedOpening(S.game) });
+    takebacks: S.takebacks, peeks: Object.keys(S.peeks).length, moves: S.game.history().length, pgn: S.game.pgn(), opening: fromPosition(S.game) ? null : savedOpening(S.game), fromFen: fromPosition(S.game) || undefined });
 }
 function savedOpening(g) {
   const o = gameOpening(g);
@@ -2649,10 +2805,12 @@ async function finishGame(result, msg, resigned) {
   const counts = { inaccuracy: 0, mistake: 0, blunder: 0 };
   for (const t of Object.values(snap.tags)) counts[t]++;
   const myMoves = Object.keys(snap.lossByPly).length;
-  recordGame({ id: snap.id, opening: savedOpening(snap.game), result, resigned, color: snap.color, elo: snap.elo, oppLabel: snap.opp, acc, counts, takebacks: snap.takebacks, peeks, moves: snap.game.history().length, pgn: snap.game.pgn() });
+  const fromFen = fromPosition(snap.game);
+  recordGame({ id: snap.id, opening: fromFen ? null : savedOpening(snap.game), result, resigned, color: snap.color, elo: snap.elo, oppLabel: snap.opp, acc, counts, takebacks: snap.takebacks, peeks, moves: snap.game.history().length, pgn: snap.game.pgn(), fromFen: fromFen || undefined });
   // XP for finished games only: resigning or a very short game pays nothing, take-backs and looking at Stockfish's move halve it
   let xp = !resigned && myMoves >= 10 ? 15 + (result === 'win' ? 25 : result === 'draw' ? 10 : 0) + Math.round((acc || 0) / 10) : 0;
   if (snap.takebacks || peeks) xp = Math.floor(xp / 2);
+  if (fromFen) xp = 0;   // practice from a set-up position, often a won one: no XP
   if (xp) addXp(xp, result === 'win' ? 'Game won' : 'Game finished');
   updateHud();
   if (S.tab === 'games') paintGames();
@@ -3065,7 +3223,7 @@ function switchTab(tab, reset = true) {
   else if (tab === 'play') resumePlay();
   else if (tab === 'puzzles') {
     renderPuzzleStats();
-    if (S.saved.puzzles && (S.pz.p || S.pz.mistake)) {
+    if (S.saved.puzzles && (S.pz.p || S.pz.mistake || S.pz.judge)) {
       S.game = S.saved.puzzles; S.saved.puzzles = null;
       S.orient = S.pz.color; S.arrows = []; S.tags = {};   // Analyze may have put its symbols on the copy
       settlePuzzle();   // finish a reply/undo that the tab switch interrupted
@@ -3074,7 +3232,7 @@ function switchTab(tab, reset = true) {
   } else if (tab === 'analyze') { Review.restore(); S.arrows = []; render(); runAnalysis(); Review.show(); }
   else if (tab === 'elo') { openEloLessons($('#panel-elo'), S.eloAt); S.eloAt = null; }   // has its own board; the main layout is hidden
   else if (tab === 'games') openGames();
-  else { S.arrows = []; render(); renderProgress($('#panel-progress'), OPENINGS, () => { checkGoal(); updateHud(); }, openLoggedGame, () => switchTab('games')); }
+  else { S.arrows = []; render(); renderProgress($('#panel-progress'), OPENINGS, () => { checkGoal(); updateHud(); paintProgressExtras(); }, openLoggedGame, () => switchTab('games')); paintProgressExtras(); }
 }
 
 // Games tab: the chosen game sits on the main board, and the arrow keys step through it.
@@ -3156,7 +3314,7 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === ' ' && S.review && S.tab === 'analyze' && !e.target.closest('button')) { Review.togglePlay(); e.preventDefault(); }
   else if (e.key === 'f') flip();
   else if (e.key === 'Escape') { S.selected = null; render(); }
-  else if (e.key === 'Enter' && S.tab === 'puzzles' && (S.pz.done || (!S.pz.p && !S.pz.mistake)) && !e.target.closest('button')) loadPuzzle();
+  else if (e.key === 'Enter' && S.tab === 'puzzles' && (S.pz.done || (!S.pz.p && !S.pz.mistake && !S.pz.judge)) && !e.target.closest('button')) loadPuzzle();
 });
 
 // ------------------------------------------------------------------- coach ---
@@ -3237,7 +3395,8 @@ async function buildContext() {
     if (S.peek?.reasons) out.push(`The student asked to see Stockfish's move here: ${S.peek.san}. Reasons worked out from the engine's lines: ${S.peek.reasons.join(' ')}`);
   } else if (S.tab === 'puzzles') {
     const z = S.pz;
-    if (!z.done) out.push('Mode: tactics puzzle the student is still solving. Do NOT reveal the solution move or name the moving piece. Give a nudge: what to look at (checks, loose pieces, the theme).');
+    if (z.judge) out.push(`Mode: "Who is better?" judgement drill. The student must say whether White, Black or neither stands better. ${z.judgeAnswered ? `Answer: ${({ w: 'White is better', e: 'level', b: 'Black is better' })[z.judge.answer]} (Stockfish ${z.judge.cp} cp). Explain why in plain words.` : 'Do NOT reveal the answer or the evaluation. Nudge: material, pawn structure, king safety, piece activity.'}`);
+    else if (!z.done) out.push('Mode: tactics puzzle the student is still solving. Do NOT reveal the solution move or name the moving piece. Give a nudge: what to look at (checks, loose pieces, the theme).');
     else out.push(`Mode: tactics puzzle, already finished.${z.p ? ` Solution (UCI): ${z.p.solution.join(' ')}. Themes: ${z.p.themes.join(', ')}.` : ''} Explain why the solution works.`);
   } else if (S.tab === 'progress') {
     const d = P.data;
@@ -3409,6 +3568,7 @@ $('#btn-theme').addEventListener('click', () => {
 
 async function boot() {
   await loadProfile();
+  setStartTier(P.data.settings.startTier ?? 0);
   applySound();
   applyTheme();
   setCoachOpen(P.data.settings.coachOpen);
@@ -3422,6 +3582,11 @@ async function boot() {
   updateHud();
   fillOpeningList();
   renderPuzzleStats();
+  // A brand-new profile gets the one placement question first.
+  if (P.data.settings.startTier == null && !P.data.settings.placeAsked && !P.data.xp && !P.data.games.length) {
+    P.data.settings.placeAsked = true; save();   // asked once; Progress has it after that
+    setTimeout(() => Place.open(), 400);
+  }
   syncToolButtons();
   refreshChips();
   try {
