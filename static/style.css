@@ -1275,6 +1275,9 @@ body[data-tab="play"] #coach { order: 3; }
 .say-book { padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px dashed var(--line-2); }
 .say-book:has(+ .note:empty) { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
 .say-book .say-t { display: inline; font-size: 15px; }
+.say-book .say-why { margin-top: 4px; color: var(--ink-2, var(--muted)); line-height: 1.45; }
+#play-opening-hint { display: block; margin-top: 4px; }
+#play-opening-hint.hidden { display: none; }
 .say ul { margin: 6px 0 0; padding-left: 18px; }
 .say li + li { margin-top: 4px; }
 

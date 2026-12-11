@@ -1,8 +1,8 @@
 """Chess Coach local server.
 
 Serves the web app from static/, runs Stockfish over UCI for analysis and as the
-sparring opponent, and forwards "Ask the coach" questions to Claude (if credentials
-are set) or the local Qwen server (tools/llm/start-qwen.cmd).
+sparring opponent, and forwards "Ask the coach" questions to Claude (through the Claude Code CLI
+and its subscription login, or the API if a key is set) or the local Qwen server (tools/llm/start-qwen.cmd).
 
 Also keeps your progress (XP, streak, opening reviews, puzzle rating, games) in
 data/profile.json and proxies puzzles from the Lichess puzzle API.
@@ -48,6 +48,8 @@ ENGINE_PATH = os.environ.get("STOCKFISH_PATH") or str(
 PORT = int(os.environ.get("CHESS_PORT", "8765"))
 LOCAL_LLM_URL = os.environ.get("LOCAL_LLM_URL", "http://127.0.0.1:8080/v1")
 CLAUDE_MODEL = os.environ.get("CHESS_CLAUDE_MODEL", "claude-opus-5-5")
+# The CLI takes an alias; Sonnet answers in a few seconds, set CHESS_CLAUDE_CLI_MODEL=opus for depth.
+CLAUDE_CLI_MODEL = os.environ.get("CHESS_CLAUDE_CLI_MODEL", "sonnet")
 
 FEN_RE = re.compile(r"^[pnbrqkPNBRQK1-8/]+ [wb] (-|[KQkq]+) (-|[a-h][36]) \d+ \d+$")
 
@@ -196,7 +198,12 @@ def start_engines():
 
 # --------------------------------------------------------------------- LLMs ---
 
-def claude_available():
+def claude_cli():
+    """The Claude Code CLI, signed in with Kevin's subscription: Claude with no API key."""
+    return shutil.which("claude")
+
+
+def claude_sdk_available():
     if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
         return False
     try:
@@ -204,6 +211,10 @@ def claude_available():
         return True
     except ImportError:
         return False
+
+
+def claude_available():
+    return bool(claude_cli()) or claude_sdk_available()
 
 
 def local_available():
@@ -215,6 +226,50 @@ def local_available():
 
 
 def ask_claude(messages, system):
+    if claude_cli():
+        return ask_claude_cli(messages, system)
+    return ask_claude_sdk(messages, system)
+
+
+def ask_claude_cli(messages, system):
+    """One `claude -p` call: no tools, no MCP, no settings or CLAUDE.md, nothing saved.
+    The API key is dropped from its environment so it uses the subscription login."""
+    import tempfile
+    convo = []
+    for m in messages[:-1]:
+        convo.append(("STUDENT" if m["role"] == "user" else "COACH") + ":\n" + m["content"])
+    prompt = ("Earlier in this conversation:\n\n" + "\n\n".join(convo) + "\n\nNow answer this:\n\n" if convo else "") + messages[-1]["content"]
+    env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")}
+    flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+    with tempfile.TemporaryDirectory(prefix="chess-coach-", ignore_cleanup_errors=True) as tmp:
+        sp = Path(tmp) / "system.txt"
+        sp.write_text(system, encoding="utf-8")
+        cmd = [claude_cli(), "-p", "--model", CLAUDE_CLI_MODEL, "--system-prompt-file", str(sp),
+               "--tools", "", "--strict-mcp-config", "--setting-sources", "",
+               "--no-session-persistence", "--output-format", "text"]
+        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                text=True, encoding="utf-8", cwd=tmp, env=env, creationflags=flags)
+        try:
+            out, err = proc.communicate(prompt, timeout=240)
+        except subprocess.TimeoutExpired:
+            # claude.cmd runs node underneath: kill the whole tree, not just cmd.exe
+            if sys.platform == "win32":
+                subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True, creationflags=flags)
+            else:
+                proc.kill()
+            proc.communicate()
+            raise RuntimeError("Claude took longer than 4 minutes. Try a shorter question.")
+    r = subprocess.CompletedProcess(cmd, proc.returncode, out, err)
+    if r.returncode != 0:
+        err = (r.stderr or r.stdout or "").strip().splitlines()
+        raise RuntimeError("Claude Code: " + (err[-1] if err else f"exit code {r.returncode}") +
+                           " (run `claude` once in a terminal to sign in)")
+    if not r.stdout.strip():
+        raise RuntimeError("Claude Code returned an empty answer. Try again.")
+    return r.stdout.strip()
+
+
+def ask_claude_sdk(messages, system):
     import anthropic
     client = anthropic.Anthropic()
     resp = client.beta.messages.create(
@@ -350,7 +405,7 @@ class Handler(SimpleHTTPRequestHandler):
                 "eloMin": OPPONENT.elo_min,
                 "eloMax": OPPONENT.elo_max,
                 "claude": claude_available(),
-                "claudeModel": CLAUDE_MODEL,
+                "claudeModel": f"{CLAUDE_CLI_MODEL}, via Claude Code" if claude_cli() else CLAUDE_MODEL,
                 "local": local_available(),
             })
         if self.path == "/api/ping":
@@ -418,9 +473,16 @@ class Handler(SimpleHTTPRequestHandler):
                     provider = "claude" if claude_available() else "local"
                 if provider == "claude":
                     if not claude_available():
-                        return self._json(503, {"error": "Claude is not set up: pip install anthropic and set ANTHROPIC_API_KEY, then restart."})
-                    answer = ask_claude(msgs, system)
-                    label = CLAUDE_MODEL
+                        return self._json(503, {"error": "Claude is not set up: install Claude Code (npm i -g @anthropic-ai/claude-code), sign in once, then restart."})
+                    try:
+                        answer = ask_claude(msgs, system)
+                        label = f"Claude ({CLAUDE_CLI_MODEL})" if claude_cli() else CLAUDE_MODEL
+                    except Exception:
+                        # Auto: Claude Code not signed in or failing -> the local model, if it runs
+                        if body.get("provider", "auto") != "auto" or not local_available():
+                            raise
+                        answer = ask_local(msgs, system)
+                        label = "local Qwen (Claude unavailable)"
                 else:
                     try:
                         answer = ask_local(msgs, system)

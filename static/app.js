@@ -32,6 +32,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const lichessUrl = (u) => (/^https:\/\/lichess\.org\/[\w/-]+$/.test(u || '') ? u : 'https://lichess.org');
 
 const S = {
+  pick: null,         // Play: the opening picked in Next game (family id); Stockfish plays its book replies
   game: new Chess(),
   orient: 'w',
   tab: 'openings',
@@ -2109,6 +2110,7 @@ function startPlayFrom(sans, color, line) {
   S.epoch++;
   S.game = new Chess();
   for (const san of sans) S.game.move(san);
+  S.pick = null;
   resetPlayState();
   S.mg = line && planOf(familyOf(line)) ? { line: line.id, color } : null;
   renderPlayPlan();
@@ -2170,6 +2172,7 @@ function startPlayFromFen(fen, color) {
   S.saved.play = null;
   S.epoch++;
   S.game = new Chess(fen);
+  S.pick = null;
   resetPlayState();
   S.mg = null;
   renderPlayPlan();
@@ -2657,9 +2660,77 @@ function fromPosition(g) {   // started from a set-up position (Who is better? P
   const v = g.history({ verbose: true });
   return (v.length ? v[0].before : g.fen()).split(' ')[0] !== START_BOARD;
 }
+// A game started with an opening picked in Play's "Next game" settings (S.pick = family id):
+// Stockfish plays that opening's book replies, the coach shows your book move and explains each one,
+// and once the line ends (or someone leaves it) Stockfish plays for real and the plan appears.
+// Pure "mistake" lines (a blunder by the opening's own side) are never steered into.
+const pickFamily = (id) => { const f = FAMILY.get(id || ''); return f && !f.source && f.lines?.length ? f : null; };
+const pickable = (o) => o.kind !== 'transposition' && (inSection(o, 'line') || inSection(o, 'trap'));
+function pickLines() {
+  const f = S.pick && FAMILY.get(S.pick);
+  if (!f || fromPosition(S.game)) return [];
+  const h = S.game.history();
+  return familyLines(f).filter((o) => o && pickable(o) && h.length <= o.moves.length && h.every((m, i) => o.moves[i] === m));
+}
+// Stockfish's book reply: main lines weigh 3, other lines 2, traps 1 (so you sometimes get to punish one).
+function pickBookReply() {
+  const h = S.game.history(), w = new Map();
+  for (const o of pickLines()) {
+    const m = o.moves[h.length];
+    if (!m) continue;
+    w.set(m, (w.get(m) || 0) + (o.kind === 'main' ? 3 : inSection(o, 'line') ? 2 : 1));
+  }
+  if (!w.size) return null;
+  let r = Math.random() * [...w.values()].reduce((a, b) => a + b, 0);
+  for (const [m, n] of w) { r -= n; if (r < 0) return m; }
+  return [...w.keys()][0];
+}
+function pickNoteFor(ply) {   // the book's explanation of the move at `ply`, from a line that reached it
+  const h = S.game.history();
+  const o = familyLines(FAMILY.get(S.pick)).find((x) => x && x.moves.length > ply && h.slice(0, ply + 1).every((m, i) => x.moves[i] === m) && x.notes?.[ply]);
+  return o ? `<b>${esc(moveLabel(ply, h[ply]))}</b>: ${esc(o.notes[ply])}` : '';
+}
+function pickPlan() {   // the opening is over: show the middlegame plan of the line you reached, once
+  if (S.mg || !S.book.line) return;
+  const o = LINE.get(S.book.line);
+  if (!o || !planOf(familyOf(o))) return;
+  S.mg = { line: o.id, color: S.playColor, fromPick: true };
+  renderPlayPlan();
+}
+function fillPlayOpenings() {
+  const sel = $('#play-opening');
+  const fams = FAMILIES.filter((f) => pickFamily(f.id));
+  const opt = (f) => `<option value="${esc(f.id)}">${esc(f.name)} (${colorName(f.side)})</option>`;
+  const mine = fams.filter(isMine), rest = fams.filter((f) => !isMine(f));
+  sel.innerHTML = '<option value="">Free play (no opening)</option>' +
+    (mine.length ? `<optgroup label="My repertoire">${mine.map(opt).join('')}</optgroup>` : '') +
+    `<optgroup label="White openings">${rest.filter((f) => f.side === 'w').map(opt).join('')}</optgroup>` +
+    `<optgroup label="Black openings">${rest.filter((f) => f.side === 'b').map(opt).join('')}</optgroup>`;
+  const cur = P.data.settings.playOpening;
+  sel.value = pickFamily(cur) ? cur : '';
+  $('#play-opening-hint').classList.toggle('hidden', !sel.value);
+}
+$('#play-opening').addEventListener('change', (e) => {
+  if (gameInProgress() && !confirm('Start a new game with this opening? This one stays in Games as unfinished.')) {
+    e.target.value = P.data.settings.playOpening || '';
+    return;
+  }
+  const f = pickFamily(e.target.value);
+  P.data.settings.playOpening = f ? f.id : '';
+  // you play the opening's side; pick the other colour afterwards to face it instead
+  if (f) {
+    S.colorPref = f.side; P.data.settings.color = f.side;
+    document.querySelectorAll('[data-color]').forEach((x) => x.classList.toggle('active', x.dataset.color === f.side));
+  }
+  save();
+  $('#play-opening-hint').classList.toggle('hidden', !f);
+  if (S.tab === 'play') newGame();
+});
+
 function repLinesNow() {
   const h = S.game.history();
   if (fromPosition(S.game)) return [];   // a game from a position (Who is better?) has no book
+  if (S.pick) return pickLines().filter((o) => o.moves.length > 0);
   return OPENINGS.filter((o) => {
     const f = familyOf(o);
     return f && f.side === S.playColor && isMine(f) && h.length <= o.moves.length && h.every((m, i) => o.moves[i] === m);
@@ -2677,16 +2748,32 @@ function syncBook() {
   const next = myTurn ? [...new Set(lines.map((o) => o.moves[h.length]).filter(Boolean))] : [];
   if (S.book.shown && S.book.fen !== S.game.fen()) { S.book.shown = false; S.arrows = []; }
   if (fams.length) { S.book.ply = h.length; if (h.length) S.book.name = fams[0]; else S.book.start = true; }
+  const pf = S.pick && FAMILY.get(S.pick), whose = pf && pf.side !== S.playColor ? 'the' : 'your';
+  // the line whose plan fits best: the main line while it still matches, else the longest that does
+  // taken back into the book: the plan card waits until the opening is over again
+  if (pf && S.mg?.fromPick && lines.some((o) => o.moves.length > h.length)) { S.mg = null; renderPlayPlan(); }
+  if (pf && lines.length) S.book.line = (lines.find((o) => o.kind === 'main') || lines.reduce((a, o) => (o.moves.length > a.moves.length ? o : a))).id;
   let html = '';
   if (fams.length) {
     const ended = !next.length && myTurn && lines.every((o) => o.moves.length === h.length);
-    const title = h.length ? `Still in your ${esc(fams[0])}` : fams.length === 1 ? `Your ${esc(fams[0])} starts here` : 'Your repertoire starts here';
+    const title = h.length ? `Still in ${whose} ${esc(fams[0])}` : fams.length === 1 ? `${pf ? 'The' : 'Your'} ${esc(fams[0])} starts here` : 'Your repertoire starts here';
     html = `<b class="say-t">${title}</b>` +
       (next.length ? `<span class="small"> Next: ${next.map(esc).join(' or ')}.</span> <button class="linkish small" id="book-show" aria-pressed="${S.book.shown}">${S.book.shown ? 'Hide book move' : 'Book move'}</button>`
-        : ended ? '<span class="small"> End of your prepared line. Play on with the plan.</span>' : '');
+        : ended ? `<span class="small"> End of ${pf ? 'the book line' : 'your prepared line'}. Play on with the plan.</span>` : '');
+    if (pf && h.length) {   // explain the last two book moves: yours and the reply
+      const ns = [h.length - 2, h.length - 1].filter((p) => p >= 0).map(pickNoteFor).filter(Boolean);
+      if (ns.length) html += ns.map((n) => `<div class="small say-why">${n}</div>`).join('');
+    }
+    if (pf && ended) pickPlan();
   } else if (S.book.name || S.book.start) {
     const where = S.book.ply ? `after move ${Math.ceil(S.book.ply / 2)}` : 'from move 1';
-    html = `<b class="say-t">${S.book.name ? `Out of your ${esc(S.book.name)} lines` : 'Not in your repertoire'}</b><span class="small"> ${where}. From here it's your own plan.</span>`;
+    html = `<b class="say-t">${S.book.name ? `Out of ${pf ? 'the' : 'your'} ${esc(S.book.name)} ${pf ? 'book' : 'lines'}` : 'Not in your repertoire'}</b><span class="small"> ${where}. From here ${pf ? 'Stockfish plays for real' : "it's your own plan"}.</span>`;
+    if (pf && S.book.ply < h.length) {   // say what the book had at the move that left it
+      const p = S.book.ply, pre = h.slice(0, p);
+      const had = [...new Set(familyLines(pf).filter((o) => o && pickable(o) && o.moves.length > p && pre.every((m, i) => o.moves[i] === m)).map((o) => o.moves[p]))];
+      if (had.length && had[0] !== h[p]) html += `<div class="small say-why">${S.game.history({ verbose: true })[p].color === S.playColor ? 'You' : 'Stockfish'} played ${esc(moveLabel(p, h[p]))}; the book has ${had.map((m) => esc(moveLabel(p, m))).join(' or ')}.</div>`;
+    }
+    if (pf) pickPlan();
   }
   el.innerHTML = html;
   S.book.next = next;
@@ -2704,7 +2791,7 @@ $('#play-book').addEventListener('click', (e) => {
 function resetPlayState() {
   S.tags = {}; S.lossByPly = {}; S.recorded = false; S.takebacks = 0; S.peek = null; S.peeks = {};
   S.paused = false; S.busy = false; S.arrows = []; S.lastVerdict = null; S.viewPly = null;
-  S.book = { name: null, start: false, ply: 0, shown: false, fen: null, next: [] };
+  S.book = { name: null, start: false, ply: 0, shown: false, fen: null, next: [], line: null };
   S.gameId = S.resumeId;   // null for a new game
   S.resumeId = null;
 }
@@ -2739,6 +2826,8 @@ function resumePlay() {
   S.game = saved.game; S.tags = saved.tags; S.lossByPly = saved.lossByPly; S.lastVerdict = saved.verdict; S.recorded = false; S.takebacks = saved.takebacks || 0; S.peek = null; S.peeks = saved.peeks || {};
   S.orient = S.playColor; S.arrows = []; S.viewPly = null;
   S.mg = saved.mg || null;
+  S.pick = saved.pick || null;
+  if (saved.book) S.book = saved.book;
   renderPlayPlan();
   setPlayNote('Game resumed.');
   render();
@@ -2749,14 +2838,17 @@ function newGame() {
   S.saved.play = null;
   S.epoch++;
   S.game = new Chess();
-  S.playColor = S.colorPref === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : S.colorPref;
+  const pf = pickFamily(P.data.settings.playOpening);
+  S.pick = pf ? pf.id : null;
+  S.playColor = S.colorPref === 'r' ? (pf ? pf.side : Math.random() < 0.5 ? 'w' : 'b') : S.colorPref;
   S.orient = S.playColor;
   resetPlayState();
   S.mg = null;
   renderPlayPlan();
   hideBanner();
   updateEval(null);
-  setPlayNote(`You have ${colorName(S.playColor)} against ${oppLabel()}. ${S.coachOn ? 'The coach checks every move.' : 'Coach is off; accuracy is still scored.'}`);
+  const opening = pf ? (pf.side === S.playColor ? ` Opening: <b>${esc(pf.name)}</b>. Stockfish answers from the book; "Book move" shows yours.` : ` You are facing the <b>${esc(pf.name)}</b>: Stockfish plays it from the book.`) : '';
+  setPlayNote(`You have ${colorName(S.playColor)} against ${oppLabel()}.${opening} ${S.coachOn ? 'The coach checks every move.' : 'Coach is off; accuracy is still scored.'}`);
   render();
   refreshChips();
   afterPositionChange();
@@ -2981,7 +3073,8 @@ async function engineReply() {
   const started = Date.now();
   try {
     const movetime = Math.round(300 + (S.elo - 1320) / 2);
-    const r = await api('/api/move', { fen: S.game.fen(), elo: S.elo, movetime });
+    const book = S.pick ? pickBookReply() : null;   // the opening you picked: Stockfish plays its book replies first
+    const r = book ? { bestmove: book } : await api('/api/move', { fen: S.game.fen(), elo: S.elo, movetime });
     const wait = 350 - (Date.now() - started);   // a beat, so instant replies don't feel robotic
     if (wait > 0) await new Promise((res) => setTimeout(res, wait));
     if (ep !== S.epoch) return;
@@ -3190,7 +3283,7 @@ function switchTab(tab, reset = true) {
   if (S.tab === 'analyze' && tab !== S.tab && S.review) { Review.leave(); S.tags = {}; S.arrows = []; }
   if ((S.tab === 'play' || S.tab === 'puzzles') && tab !== S.tab) {
     // keep this game to come back to; other tabs work on a copy
-    if (S.tab === 'play') S.saved.play = { game: S.game, tags: S.tags, lossByPly: S.lossByPly, verdict: S.lastVerdict, recorded: S.recorded, takebacks: S.takebacks, peeks: S.peeks, mg: S.mg };
+    if (S.tab === 'play') S.saved.play = { game: S.game, tags: S.tags, lossByPly: S.lossByPly, verdict: S.lastVerdict, recorded: S.recorded, takebacks: S.takebacks, peeks: S.peeks, mg: S.mg, pick: S.pick, book: S.book };
     else S.saved.puzzles = S.game;
     S.game = cloneGame(S.game);
     S.tags = { ...S.tags }; S.lossByPly = {};
@@ -3220,7 +3313,7 @@ function switchTab(tab, reset = true) {
   refreshChips();
   if (!reset) return;
   if (tab === 'openings') startOpening();
-  else if (tab === 'play') resumePlay();
+  else if (tab === 'play') { fillPlayOpenings(); resumePlay(); }
   else if (tab === 'puzzles') {
     renderPuzzleStats();
     if (S.saved.puzzles && (S.pz.p || S.pz.mistake || S.pz.judge)) {
@@ -3391,7 +3484,10 @@ async function buildContext() {
   } else if (S.tab === 'play') {
     out.push(`Mode: practice game vs Stockfish (${oppLabel()}). Student plays ${colorName(S.playColor)}.`);
     const mo = S.mg && LINE.get(S.mg.line);
-    if (mo) out.push(`This game started from the end of the student's opening line "${mo.branch}" (${numberedLine(mo.moves)}) to practise the middlegame. ${planText(mo, S.mg.color)} When relevant, say whether the student's moves follow this plan.`);
+    const pf = S.pick && FAMILY.get(S.pick);
+    if (pf) out.push(`The student picked the ${pf.name} (a ${colorName(pf.side)} opening) to learn by playing it${pf.side === S.playColor ? '' : ', facing it from the other side'}. Stockfish plays its book replies until the line ends. Book lines: ${familyLines(pf).filter((o) => o && pickable(o)).slice(0, 8).map((o) => `${o.branch} (${numberedLine(o.moves)})`).join('; ')}. When asked about a move in the opening, explain the idea behind the book move.`);
+    if (mo && S.mg.fromPick) out.push(`The opening phase is over (the game reached or left the book line "${mo.branch}"). ${planText(mo, S.mg.color)} When relevant, say whether the student's moves follow this plan.`);
+    else if (mo) out.push(`This game started from the end of the student's opening line "${mo.branch}" (${numberedLine(mo.moves)}) to practise the middlegame. ${planText(mo, S.mg.color)} When relevant, say whether the student's moves follow this plan.`);
     if (S.peek?.reasons) out.push(`The student asked to see Stockfish's move here: ${S.peek.san}. Reasons worked out from the engine's lines: ${S.peek.reasons.join(' ')}`);
   } else if (S.tab === 'puzzles') {
     const z = S.pz;
@@ -3581,6 +3677,7 @@ async function boot() {
   S.elo = P.data.settings.elo;
   updateHud();
   fillOpeningList();
+  fillPlayOpenings();
   renderPuzzleStats();
   // A brand-new profile gets the one placement question first.
   if (P.data.settings.startTier == null && !P.data.settings.placeAsked && !P.data.xp && !P.data.games.length) {
@@ -3602,7 +3699,7 @@ async function boot() {
     elo.value = P.data.settings.elo;
     elo.dispatchEvent(new Event('input'));
     if (st.hosted && !st.local) addMsg('ai', mdToHtml('Online version: Stockfish runs in your browser. The coach chat works on a computer that has the local Qwen model running (`tools\\llm\\start-qwen.cmd`); it isn\'t available on a phone.'), 'setup');
-    else if (!st.claude && !st.local) addMsg('ai', mdToHtml('No AI is running yet. Start the local model with `tools\\llm\\start-qwen.cmd`, or set `ANTHROPIC_API_KEY` and restart the server to use Claude.'), 'setup');
+    else if (!st.claude && !st.local) addMsg('ai', mdToHtml('No AI is running yet. Start the local model with `tools\\llm\\start-qwen.cmd`, or install Claude Code (signed in) and restart the server to use Claude.'), 'setup');
   } catch {
     if (isStatic()) {
       $('#coach-ai').textContent = 'engine failed';
