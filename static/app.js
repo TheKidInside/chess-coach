@@ -2158,6 +2158,20 @@ const Rep = createRepertoire({
   onStudy: (id) => { const o = LINE.get(id); if (!o) return; switchTab('openings'); selectLine(o); },
   onAdd: () => { switchTab('openings'); toast('<b>Star an opening to add it</b>The Repertoire tab covers the London and the Jobava today.'); },
   analyse: (fen) => analyse(fen, 700, 1),
+  // "Ask the coach" under the Repertoire board: its own context (line, reasons, position) plus
+  // Stockfish's top lines for the position, unless a drill is asking for the move.
+  ask: async ({ question, context, fen, hide, history }) => {
+    let ctx = context;
+    if (!hide) {
+      try {
+        const r = await analyse(fen, 1000, 3);
+        ctx += '\nStockfish top lines (eval from White\'s view):\n' + r.lines.map((l, i) => `  ${i + 1}) ${evalText(l)}  ${pvToSan(fen, l.pv || [], 10)}`).join('\n');
+      } catch (e) { ctx += `\n(Stockfish unavailable: ${e.message})`; }
+    }
+    const r = await api('/api/ask', { question, history, context: ctx, provider: $('#provider').value, style: S.coachStyle });
+    const who = r.provider + (S.coachStyle !== 'standard' && COACHES ? ` · ${COACHES.styles[S.coachStyle].label}` : '');
+    return { answer: r.answer, html: mdToHtml(r.answer), who };
+  },
   onPlay: (famId) => {
     const f = FAMILY.get(famId); if (!f) return;
     const parked = S.saved.play;

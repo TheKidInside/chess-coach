@@ -11,74 +11,41 @@
       "d4",
       "d5",
       "Bf4",
-      "Nc6",
-      "e3",
-      "f6",
-      "Nf3",
-      "e5"
-     ],
-     "n": 79,
-     "share": 0.303,
-     "loss": 115,
-     "eval": 172,
-     "refute": [
-      "dxe5",
-      "fxe5",
-      "Nxe5",
-      "Nxe5",
-      "Bxe5",
-      "Nf6",
-      "c4"
-     ],
-     "best": "Bg4"
-    },
-    {
-     "moves": [
-      "d4",
-      "d5",
-      "Bf4",
       "f6",
       "e3",
       "e5"
      ],
      "n": 39,
      "share": 0.283,
-     "loss": 110,
-     "eval": 178,
+     "loss": 114,
+     "eval": 194,
+     "best": "Nc6",
+     "bestEval": 80,
      "refute": [
       "dxe5",
       "c6",
-      "Bd3",
-      "Be6",
       "Nf3",
-      "fxe5",
-      "Bxe5"
-     ],
-     "best": "Nc6"
-    },
-    {
-     "moves": [
-      "d4",
-      "d5",
-      "Bf4",
-      "Bf5",
-      "Nf3",
-      "f6"
-     ],
-     "n": 32,
-     "share": 0.035,
-     "loss": 106,
-     "eval": 117,
-     "refute": [
+      "Nd7",
       "c4",
-      "e6",
+      "Bb4+",
       "Nc3",
-      "c6",
-      "e3",
-      "g5",
-      "Bg3"
+      "Qa5",
+      "Qc2",
+      "fxe5"
      ],
-     "best": "e6"
+     "notes": [
+      "It wins material: after the trades in Stockfish's line you end up 1 point ahead.",
+      "Black's best try: the pawn goes to c6.",
+      "It develops your knight toward the action. It activates your knight: it now covers 8 squares instead of 3.",
+      "Black's best try: the knight goes to d7.",
+      "You then threaten cxd5, winning a pawn, so they have to respond.",
+      "Black's best try: the bishop goes to b4 with check.",
+      "You then threaten cxd5, winning a pawn, so they have to respond.",
+      "Black's best try: the queen goes to a5.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black takes the pawn on e5."
+     ],
+     "why": "It wins material: after the trades in Stockfish's line you end up 1 point ahead."
     },
     {
      "moves": [
@@ -91,8 +58,10 @@
      ],
      "n": 26,
      "share": 0.188,
-     "loss": 236,
-     "eval": 304,
+     "loss": 268,
+     "eval": 348,
+     "best": "Nc6",
+     "bestEval": 80,
      "refute": [
       "Qh5+",
       "Kd7",
@@ -100,9 +69,24 @@
       "Qe8",
       "Qf3",
       "e6",
-      "c4"
+      "c4",
+      "h5",
+      "h4",
+      "g4"
      ],
-     "best": "Nc6"
+     "notes": [
+      "It comes with check, so they have to answer it before anything else.",
+      "Black's best try: the king goes to d7.",
+      "You then threaten h4, winning a pawn, so they have to respond.",
+      "Black's best try: the queen goes to e8.",
+      "You then threaten Qxd5#, checkmate, so they have to respond.",
+      "Black's best try: the pawn goes to e6.",
+      "You then threaten cxd5, winning a pawn, so they have to respond.",
+      "Black's best try: the pawn goes to h5.",
+      "You then threaten hxg5, winning two points of material, so they have to respond.",
+      "Black's best try: the pawn goes to g4."
+     ],
+     "why": "It comes with check, so they have to answer it before anything else."
     },
     {
      "moves": [
@@ -117,18 +101,35 @@
      ],
      "n": 15,
      "share": 0.046,
-     "loss": 168,
-     "eval": 178,
+     "loss": 179,
+     "eval": 195,
+     "best": "Bf5",
+     "bestEval": 16,
      "refute": [
       "dxe5",
-      "Nd7",
-      "Nf3",
-      "Nc5",
-      "Nbd2",
-      "Be7",
-      "Nb3"
+      "Ne4",
+      "Nd2",
+      "g6",
+      "Bb5",
+      "Bd7",
+      "Ndf3",
+      "Ne7",
+      "Bxd7+",
+      "Qxd7"
      ],
-     "best": "Bf5"
+     "notes": [
+      "It wins material: after the trades in Stockfish's line you end up 1 point ahead. You then threaten exf6, winning two points of material, so they have to respond.",
+      "Black's best try: the knight goes to e4.",
+      "It develops your knight toward the action. It activates your knight: it now covers 6 squares instead of 3.",
+      "Black's best try: the pawn goes to g6.",
+      "It develops your bishop toward the action.",
+      "Black's best try: the bishop goes to d7.",
+      "You then threaten Qxd5, winning a pawn, so they have to respond.",
+      "Black's best try: the knight goes to e7.",
+      "It comes with check, so they have to answer it before anything else.",
+      "Black takes the bishop on d7."
+     ],
+     "why": "It wins material: after the trades in Stockfish's line you end up 1 point ahead. You then threaten exf6, winning two points of material, so they have to respond."
     },
     {
      "moves": [
@@ -143,8 +144,10 @@
      ],
      "n": 10,
      "share": 0.092,
-     "loss": 143,
-     "eval": 151,
+     "loss": 181,
+     "eval": 189,
+     "best": "cxd4",
+     "bestEval": 8,
      "refute": [
       "Nc3",
       "Qa5",
@@ -152,9 +155,24 @@
       "Nf6",
       "Bb5",
       "e6",
-      "Nd4"
+      "Nd4",
+      "Bd7",
+      "Nb3",
+      "Qd8"
      ],
-     "best": "Bg4"
+     "notes": [
+      "It wins material: Stockfish's line takes the pawn on c5, and you end up 1 point ahead on the trades. You then threaten Nxd5, winning two points of material, so they have to respond.",
+      "Black's best try: the queen goes to a5.",
+      "It wins material: Stockfish's line takes the pawn on c5, and you end up 1 point ahead on the trades. You then threaten a3, winning a pawn, so they have to respond.",
+      "Black's best try: the knight goes to f6.",
+      "You then threaten Ne5, winning a pawn, so they have to respond.",
+      "Black's best try: the pawn goes to e6.",
+      "You then threaten Nxc6, winning about a rook, so they have to respond.",
+      "Black's best try: the bishop goes to d7.",
+      "You then threaten Nxa5, winning about a rook, so they have to respond.",
+      "Black's best try: the queen goes to d8."
+     ],
+     "why": "It wins material: Stockfish's line takes the pawn on c5, and you end up 1 point ahead on the trades. You then threaten Nxd5, winning two points of material, so they have to respond."
     },
     {
      "moves": [
@@ -171,18 +189,35 @@
      ],
      "n": 10,
      "share": 0.106,
-     "loss": 293,
-     "eval": 307,
+     "loss": 311,
+     "eval": 336,
+     "best": "e6",
+     "bestEval": 25,
      "refute": [
       "Qb5+",
       "Nc6",
       "Qxb7",
       "Kd7",
+      "Qb5",
+      "e6",
       "Nf3",
       "f6",
-      "Qb5"
+      "Qe2",
+      "g5"
      ],
-     "best": "e6"
+     "notes": [
+      "It wins material: Stockfish's line takes the pawn on b7, and you end up 1 point ahead on the trades. Your queen on b5 hits the king and the knight at once: that is a fork, and they can only save one.",
+      "Black's best try: the knight goes to c6.",
+      "It wins material: Stockfish's line takes the pawn on b7, and you end up 1 point ahead on the trades. You then threaten Qxc6+, winning about a queen, so they have to respond.",
+      "Black's best try: the king goes to d7.",
+      "You then threaten Qxd5+, winning a piece, so they have to respond.",
+      "Black's best try: the pawn goes to e6.",
+      "You then threaten Ne5+, winning a piece, so they have to respond.",
+      "Black's best try: the pawn goes to f6.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the pawn goes to g5."
+     ],
+     "why": "It wins material: Stockfish's line takes the pawn on b7, and you end up 1 point ahead on the trades. Your queen on b5 hits the king and the knight at once: that is a fork, and they can only save one."
     },
     {
      "moves": [
@@ -199,53 +234,41 @@
      ],
      "n": 10,
      "share": 0.164,
-     "loss": 125,
-     "eval": 126,
+     "loss": 129,
+     "eval": 139,
+     "best": "Qb6",
+     "bestEval": 10,
      "refute": [
       "Bxb8",
       "Qxb8",
       "Qa4+",
       "Kd8",
       "c4",
-      "a6",
-      "Nc3"
+      "Qd6",
+      "a3",
+      "Qc6",
+      "Qxc6",
+      "bxc6"
      ],
-     "best": "Qb6"
+     "notes": [
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black takes the bishop on b8.",
+      "It comes with check, so they have to answer it before anything else.",
+      "Black's best try: the king goes to d8.",
+      "You then threaten Nc3, winning a pawn, so they have to respond.",
+      "Black's best try: the queen goes to d6.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the queen goes to c6.",
+      "You then threaten Qxb7, winning a pawn, so they have to respond.",
+      "Black takes the queen on c6."
+     ],
+     "why": "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea."
     }
    ]
   },
   "london/kid": {
    "share": 0.306,
-   "punish": [
-    {
-     "moves": [
-      "d4",
-      "Nf6",
-      "Bf4",
-      "g6",
-      "Nf3",
-      "Bg7",
-      "Nc3",
-      "d6",
-      "e4",
-      "Bg4"
-     ],
-     "n": 19,
-     "share": 0.114,
-     "loss": 111,
-     "eval": 142,
-     "refute": [
-      "h3",
-      "Bxf3",
-      "Qxf3",
-      "Nh5",
-      "Be3",
-      "O-O",
-      "O-O-O"
-     ],
-     "best": "O-O"
-    }
-   ]
+   "punish": []
   },
   "london/nf6d5": {
    "share": 0.222,
@@ -263,18 +286,35 @@
      ],
      "n": 15,
      "share": 0.046,
-     "loss": 168,
-     "eval": 178,
+     "loss": 179,
+     "eval": 195,
+     "best": "Bf5",
+     "bestEval": 16,
      "refute": [
       "dxe5",
-      "Nd7",
-      "Nf3",
-      "Nc5",
-      "Nbd2",
-      "Be7",
-      "Nb3"
+      "Ne4",
+      "Nd2",
+      "g6",
+      "Bb5",
+      "Bd7",
+      "Ndf3",
+      "Ne7",
+      "Bxd7+",
+      "Qxd7"
      ],
-     "best": "Bf5"
+     "notes": [
+      "It wins material: after the trades in Stockfish's line you end up 1 point ahead. You then threaten exf6, winning two points of material, so they have to respond.",
+      "Black's best try: the knight goes to e4.",
+      "It develops your knight toward the action. It activates your knight: it now covers 6 squares instead of 3.",
+      "Black's best try: the pawn goes to g6.",
+      "It develops your bishop toward the action.",
+      "Black's best try: the bishop goes to d7.",
+      "You then threaten Qxd5, winning a pawn, so they have to respond.",
+      "Black's best try: the knight goes to e7.",
+      "It comes with check, so they have to answer it before anything else.",
+      "Black takes the bishop on d7."
+     ],
+     "why": "It wins material: after the trades in Stockfish's line you end up 1 point ahead. You then threaten exf6, winning two points of material, so they have to respond."
     },
     {
      "moves": [
@@ -293,8 +333,10 @@
      ],
      "n": 10,
      "share": 0.102,
-     "loss": 403,
-     "eval": 424,
+     "loss": 397,
+     "eval": 421,
+     "best": "e6",
+     "bestEval": 24,
      "refute": [
       "Qb5+",
       "Nd7",
@@ -302,9 +344,24 @@
       "e5",
       "Qxb7",
       "exf4",
-      "exf4"
+      "Qxd5",
+      "fxe3",
+      "fxe3",
+      "Be7"
      ],
-     "best": "e6"
+     "notes": [
+      "It wins material: Stockfish's line takes the knight on b4, and you end up 2 points ahead on the trades. Your queen on b5 hits the king and the knight at once: that is a fork, and they can only save one.",
+      "Black's best try: the knight goes to d7.",
+      "It wins material: Stockfish's line takes the knight on b4, and you end up 2 points ahead on the trades.",
+      "Black's best try: the pawn goes to e5.",
+      "You are ahead, so trading is good: with fewer pieces left, the extra material counts for more. You then threaten Bxe5, winning two points of material, so they have to respond.",
+      "Black takes the bishop on f4.",
+      "You then threaten Qe4+, winning a pawn, so they have to respond.",
+      "Black takes the pawn on e3.",
+      "It recaptures on e3, keeping the material level. You then threaten Ng5, winning a piece, so they have to respond.",
+      "Black's best try: the bishop goes to e7."
+     ],
+     "why": "It wins material: Stockfish's line takes the knight on b4, and you end up 2 points ahead on the trades. Your queen on b5 hits the king and the knight at once: that is a fork, and they can only save one."
     }
    ]
   },
@@ -328,8 +385,10 @@
      ],
      "n": 19,
      "share": 0.224,
-     "loss": 140,
-     "eval": 165,
+     "loss": 156,
+     "eval": 183,
+     "best": "Nh5",
+     "bestEval": 27,
      "refute": [
       "dxe5",
       "Nh5",
@@ -337,37 +396,24 @@
       "Qd7",
       "exd6",
       "h6",
-      "Bh4"
+      "Bh4",
+      "g5",
+      "Bg3",
+      "Nxg3"
      ],
-     "best": "g6"
-    },
-    {
-     "moves": [
-      "d4",
-      "Nf6",
-      "Bf4",
-      "d6",
-      "Nf3",
-      "g6",
-      "Nc3",
-      "Bg7",
-      "e4",
-      "Bg4"
+     "notes": [
+      "It wins material: Stockfish's line takes the pawn on e5, and you end up 2 points ahead on the trades. You then threaten exf6, winning two points of material, so they have to respond.",
+      "Black's best try: the knight goes to h5.",
+      "It gives up two points of material on purpose: Stockfish sees enough activity in return, and the continuation shows how. You then threaten Bxd8, winning about a rook, so they have to respond.",
+      "Black's best try: the queen goes to d7.",
+      "It gives up two points of material on purpose: Stockfish sees enough activity in return, and the continuation shows how.",
+      "Black's best try: the pawn goes to h6.",
+      "It gives up a piece on purpose: Stockfish sees enough activity in return, and the continuation shows how.",
+      "Black's best try: the pawn goes to g5.",
+      "It gives up a piece on purpose: Stockfish sees enough activity in return, and the continuation shows how. You then threaten dxc7, winning a pawn, so they have to respond.",
+      "Black takes the bishop on g3."
      ],
-     "n": 19,
-     "share": 0.114,
-     "loss": 111,
-     "eval": 142,
-     "refute": [
-      "h3",
-      "Bxf3",
-      "Qxf3",
-      "Nh5",
-      "Be3",
-      "O-O",
-      "O-O-O"
-     ],
-     "best": "O-O"
+     "why": "It wins material: Stockfish's line takes the pawn on e5, and you end up 2 points ahead on the trades. You then threaten exf6, winning two points of material, so they have to respond."
     }
    ]
   },
@@ -395,42 +441,35 @@
      ],
      "n": 141,
      "share": 0.445,
-     "loss": 176,
-     "eval": 398,
+     "loss": 122,
+     "eval": 390,
+     "best": "Bb4",
+     "bestEval": 268,
      "refute": [
       "Nd4",
       "Na6",
-      "e3",
-      "Qa3",
       "Rb1",
+      "Qa3",
+      "e3",
       "c6",
-      "Ne4"
+      "Qf3",
+      "Nc5",
+      "Bc4",
+      "Nh6"
      ],
-     "best": "Bb4"
-    },
-    {
-     "moves": [
-      "d4",
-      "e5",
-      "dxe5",
-      "f6",
-      "exf6",
-      "Qxf6"
+     "notes": [
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the knight goes to a6.",
+      "You then threaten Rxb2, winning about a queen, so they have to respond.",
+      "Black's best try: the queen goes to a3.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the pawn goes to c6.",
+      "It activates your queen: it now covers 16 squares instead of 9.",
+      "Black's best try: the knight goes to c5.",
+      "You then threaten Qxf7+, a forced mate in 5, so they have to respond.",
+      "Black's best try: the knight goes to h6."
      ],
-     "n": 59,
-     "share": 0.165,
-     "loss": 113,
-     "eval": 234,
-     "refute": [
-      "Nf3",
-      "Nc6",
-      "a3",
-      "Bc5",
-      "Nc3",
-      "d6",
-      "Nd5"
-     ],
-     "best": "Nxf6"
+     "why": "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea."
     },
     {
      "moves": [
@@ -443,18 +482,29 @@
      ],
      "n": 45,
      "share": 0.032,
-     "loss": 108,
-     "eval": 237,
+     "loss": 115,
+     "eval": 244,
+     "best": "Bxd6",
+     "bestEval": 129,
      "refute": [
-      "e4",
-      "Nf6",
       "Nc3",
-      "Nc6",
+      "Nf6",
+      "e4",
+      "Be7",
       "Nge2",
-      "g6",
-      "Bf4"
+      "O-O",
+      "Nf4"
      ],
-     "best": "Bxd6"
+     "notes": [
+      "It develops your knight toward the action. It activates your knight: it now covers 8 squares instead of 3.",
+      "Black's best try: the knight goes to f6.",
+      "It takes space in the centre and opens lines for your pieces.",
+      "Black's best try: the bishop goes to e7.",
+      "It develops your knight toward the action. It activates your knight: it now covers 6 squares instead of 3.",
+      "Black castles to get the king out of the centre.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea."
+     ],
+     "why": "It develops your knight toward the action. It activates your knight: it now covers 8 squares instead of 3."
     },
     {
      "moves": [
@@ -469,18 +519,35 @@
      ],
      "n": 44,
      "share": 0.282,
-     "loss": 568,
-     "eval": 767,
+     "loss": 532,
+     "eval": 710,
+     "best": "fxe5",
+     "bestEval": 178,
      "refute": [
       "Nxe5",
+      "Ne7",
+      "Nd3",
       "d5",
-      "Qh5+",
-      "g6",
-      "Nxg6",
-      "hxg6",
-      "Qxh8"
+      "Nc3",
+      "dxe4",
+      "Nxe4",
+      "Bf5",
+      "Ng3",
+      "Qd5"
      ],
-     "best": "fxe5"
+     "notes": [
+      "It wins material: Stockfish's line takes the knight on e5, and you end up 2 points ahead on the trades. You then threaten Qh5+, winning a piece, so they have to respond.",
+      "Black's best try: the knight goes to e7.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the pawn goes to d5.",
+      "You then threaten exd5, winning a pawn, so they have to respond.",
+      "Black takes the pawn on e4.",
+      "It recaptures on e4, keeping the material level. You then threaten Qh5+, winning a pawn, so they have to respond.",
+      "Black's best try: the bishop goes to f5.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the queen goes to d5."
+     ],
+     "why": "It wins material: Stockfish's line takes the knight on e5, and you end up 2 points ahead on the trades. You then threaten Qh5+, winning a piece, so they have to respond."
     },
     {
      "moves": [
@@ -501,8 +568,10 @@
      ],
      "n": 40,
      "share": 0.43,
-     "loss": 293,
-     "eval": 708,
+     "loss": 386,
+     "eval": 755,
+     "best": "Na6",
+     "bestEval": 369,
      "refute": [
       "Rb1",
       "Qa3",
@@ -510,9 +579,24 @@
       "Qa5",
       "a3",
       "Kd8",
-      "e4"
+      "e3",
+      "Nc6",
+      "f4",
+      "Nh6"
      ],
-     "best": "Na6"
+     "notes": [
+      "You then threaten Rxb2, winning about a rook, so they have to respond.",
+      "Black's best try: the queen goes to a3.",
+      "You then threaten Nxa3, winning about a queen, so they have to respond.",
+      "Black's best try: the queen goes to a5.",
+      "You then threaten axb4, winning a piece, so they have to respond.",
+      "Black's best try: the king goes to d8.",
+      "You then threaten axb4, winning two points of material, so they have to respond.",
+      "Black's best try: the knight goes to c6.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the knight goes to h6."
+     ],
+     "why": "You then threaten Rxb2, winning about a rook, so they have to respond."
     },
     {
      "moves": [
@@ -525,18 +609,35 @@
      ],
      "n": 26,
      "share": 0.055,
-     "loss": 517,
-     "eval": 673,
+     "loss": 494,
+     "eval": 665,
+     "best": "d5",
+     "bestEval": 171,
      "refute": [
       "Kxf2",
       "f6",
-      "Ke1",
+      "Nc3",
       "fxe5",
       "e4",
       "Nf6",
-      "Nc3"
+      "Bc4",
+      "b5",
+      "Nxb5",
+      "Bb7"
      ],
-     "best": "d5"
+     "notes": [
+      "It wins material: Stockfish's line takes the bishop on f2, and you end up 2 points ahead on the trades.",
+      "Black's best try: the pawn goes to f6.",
+      "It develops your knight toward the action. It activates your knight: it now covers 8 squares instead of 3.",
+      "Black takes the pawn on e5.",
+      "It wins the material back, just not by recapturing straight away. You then threaten Nxe5, winning a pawn, so they have to respond.",
+      "Black's best try: the knight goes to f6.",
+      "It wins material: after the trades in Stockfish's line you end up 1 point ahead.",
+      "Black's best try: the pawn goes to b5.",
+      "It wins material: after the trades in Stockfish's line you end up 1 point ahead. You then threaten Ke1, winning a pawn, so they have to respond.",
+      "Black's best try: the bishop goes to b7."
+     ],
+     "why": "It wins material: Stockfish's line takes the bishop on f2, and you end up 2 points ahead on the trades."
     },
     {
      "moves": [
@@ -557,18 +658,35 @@
      ],
      "n": 26,
      "share": 0.28,
-     "loss": 312,
-     "eval": 727,
+     "loss": 367,
+     "eval": 736,
+     "best": "Na6",
+     "bestEval": 369,
      "refute": [
       "Rb1",
       "Qa3",
       "Ndb5",
       "Qa5",
       "a3",
+      "Qb6",
+      "e3",
       "Na6",
-      "Nd5"
+      "Nd6+",
+      "cxd6"
      ],
-     "best": "Na6"
+     "notes": [
+      "You then threaten Rxb2, winning about a queen, so they have to respond.",
+      "Black's best try: the queen goes to a3.",
+      "It gives up a piece on purpose: Stockfish sees enough activity in return, and the continuation shows how. You then threaten Nxa3, winning about a queen, so they have to respond.",
+      "Black's best try: the queen goes to a5.",
+      "It gives up a piece on purpose: Stockfish sees enough activity in return, and the continuation shows how. You then threaten axb4, winning about a rook, so they have to respond.",
+      "Black's best try: the queen goes to b6.",
+      "It gives up a piece on purpose: Stockfish sees enough activity in return, and the continuation shows how. You then threaten axb4, winning about a queen, so they have to respond.",
+      "Black's best try: the knight goes to a6.",
+      "It gives up a piece on purpose: Stockfish sees enough activity in return, and the continuation shows how. It comes with check, so they have to answer it before anything else.",
+      "Black takes the knight on d6."
+     ],
+     "why": "You then threaten Rxb2, winning about a queen, so they have to respond."
     },
     {
      "moves": [
@@ -583,8 +701,10 @@
      ],
      "n": 25,
      "share": 0.195,
-     "loss": 127,
-     "eval": 237,
+     "loss": 152,
+     "eval": 268,
+     "best": "Bg4",
+     "bestEval": 116,
      "refute": [
       "Qxd8+",
       "Kxd8",
@@ -592,39 +712,71 @@
       "Nxe5",
       "Bxe5",
       "f6",
-      "Bg3"
+      "Bf4",
+      "Bf5",
+      "Nd2",
+      "Bxc2"
      ],
-     "best": "Bg4"
+     "notes": [
+      "It wins the material back, just not by recapturing straight away. It comes with check, so they have to answer it before anything else.",
+      "Black takes the queen on d8.",
+      "You then threaten Nxf7+, winning about a rook, so they have to respond.",
+      "Black takes the knight on e5.",
+      "It recaptures on e5.",
+      "Black's best try: the pawn goes to f6.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the bishop goes to f5.",
+      "It develops your knight toward the action. It activates your knight: it now covers 6 squares instead of 3.",
+      "Black takes the pawn on c2."
+     ],
+     "why": "It wins the material back, just not by recapturing straight away. It comes with check, so they have to answer it before anything else."
+    },
+    {
+     "moves": [
+      "d4",
+      "e5",
+      "d5",
+      "d6",
+      "e4",
+      "c5"
+     ],
+     "n": 22,
+     "share": 0.046,
+     "loss": 109,
+     "eval": 141,
+     "best": "Be7",
+     "bestEval": 32,
+     "refute": [
+      "a4",
+      "Be7",
+      "Nd2",
+      "Na6",
+      "Ne2",
+      "Nf6",
+      "h3",
+      "Nc7",
+      "Ng3",
+      "h5"
+     ],
+     "notes": [
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the bishop goes to e7.",
+      "It develops your knight toward the action. It activates your knight: it now covers 6 squares instead of 3.",
+      "Black's best try: the knight goes to a6.",
+      "It develops your knight toward the action. It activates your knight: it now covers 6 squares instead of 3.",
+      "Black's best try: the knight goes to f6.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the knight goes to c7.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the pawn goes to h5."
+     ],
+     "why": "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea."
     }
    ]
   },
   "london/others": {
    "share": 0.119,
    "punish": [
-    {
-     "moves": [
-      "d4",
-      "g6",
-      "Bf4",
-      "Bg7",
-      "Nf3",
-      "b6"
-     ],
-     "n": 32,
-     "share": 0.082,
-     "loss": 101,
-     "eval": 112,
-     "refute": [
-      "e4",
-      "Nf6",
-      "e5",
-      "Nd5",
-      "Bg3",
-      "c5",
-      "dxc5"
-     ],
-     "best": "Nf6"
-    },
     {
      "moves": [
       "d4",
@@ -638,8 +790,10 @@
      ],
      "n": 19,
      "share": 0.224,
-     "loss": 140,
-     "eval": 165,
+     "loss": 156,
+     "eval": 183,
+     "best": "Nh5",
+     "bestEval": 27,
      "refute": [
       "dxe5",
       "Nh5",
@@ -647,37 +801,24 @@
       "Qd7",
       "exd6",
       "h6",
-      "Bh4"
+      "Bh4",
+      "g5",
+      "Bg3",
+      "Nxg3"
      ],
-     "best": "g6"
-    },
-    {
-     "moves": [
-      "d4",
-      "d6",
-      "Bf4",
-      "Nf6",
-      "Nf3",
-      "g6",
-      "Nc3",
-      "Bg7",
-      "e4",
-      "Bg4"
+     "notes": [
+      "It wins material: Stockfish's line takes the pawn on e5, and you end up 2 points ahead on the trades. You then threaten exf6, winning two points of material, so they have to respond.",
+      "Black's best try: the knight goes to h5.",
+      "It gives up two points of material on purpose: Stockfish sees enough activity in return, and the continuation shows how. You then threaten Bxd8, winning about a rook, so they have to respond.",
+      "Black's best try: the queen goes to d7.",
+      "It gives up two points of material on purpose: Stockfish sees enough activity in return, and the continuation shows how.",
+      "Black's best try: the pawn goes to h6.",
+      "It gives up a piece on purpose: Stockfish sees enough activity in return, and the continuation shows how.",
+      "Black's best try: the pawn goes to g5.",
+      "It gives up a piece on purpose: Stockfish sees enough activity in return, and the continuation shows how. You then threaten dxc7, winning a pawn, so they have to respond.",
+      "Black takes the bishop on g3."
      ],
-     "n": 19,
-     "share": 0.114,
-     "loss": 111,
-     "eval": 142,
-     "refute": [
-      "h3",
-      "Bxf3",
-      "Qxf3",
-      "Nh5",
-      "Be3",
-      "O-O",
-      "O-O-O"
-     ],
-     "best": "O-O"
+     "why": "It wins material: Stockfish's line takes the pawn on e5, and you end up 2 points ahead on the trades. You then threaten exf6, winning two points of material, so they have to respond."
     },
     {
      "moves": [
@@ -694,46 +835,35 @@
      ],
      "n": 10,
      "share": 0.164,
-     "loss": 125,
-     "eval": 126,
+     "loss": 129,
+     "eval": 139,
+     "best": "Qb6",
+     "bestEval": 10,
      "refute": [
       "Bxb8",
       "Qxb8",
       "Qa4+",
       "Kd8",
       "c4",
-      "a6",
-      "Nc3"
+      "Qd6",
+      "a3",
+      "Qc6",
+      "Qxc6",
+      "bxc6"
      ],
-     "best": "Qb6"
-    },
-    {
-     "moves": [
-      "d4",
-      "g6",
-      "c4",
-      "Bg7",
-      "Nc3",
-      "Nf6",
-      "e4",
-      "O-O",
-      "Nf3",
-      "e6"
+     "notes": [
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black takes the bishop on b8.",
+      "It comes with check, so they have to answer it before anything else.",
+      "Black's best try: the king goes to d8.",
+      "You then threaten Nc3, winning a pawn, so they have to respond.",
+      "Black's best try: the queen goes to d6.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the queen goes to c6.",
+      "You then threaten Qxb7, winning a pawn, so they have to respond.",
+      "Black takes the queen on c6."
      ],
-     "n": 8,
-     "share": 0.044,
-     "loss": 109,
-     "eval": 169,
-     "refute": [
-      "e5",
-      "Ne8",
-      "h4",
-      "d6",
-      "Bf4",
-      "Nd7",
-      "h5"
-     ],
-     "best": "d6"
+     "why": "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea."
     }
    ]
   },
@@ -755,8 +885,10 @@
      ],
      "n": 58,
      "share": 0.195,
-     "loss": 351,
-     "eval": 393,
+     "loss": 372,
+     "eval": 420,
+     "best": "a6",
+     "bestEval": 48,
      "refute": [
       "Qxd5",
       "a6",
@@ -764,9 +896,24 @@
       "Kxd8",
       "Rd1+",
       "Bd7",
-      "Nd4"
+      "Nd4",
+      "Nc5",
+      "Nxc6+",
+      "bxc6"
      ],
-     "best": "a6"
+     "notes": [
+      "It wins material: after the trades in Stockfish's line you end up 1 point ahead. You then threaten Qxe4, winning a piece, so they have to respond.",
+      "Black's best try: the pawn goes to a6.",
+      "You are ahead, so trading is good: with fewer pieces left, the extra material counts for more. It comes with check, so they have to answer it before anything else.",
+      "Black takes the queen on d8.",
+      "It comes with check, so they have to answer it before anything else.",
+      "Black's best try: the bishop goes to d7.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the knight goes to c5.",
+      "You are ahead, so trading is good: with fewer pieces left, the extra material counts for more. It comes with check, so they have to answer it before anything else.",
+      "Black takes the knight on c6."
+     ],
+     "why": "It wins material: after the trades in Stockfish's line you end up 1 point ahead. You then threaten Qxe4, winning a piece, so they have to respond."
     },
     {
      "moves": [
@@ -785,8 +932,10 @@
      ],
      "n": 49,
      "share": 0.38,
-     "loss": 164,
-     "eval": 255,
+     "loss": 188,
+     "eval": 268,
+     "best": "a6",
+     "bestEval": 80,
      "refute": [
       "Qxd5",
       "a6",
@@ -794,9 +943,24 @@
       "Kxd8",
       "Nd4",
       "c5",
-      "Ndf3"
+      "Ndf3",
+      "b5",
+      "g3",
+      "Kc7"
      ],
-     "best": "a6"
+     "notes": [
+      "It wins material: after the trades in Stockfish's line you end up 1 point ahead. You then threaten Qxe4, winning a piece, so they have to respond.",
+      "Black's best try: the pawn goes to a6.",
+      "You are ahead, so trading is good: with fewer pieces left, the extra material counts for more. It comes with check, so they have to answer it before anything else.",
+      "Black takes the queen on d8.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the pawn goes to c5.",
+      "You then threaten e3, winning a pawn, so they have to respond.",
+      "Black's best try: the pawn goes to b5.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the king goes to c7."
+     ],
+     "why": "It wins material: after the trades in Stockfish's line you end up 1 point ahead. You then threaten Qxe4, winning a piece, so they have to respond."
     },
     {
      "moves": [
@@ -813,8 +977,10 @@
      ],
      "n": 44,
      "share": 0.148,
-     "loss": 753,
-     "eval": 795,
+     "loss": 699,
+     "eval": 747,
+     "best": "a6",
+     "bestEval": 48,
      "refute": [
       "Bxe5",
       "Bb4+",
@@ -822,9 +988,24 @@
       "Ba5",
       "Qa4",
       "c6",
-      "Nd6+"
+      "Nd6+",
+      "Kf8",
+      "Nf3",
+      "Bc7"
      ],
-     "best": "a6"
+     "notes": [
+      "It wins material: Stockfish's line takes the knight on e5, and you end up 2 points ahead on the trades. You then threaten Nxc7+, winning about a rook, so they have to respond.",
+      "Black's best try: the bishop goes to b4 with check.",
+      "You then threaten cxb4, winning a piece, so they have to respond.",
+      "Black's best try: the bishop goes to a5.",
+      "You then threaten Nxc7+, winning a piece, so they have to respond.",
+      "Black's best try: the pawn goes to c6.",
+      "It comes with check, so they have to answer it before anything else.",
+      "Black's best try: the king goes to f8.",
+      "It develops your knight toward the action. It activates your knight: it now covers 8 squares instead of 3.",
+      "Black's best try: the bishop goes to c7."
+     ],
+     "why": "It wins material: Stockfish's line takes the knight on e5, and you end up 2 points ahead on the trades. You then threaten Nxc7+, winning about a rook, so they have to respond."
     },
     {
      "moves": [
@@ -841,8 +1022,10 @@
      ],
      "n": 34,
      "share": 0.114,
-     "loss": 295,
-     "eval": 337,
+     "loss": 288,
+     "eval": 336,
+     "best": "a6",
+     "bestEval": 48,
      "refute": [
       "e6",
       "Nde5",
@@ -850,9 +1033,24 @@
       "Nxe5",
       "Qxd5",
       "Qxd5",
-      "Nxc7+"
+      "Nxc7+",
+      "Kd8",
+      "Nxd5",
+      "fxe6"
      ],
-     "best": "a6"
+     "notes": [
+      "It wins material: after the trades in Stockfish's line you end up 1 point ahead. You then threaten Nxc7+, winning about a rook, so they have to respond.",
+      "Black's best try: the knight goes to e5.",
+      "It wins material: after the trades in Stockfish's line you end up 1 point ahead.",
+      "Black takes the bishop on e5.",
+      "You then threaten Qxe5, winning a piece, so they have to respond.",
+      "Black takes the queen on d5.",
+      "It wins the material back, just not by recapturing straight away. It comes with check, so they have to answer it before anything else.",
+      "Black's best try: the king goes to d8.",
+      "It wins material: after the trades in Stockfish's line you end up 8 points ahead.",
+      "Black takes the pawn on e6."
+     ],
+     "why": "It wins material: after the trades in Stockfish's line you end up 1 point ahead. You then threaten Nxc7+, winning about a rook, so they have to respond."
     },
     {
      "moves": [
@@ -867,18 +1065,35 @@
      ],
      "n": 25,
      "share": 0.044,
-     "loss": 487,
-     "eval": 574,
+     "loss": 531,
+     "eval": 613,
+     "best": "e5",
+     "bestEval": 82,
      "refute": [
       "Bxc7",
       "Qd7",
       "Bxb8",
       "a6",
-      "Bg3",
-      "axb5",
-      "e3"
+      "Na7",
+      "Nxb8",
+      "e3",
+      "Nc6",
+      "Nxc8",
+      "Qxc8"
      ],
-     "best": "e5"
+     "notes": [
+      "It wins material: Stockfish's line takes the rook on b8, and you end up 3 points ahead on the trades. Your bishop on c7 hits the rook and the queen at once: that is a fork, and they can only save one. You then threaten Bxd8, winning about a queen, so they have to respond.",
+      "Black's best try: the queen goes to d7.",
+      "It wins material: Stockfish's line takes the rook on b8, and you end up 2 points ahead on the trades.",
+      "Black's best try: the pawn goes to a6.",
+      "It gives up a piece on purpose: Stockfish sees enough activity in return, and the continuation shows how.",
+      "Black takes the bishop on b8.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the knight goes to c6.",
+      "You are ahead, so trading is good: with fewer pieces left, the extra material counts for more.",
+      "Black takes the knight on c8."
+     ],
+     "why": "It wins material: Stockfish's line takes the rook on b8, and you end up 3 points ahead on the trades. Your bishop on c7 hits the rook and the queen at once: that is a fork, and they can only save one. You then threaten Bxd8, winning about a queen, so they have to respond."
     },
     {
      "moves": [
@@ -893,18 +1108,35 @@
      ],
      "n": 25,
      "share": 0.044,
-     "loss": 589,
-     "eval": 676,
+     "loss": 587,
+     "eval": 669,
+     "best": "e5",
+     "bestEval": 82,
      "refute": [
       "Nxc7+",
-      "Ke7",
+      "Kd7",
       "Nxa8",
+      "Bd6",
+      "Bxd6",
+      "Kxd6",
+      "e3",
       "Bd7",
-      "Nc7",
-      "g5",
-      "Bxg5"
+      "a3",
+      "Qxa8"
      ],
-     "best": "e5"
+     "notes": [
+      "It wins material: Stockfish's line takes the rook on a8, and you end up 6 points ahead on the trades. Your knight on c7 hits the king and the rook at once: that is a fork, and they can only save one.",
+      "Black's best try: the king goes to d7.",
+      "It wins material: Stockfish's line takes the rook on a8, and you end up 2 points ahead on the trades.",
+      "Black's best try: the bishop goes to d6.",
+      "It gives up a piece on purpose: Stockfish sees enough activity in return, and the continuation shows how.",
+      "Black takes the bishop on d6.",
+      "It gives up a piece on purpose: Stockfish sees enough activity in return, and the continuation shows how.",
+      "Black's best try: the bishop goes to d7.",
+      "It gives up a piece on purpose: Stockfish sees enough activity in return, and the continuation shows how.",
+      "Black takes the knight on a8."
+     ],
+     "why": "It wins material: Stockfish's line takes the rook on a8, and you end up 6 points ahead on the trades. Your knight on c7 hits the king and the rook at once: that is a fork, and they can only save one."
     },
     {
      "moves": [
@@ -919,8 +1151,10 @@
      ],
      "n": 21,
      "share": 0.037,
-     "loss": 495,
-     "eval": 582,
+     "loss": 528,
+     "eval": 610,
+     "best": "e5",
+     "bestEval": 82,
      "refute": [
       "Nxc7+",
       "Kd7",
@@ -928,9 +1162,24 @@
       "Qxa8",
       "e3",
       "Qd8",
-      "c3"
+      "Bd3",
+      "Bxd3",
+      "cxd3",
+      "Qa5+"
      ],
-     "best": "e5"
+     "notes": [
+      "It wins material: Stockfish's line takes the rook on a8, and you end up 3 points ahead on the trades. Your knight on c7 hits the king and the rook at once: that is a fork, and they can only save one.",
+      "Black's best try: the king goes to d7.",
+      "It wins material: Stockfish's line takes the rook on a8, and you end up 2 points ahead on the trades.",
+      "Black takes the knight on a8.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the queen goes to d8.",
+      "You then threaten Bxf5+, winning a piece, so they have to respond.",
+      "Black takes the bishop on d3.",
+      "It recaptures on d3, keeping the material level.",
+      "Black's best try: the queen goes to a5 with check."
+     ],
+     "why": "It wins material: Stockfish's line takes the rook on a8, and you end up 3 points ahead on the trades. Your knight on c7 hits the king and the rook at once: that is a fork, and they can only save one."
     },
     {
      "moves": [
@@ -947,18 +1196,35 @@
      ],
      "n": 19,
      "share": 0.125,
-     "loss": 162,
-     "eval": 246,
+     "loss": 174,
+     "eval": 263,
+     "best": "Nxe5",
+     "bestEval": 89,
      "refute": [
       "Nxd6+",
       "cxd6",
       "Bxf6",
       "Qxf6",
-      "c3",
+      "e3",
+      "h5",
+      "Qf3",
       "Bf5",
-      "e3"
+      "Kd2",
+      "Qg6"
      ],
-     "best": "Nxe5"
+     "notes": [
+      "It comes with check, so they have to answer it before anything else.",
+      "Black takes the knight on d6.",
+      "You then threaten Bxd8, winning about a rook, so they have to respond.",
+      "Black takes the bishop on f6.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the pawn goes to h5.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the bishop goes to f5.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the queen goes to g6."
+     ],
+     "why": "It comes with check, so they have to answer it before anything else."
     }
    ]
   },
@@ -980,18 +1246,35 @@
      ],
      "n": 33,
      "share": 0.418,
-     "loss": 242,
-     "eval": 240,
+     "loss": 268,
+     "eval": 272,
+     "best": "a6",
+     "bestEval": 4,
      "refute": [
       "Nb5",
-      "cxd4",
-      "Nc7+",
       "Kd7",
-      "exd4",
-      "Rb8",
-      "Ng5"
+      "Ne5+",
+      "Nxe5",
+      "dxe5",
+      "Ne8",
+      "c4",
+      "Qa5+",
+      "Nc3",
+      "Nc7"
      ],
-     "best": "a6"
+     "notes": [
+      "You then threaten Nc7+, winning about a queen, so they have to respond.",
+      "Black's best try: the king goes to d7.",
+      "It comes with check, so they have to answer it before anything else.",
+      "Black takes the knight on e5.",
+      "It recaptures on e5, keeping the material level. You then threaten exf6, winning two points of material, so they have to respond.",
+      "Black's best try: the knight goes to e8.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the queen goes to a5 with check.",
+      "You then threaten cxd5, winning a pawn, so they have to respond.",
+      "Black's best try: the knight goes to c7."
+     ],
+     "why": "You then threaten Nc7+, winning about a queen, so they have to respond."
     },
     {
      "moves": [
@@ -1006,18 +1289,35 @@
      ],
      "n": 8,
      "share": 0.032,
-     "loss": 627,
-     "eval": 633,
+     "loss": 703,
+     "eval": 696,
+     "best": "Na6",
+     "bestEval": -7,
      "refute": [
       "Nc7+",
       "Kd7",
       "Nxa8",
-      "Ne4",
-      "e3",
       "Bd6",
-      "Bxd6"
+      "Bxd6",
+      "Kxd6",
+      "c3",
+      "Ke7",
+      "e3",
+      "b6"
      ],
-     "best": "Na6"
+     "notes": [
+      "It wins material: Stockfish's line takes the rook on a8, and you end up 5 points ahead on the trades. Your knight on c7 hits the king and the rook at once: that is a fork, and they can only save one.",
+      "Black's best try: the king goes to d7.",
+      "It wins material: Stockfish's line takes the rook on a8, and you end up 5 points ahead on the trades. You then threaten Bxb8, winning a piece, so they have to respond.",
+      "Black's best try: the bishop goes to d6.",
+      "You are ahead, so trading is good: with fewer pieces left, the extra material counts for more. You then threaten Bxb8, winning about a rook, so they have to respond.",
+      "Black takes the bishop on d6.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the king goes to e7.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the pawn goes to b6."
+     ],
+     "why": "It wins material: Stockfish's line takes the rook on a8, and you end up 5 points ahead on the trades. Your knight on c7 hits the king and the rook at once: that is a fork, and they can only save one."
     },
     {
      "moves": [
@@ -1032,18 +1332,35 @@
      ],
      "n": 8,
      "share": 0.032,
-     "loss": 147,
-     "eval": 153,
+     "loss": 195,
+     "eval": 188,
+     "best": "Na6",
+     "bestEval": -7,
      "refute": [
       "dxe5",
       "a6",
       "Nc3",
       "Nh5",
       "Nxd5",
+      "c6",
+      "e3",
       "Nxf4",
-      "Nxf4"
+      "Nxf4",
+      "Qa5+"
      ],
-     "best": "Na6"
+     "notes": [
+      "It wins material: Stockfish's line takes the knight on f4, and you end up 2 points ahead on the trades. You then threaten exf6, winning a piece, so they have to respond.",
+      "Black's best try: the pawn goes to a6.",
+      "It wins material: Stockfish's line takes the knight on f4, and you end up 1 point ahead on the trades. You then threaten exf6, winning a piece, so they have to respond.",
+      "Black's best try: the knight goes to h5.",
+      "It wins material: Stockfish's line takes the knight on f4, and you end up 1 point ahead on the trades.",
+      "Black's best try: the pawn goes to c6.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black takes the bishop on f4.",
+      "It recaptures on f4, keeping the material level.",
+      "Black's best try: the queen goes to a5 with check."
+     ],
+     "why": "It wins material: Stockfish's line takes the knight on f4, and you end up 2 points ahead on the trades. You then threaten exf6, winning a piece, so they have to respond."
     }
    ]
   },
@@ -1063,18 +1380,35 @@
      ],
      "n": 18,
      "share": 0.162,
-     "loss": 185,
-     "eval": 181,
+     "loss": 224,
+     "eval": 226,
+     "best": "Na6",
+     "bestEval": 2,
      "refute": [
       "dxe5",
       "a6",
       "Nd4",
       "Nh5",
-      "Nxf5",
-      "Nxf4",
-      "g3"
+      "e4",
+      "Bg6",
+      "Be3",
+      "c5",
+      "Ndf3",
+      "dxe4"
      ],
-     "best": "Na6"
+     "notes": [
+      "It wins material: after the trades in Stockfish's line you end up 1 point ahead. You then threaten exf6, winning two points of material, so they have to respond.",
+      "Black's best try: the pawn goes to a6.",
+      "You then threaten Nxf5, winning a piece, so they have to respond.",
+      "Black's best try: the knight goes to h5.",
+      "You then threaten Qxh5, winning two points of material, so they have to respond.",
+      "Black's best try: the bishop goes to g6.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the pawn goes to c5.",
+      "You then threaten exd5, winning a pawn, so they have to respond.",
+      "Black takes the pawn on e4."
+     ],
+     "why": "It wins material: after the trades in Stockfish's line you end up 1 point ahead. You then threaten exf6, winning two points of material, so they have to respond."
     }
    ]
   },
@@ -1098,18 +1432,35 @@
      ],
      "n": 33,
      "share": 0.452,
-     "loss": 208,
-     "eval": 209,
+     "loss": 207,
+     "eval": 211,
+     "best": "cxd4",
+     "bestEval": 4,
      "refute": [
       "Nb5",
       "e5",
       "dxe5",
-      "a6",
-      "Nc3",
-      "d4",
-      "exf6"
+      "Qa5+",
+      "Qd2",
+      "Qxd2+",
+      "Kxd2",
+      "Ne4+",
+      "Ke1",
+      "g5"
      ],
-     "best": "cxd4"
+     "notes": [
+      "It wins material: after the trades in Stockfish's line you end up 1 point ahead. You then threaten Nc7+, winning about a rook, so they have to respond.",
+      "Black's best try: the pawn goes to e5.",
+      "It wins material: after the trades in Stockfish's line you end up 1 point ahead. You then threaten exf6, winning about a queen, so they have to respond.",
+      "Black's best try: the queen goes to a5 with check.",
+      "You then threaten Qxa5, winning two points of material, so they have to respond.",
+      "Black takes the queen on d2 with check.",
+      "It is the only legal move.",
+      "Black's best try: the knight goes to e4 with check.",
+      "You then threaten Nc7+, winning about a rook, so they have to respond.",
+      "Black's best try: the pawn goes to g5."
+     ],
+     "why": "It wins material: after the trades in Stockfish's line you end up 1 point ahead. You then threaten Nc7+, winning about a rook, so they have to respond."
     },
     {
      "moves": [
@@ -1126,18 +1477,35 @@
      ],
      "n": 33,
      "share": 0.418,
-     "loss": 242,
-     "eval": 240,
+     "loss": 268,
+     "eval": 272,
+     "best": "a6",
+     "bestEval": 4,
      "refute": [
       "Nb5",
-      "cxd4",
-      "Nc7+",
       "Kd7",
-      "exd4",
-      "Rb8",
-      "Ng5"
+      "Ne5+",
+      "Nxe5",
+      "dxe5",
+      "Ne8",
+      "c4",
+      "Qa5+",
+      "Nc3",
+      "Nc7"
      ],
-     "best": "a6"
+     "notes": [
+      "You then threaten Nc7+, winning about a queen, so they have to respond.",
+      "Black's best try: the king goes to d7.",
+      "It comes with check, so they have to answer it before anything else.",
+      "Black takes the knight on e5.",
+      "It recaptures on e5, keeping the material level. You then threaten exf6, winning two points of material, so they have to respond.",
+      "Black's best try: the knight goes to e8.",
+      "It wins nothing by force. Stockfish simply rates the position after it highest, and the continuation shows the idea.",
+      "Black's best try: the queen goes to a5 with check.",
+      "You then threaten cxd5, winning a pawn, so they have to respond.",
+      "Black's best try: the knight goes to c7."
+     ],
+     "why": "You then threaten Nc7+, winning about a queen, so they have to respond."
     }
    ]
   }

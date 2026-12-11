@@ -1,8 +1,9 @@
 // Repertoire tab: each repertoire opening as a sub-tab, split by what Black plays (repertoire-config.js).
-// Per section: Punish off-book (common non-theory moves and the move that punishes each, from
-// repertoire-data.json + the video patterns in attacks.js), Replies (your book lines), Traps (trap
+// Per section: Punish off-book (common non-theory moves, the move that punishes each, how the
+// punishment continues and why it works, from repertoire-data.json + the video patterns in attacks.js), Replies (your book lines), Traps (trap
 // lines + attacking patterns) and Attack plan (the middlegame plan + themes). Its own mini board,
-// like the Lessons tab: the main board and layout are hidden while it is open.
+// like the Lessons tab: the main board and layout are hidden while it is open. Under the board,
+// "Ask the coach" sends a question with the position, the line and the reasons (h.ask).
 import { Chess } from './vendor/chess.js';
 import { play as sfx, moveSound } from './sound.js';
 import { REPERTOIRE } from './repertoire-config.js';
@@ -31,7 +32,7 @@ const plyOf = (sans, lab) => sans.findIndex((s, i) => label(i, s) === lab);
 
 export function createRepertoire(h) {
   const { root, esc } = h;
-  const R = { op: REPERTOIRE[0].id, sec: null, pane: 'punish', view: null, item: null, drill: null, queue: null, sel: null, boardOpen: false };
+  const R = { op: REPERTOIRE[0].id, sec: null, pane: 'punish', view: null, item: null, drill: null, queue: null, sel: null, boardOpen: false, chat: [] };
   let data = null, loaded = false;
   const rep = () => (h.P.data.rep ||= { cleared: {} });
 
@@ -49,15 +50,20 @@ export function createRepertoire(h) {
       if (!p.punish || !(p.sections || []).includes(key)) continue;
       const all = p.moves.split(' '), at = plyOf(all, p.punish.at), upto = plyOf(all, p.punish.upto);
       if (at < 0 || upto < at) continue;
-      items.push({ id: `v:${p.id}`, moves: all.slice(0, at + 1), punish: all.slice(at + 1, upto + 1), freq: p.punish.freq, evalText: p.punish.eval, why: p.punish.why });
+      const moves = all.slice(0, at + 1);
+      items.push({ id: `v:${p.id}`, moves, punish: all.slice(at + 1), core: upto - at, freq: p.punish.freq, evalText: p.punish.eval,
+        mistake: `${label(at, all[at])} walks into a known pattern.${p.when ? ` ${p.when}` : ''}`, why: p.punish.why,
+        note: (i) => p.notes?.[label(i, all[i])] || '', source: p.source?.name });
     }
-    for (const d of data?.sections?.[key]?.punish || []) {
+    for (const d of (data?.sections?.[key]?.punish || []).filter((x) => x.refute?.length)) {
       const id = `d:${d.moves.join(' ')}`;
       const same = items.find((x) => x.moves.join(' ') === d.moves.join(' '));
       if (same) { same.freq = `${Math.round(d.share * 100)}% of games here`; continue; }   // a video pattern Black really falls into
-      const pawns = (d.loss / 100).toFixed(1);
-      items.push({ id, moves: d.moves, punish: d.refute.slice(0, 3), freq: `${Math.round(d.share * 100)}% of games here`, evalText: fmtEval(d.eval),
-        why: `Loses about ${pawns} pawn${pawns === '1.0' ? '' : 's'}${d.best && d.best !== d.moves.at(-1) ? `; ${d.best} was the move` : ''}. Seen in ${d.n} games under 1800.` });
+      const pawns = (d.loss / 100).toFixed(1), at = d.moves.length - 1;
+      const best = d.best && d.best !== d.moves.at(-1) ? ` ${label(at, d.best)} was the move${d.bestEval != null ? ` (Stockfish ${fmtEval(d.bestEval)})` : ''}.` : '';
+      items.push({ id, moves: d.moves, punish: d.refute, core: d.notes ? 1 : Math.min(3, d.refute.length), freq: `${Math.round(d.share * 100)}% of games here`, evalText: fmtEval(d.eval),
+        mistake: `${label(at, d.moves[at])} is not theory and gives away about ${pawns} pawn${pawns === '1.0' ? '' : 's'}.${best} Seen in ${d.n} games under 1800.`,
+        why: d.why || '', note: (i) => d.notes?.[i - d.moves.length] || '' });
     }
     return items;
   }
@@ -66,10 +72,10 @@ export function createRepertoire(h) {
   const patterns = (s) => ATTACKS.filter((p) => (p.sections || []).includes(secKey(s)));
 
   // ---- the board view: a line of moves, stepped through
-  function setView(v) { R.view = v; R.sel = null; R.boardOpen = true; }
+  function setView(v) { R.view = v; R.sel = null; R.boardOpen = true; R.chat = []; }
   function showItem(it, drill = false) {
     R.item = it.id;
-    setView({ moves: [...it.moves, ...it.punish], at: it.moves.length, min: Math.max(0, it.moves.length - 6), item: it });
+    setView({ moves: [...it.moves, ...it.punish], at: it.moves.length, min: Math.max(0, it.moves.length - 6), item: it, notes: it.note });
     R.drill = drill ? { item: it, done: false, wrong: null } : null;
     render();
     scrollBoard();
@@ -171,12 +177,14 @@ export function createRepertoire(h) {
       const d = R.drill;
       if (d.checking) return `Checking <b>${esc(d.checking)}</b> with Stockfish…`;
       if (d.done && d.other) return `<b>${esc(label(it.moves.length, d.other))} also wins.</b> Stockfish's choice was <b>${esc(label(it.moves.length, it.punish[0]))}</b>: ${esc(it.why)}`;
+      if (d.done && v.at > it.moves.length + 1) return afterNote(v, it);
       if (d.done) return `<b>Right: ${esc(label(it.moves.length, it.punish[0]))}!</b> ${esc(it.why)} Stockfish: <b>${esc(it.evalText)}</b>.` +
-        (it.punish.length > 1 ? ` Step on with › to see the rest of the punishment.` : '');
+        (it.punish.length > 1 ? ` Step on with › to see how it continues.` : '');
       if (d.wrong) return `<b>Not that: ${esc(d.wrong)}.</b> The punishment is <b>${esc(label(it.moves.length, it.punish[0]))}</b> (green arrow). Play it.`;
       return `<b>Your move.</b> Black just played <b>${esc(label(it.moves.length - 1, it.moves.at(-1)))}</b>. Find the move that punishes it.`;
     }
-    if (it && v.at === it.moves.length) return `<b>Punish it: ${esc(lineText(h2.slice(0, it.moves.length + it.punish.length), it.moves.length))}</b>. ${esc(it.why)} Stockfish: <b>${esc(it.evalText)}</b>.`;
+    if (it && v.at === it.moves.length) return `<b>Why it's a mistake:</b> ${esc(it.mistake)} <b>Punish it with ${esc(label(it.moves.length, it.punish[0]))}</b>${it.why ? `: ${esc(it.why)}` : '.'} Stockfish: <b>${esc(it.evalText)}</b>. Step on with › to see how it continues.`;
+    if (it && v.at > it.moves.length) return afterNote(v, it);
     if (v.at > 0) {
       const note = v.notes ? v.notes(v.at - 1) : '';
       return `<b>${esc(label(v.at - 1, h2[v.at - 1]))}</b>${note ? `: ${esc(note)}` : ''}`;
@@ -184,12 +192,75 @@ export function createRepertoire(h) {
     return 'Step through with ›.';
   }
 
+  function afterNote(v, it) {   // a move of the punishment's continuation
+    const i = v.at - 1, k = i - it.moves.length, note = v.notes ? v.notes(i) : '';
+    const tag = k < it.core ? 'The punishment' : 'How it continues';
+    const end = v.at === v.moves.length ? ` <b>End of the line.</b> Stockfish rated the position after Black's mistake ${esc(it.evalText)} for White.` : '';
+    return `<span class="rep-step">${tag}</span><b>${esc(label(i, v.moves[i]))}</b>${note ? `: ${esc(note)}` : ''}${end}`;
+  }
+
+  // ---- ask the coach about what is on the board
+  const QUICK = {
+    drill: ['Give me a hint', "What is Black's move doing wrong?"],
+    item: ["Why is Black's move a mistake?", 'Why does the punishment work?', 'What if Black defends differently?'],
+    line: ['Why this move?', 'What is the plan from here?', "What are Black's best options here?"],
+  };
+  function askContext() {
+    const v = R.view, op = opening(), s = section(), it = v?.item, out = [];
+    out.push(`Mode: the Repertoire tab. The student plays the ${op.name} (${op.moves}) as White and is studying "${s.title || s.label}" (${s.setup || ''}).`);
+    const hide = !!(R.drill && !R.drill.done);
+    if (it) {
+      out.push(`Black's off-book move: ${label(it.moves.length - 1, it.moves.at(-1))} after ${lineText(it.moves)}. How often: ${it.freq}.`);
+      out.push(`Why it's a mistake: ${it.mistake}`);
+    }
+    if (it && !hide) {   // a drill must not carry the answer, whatever the prompt says
+      out.push(`The punishment and its continuation (Stockfish): ${lineText([...it.moves, ...it.punish], it.moves.length)}. Eval after the mistake: ${it.evalText} (White's view).`);
+      if (it.why) out.push(`Why the punishment works (worked out from the board and Stockfish's line): ${it.why}`);
+      const notes = it.punish.map((m, k) => [label(it.moves.length + k, m), it.note(it.moves.length + k)]).filter((x) => x[1]);
+      if (notes.length) out.push(`Move-by-move notes: ${notes.map(([l, n]) => `${l}: ${n}`).join(' | ')}`);
+      if (it.source) out.push(`This pattern is from ${it.source}.`);
+    } else if (v && !it) {
+      out.push(`Line on the board: "${v.title || 'line'}": ${lineText(v.moves)}.`);
+      if (v.at > 0 && v.notes?.(v.at - 1)) out.push(`Note on ${label(v.at - 1, v.moves[v.at - 1])}: ${v.notes(v.at - 1)}`);
+    }
+    if (hide) out.push('The student is in a DRILL and must find the punishing move. Do NOT name the move or the piece that makes it. Give a nudge: what Black left loose, which squares or lines to look at.');
+    out.push(`Position on the board now (after ${v && v.at ? label(v.at - 1, v.moves[v.at - 1]) : 'the start'}): ${v ? viewGame(v).fen() : ''}. Moves so far: ${v && v.at ? lineText(v.moves.slice(0, v.at)) : '(none)'}.`);
+    out.push('Answer for a club player under 1800: concrete, short, name the squares and pieces. Engine lines are the source of truth.');
+    return out.join('\n');
+  }
+  async function askCoach(q) {
+    q = q.trim();
+    if (!q || !R.view || R.chat.some((m) => m.pending)) return;
+    const msg = { q, pending: true }, chat = R.chat;
+    chat.push(msg);
+    render();
+    try {
+      const history = chat.filter((m) => m.a).flatMap((m) => [{ role: 'user', content: m.q }, { role: 'assistant', content: m.a }]).slice(-8);
+      const r = await h.ask({ question: q, context: askContext(), fen: viewGame().fen(), hide: !!(R.drill && !R.drill.done), history });
+      Object.assign(msg, { a: r.answer, html: r.html, who: r.who });
+    } catch (e) { msg.err = e.message || 'The coach did not answer.'; }
+    msg.pending = false;
+    if (R.chat === chat) { render(); root.querySelector('.rep-chat .rep-msg:last-child')?.scrollIntoView({ block: 'nearest' }); }
+  }
+  function chatHtml() {
+    const kind = R.drill && !R.drill.done ? 'drill' : R.view?.item ? 'item' : 'line';
+    const busy = R.chat.some((m) => m.pending);
+    return '<div class="rep-ask">' +
+      (R.chat.length ? `<div class="rep-chat">${R.chat.map((m) => `<div class="rep-msg user">${esc(m.q)}</div>` +
+        (m.pending ? '<div class="rep-msg ai muted">Thinking…</div>' : m.err ? `<div class="rep-msg err">${esc(m.err)}</div>` : `<div class="rep-msg ai"><div class="who">${esc(m.who || 'Coach')}</div>${m.html}</div>`)).join('')}</div>` : '') +
+      `<div class="rep-chips rep-quick">${QUICK[kind].map((x) => `<button type="button" data-ask="${esc(x)}"${busy ? ' disabled' : ''}>${esc(x)}</button>`).join('')}</div>` +
+      `<form class="rep-ask-form"><input type="text" name="q" placeholder="Ask the coach why…" aria-label="Ask the coach about this position" autocomplete="off"${busy ? ' disabled' : ''}><button type="submit" class="primary"${busy ? ' disabled' : ''}>Ask</button></form></div>`;
+  }
+
   function render() {
+    const inp = root.querySelector('.rep-ask-form input'), typed = inp?.value || '', chatTop = root.querySelector('.rep-chat')?.scrollTop;
+    if (inp && document.activeElement === inp) R.wantFocus = true;   // kept while the field is disabled for a pending answer
+    else if (inp && !inp.disabled) R.wantFocus = false;
     if (!R.sec || !opening().sections.some((s) => s.id === R.sec)) R.sec = opening().sections[0].id;
     const op = opening(), s = section(), secData = data?.sections?.[secKey(s)];
     const items = punishItems(s), replies = replyLines(s), traps = trapLines(s), pats = patterns(s);
     const counts = { punish: items.length, replies: replies.length, traps: traps.length + pats.length, attack: null };
-    if (!R.view && items[0]) { R.item = items[0].id; R.view = { moves: [...items[0].moves, ...items[0].punish], at: items[0].moves.length, min: Math.max(0, items[0].moves.length - 6), item: items[0] }; }
+    if (!R.view && items[0]) { R.item = items[0].id; R.chat = []; R.view = { moves: [...items[0].moves, ...items[0].punish], at: items[0].moves.length, min: Math.max(0, items[0].moves.length - 6), item: items[0], notes: items[0].note }; }
 
     // sub-tabs
     const tabs = REPERTOIRE.map((o) => `<button type="button" role="tab" class="rep-op${o.id === op.id ? ' on' : ''}" aria-selected="${o.id === op.id}" data-op="${o.id}">${esc(o.name)} <span class="mono">${esc(o.moves)}</span></button>`).join('') +
@@ -223,7 +294,7 @@ export function createRepertoire(h) {
         `<div class="rep-coach"><span class="coach-av" aria-hidden="true"></span><p>${coachHtml(g, v)}</p></div>` +
         (R.drill?.wrong ? '<button type="button" class="rep-wide" data-act="retry">Try again</button>' : '') +
         (R.drill?.done && R.queue ? `<button type="button" class="rep-wide primary" data-act="nextq">${R.queue.indexOf(R.item) + 1 < R.queue.length ? 'Next punishment' : 'Finish'}</button>` : '') +
-        '</section>';
+        chatHtml() + '</section>';
     }
 
     // pane content
@@ -231,14 +302,17 @@ export function createRepertoire(h) {
     let body = '';
     if (R.pane === 'punish') {
       const cleared = rep().cleared;
-      body = `<p class="rep-hint">Moves Black really plays here that are <b>not theory</b>, most common first, each with the move that punishes it. Drill them until the punishment is automatic.</p>` +
+      const full = (it) => [...it.moves, ...it.punish], cut = (it) => it.moves.length + it.core;
+      body = (items.length ? `<div class="rep-actions"><button type="button" class="ink" data-act="drillall">Drill all ${items.length} punishments</button><button type="button" data-act="play">Play this opening vs Stockfish</button></div>` : '') +
+        `<p class="rep-hint">Moves Black really plays here that are <b>not theory</b>, most common first: why each is a mistake, the move that punishes it and how the punishment continues. Tap <b>Show</b> and step through with ›, or ask the coach under the board.</p>` +
         (items.length ? `<div class="rep-cards">${items.map((it, i) => `<article class="rep-card${it.id === R.item ? ' on' : ''}">` +
           `<div class="rep-rank">${cleared[it.id] ? '<svg viewBox="0 0 24 24" aria-label="Drilled"><path d="m5 12 5 5 9-10"/></svg>' : i + 1}</div>` +
           `<div class="rep-card-body"><div class="rep-line"><span class="mono muted">${esc(lineText(it.moves.slice(0, -1), Math.max(0, it.moves.length - 4)))}</span><span class="mono bad">${esc(label(it.moves.length - 1, it.moves.at(-1)))}?</span><span class="rep-freq">${esc(it.freq)}</span></div>` +
-          `<div class="rep-line"><span class="rep-tag">Punish</span><span class="mono good">${esc(lineText([...it.moves, ...it.punish], it.moves.length))}</span><span class="mono muted small">Stockfish ${esc(it.evalText)}</span></div>` +
-          `<p>${esc(it.why)}</p></div>` +
-          `<div class="rep-card-btns"><button type="button" data-show="${esc(it.id)}">Show</button><button type="button" class="primary" data-drill="${esc(it.id)}">Drill</button></div></article>`).join('')}</div>` +
-          `<div class="rep-actions"><button type="button" class="ink" data-act="drillall">Drill all ${items.length} punishments</button><button type="button" data-act="play">Play this opening vs Stockfish</button></div>`
+          `<div class="rep-line"><span class="rep-tag">Punish</span><span class="mono good">${esc(lineText(full(it).slice(0, cut(it)), it.moves.length))}</span>` +
+          (it.punish.length > it.core ? `<span class="mono muted rep-cont">${esc(lineText(full(it), cut(it)))}</span>` : '') + `<span class="mono muted small">Stockfish ${esc(it.evalText)}</span></div>` +
+          `<p class="rep-why"><b>Why it's a mistake.</b> ${esc(it.mistake)}</p>` +
+          (it.why ? `<p class="rep-why"><b>Why ${esc(label(it.moves.length, it.punish[0]))} punishes it.</b> ${esc(it.why)}</p>` : '') + '</div>' +
+          `<div class="rep-card-btns"><button type="button" data-show="${esc(it.id)}">Show</button><button type="button" class="primary" data-drill="${esc(it.id)}">Drill</button></div></article>`).join('')}</div>`
           : `<div class="bempty muted small">${data ? 'No common off-book mistakes found here in games under 1800.' : loaded ? 'Could not load the real-game data. Open the tab again to retry.' : 'Loading the real-game data…'}</div>`);
     } else if (R.pane === 'replies') {
       body = `<p class="rep-hint">Your book lines in this section. Show steps through one here; Study opens it in Openings with the full notes and drills.</p>` +
@@ -256,17 +330,22 @@ export function createRepertoire(h) {
       const [mine, theirs] = plan ? h.planSides(f, plan, side) : [[], []];
       const ul = (xs) => (xs?.length ? `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '');
       const themes = THEMES[op.id] || [];
-      body = (plan ? `<p class="rep-hint">${esc(plan.structure)}</p><div class="rep-sub">Your plan</div>${ul(mine)}<div class="rep-sub">Watch for</div>${ul(theirs)}${plan.avoid?.length ? `<div class="rep-sub">Avoid</div>${ul(plan.avoid)}` : ''}` : '') +
+      body = '<div class="rep-actions"><button type="button" data-act="play">Play this opening vs Stockfish</button></div>' +
+        (plan ? `<p class="rep-hint">${esc(plan.structure)}</p><div class="rep-sub">Your plan</div>${ul(mine)}<div class="rep-sub">Watch for</div>${ul(theirs)}${plan.avoid?.length ? `<div class="rep-sub">Avoid</div>${ul(plan.avoid)}` : ''}` : '') +
         (themes.length ? `<div class="rep-sub">Attacking themes</div><ul>${themes.map((t) => `<li><b>${esc(t.t)}.</b> ${esc(t.d)}</li>`).join('')}</ul>` : '') +
         (pats.length ? `<div class="rep-sub">Patterns in this section</div><div class="rep-chips">${pats.map((p) => `<button type="button" data-pat="${esc(p.id)}">${esc(p.title)}</button>`).join('')}</div>` : '') +
-        `<p class="small muted">Read more: ${THEME_SOURCES.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join(' · ')}</p>` +
-        '<div class="rep-actions"><button type="button" data-act="play">Play this opening vs Stockfish</button></div>';
+        `<p class="small muted">Read more: ${THEME_SOURCES.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join(' · ')}</p>`;
     }
 
     root.innerHTML = `<div class="rep-ops" role="tablist" aria-label="My repertoire">${tabs}</div>` +
       `<div class="rep-cols"><aside class="rep-list card"><span class="eyebrow">Black plays</span><span class="small muted">Share of games under 1800 on Lichess</span>${list}</aside>` +
       `${select}${board}<section class="rep-main"><div><h2 class="rep-title">${esc(s.title || s.label)}</h2><p class="mono muted small">${esc(lineText(seedsOf(s)[0]))} · ${esc(s.setup || '')}</p></div>` +
       `<div class="seg rep-panes" role="tablist" aria-label="Section">${segs}</div>${body}</section></div>`;
+    const ni = root.querySelector('.rep-ask-form input');
+    if (ni && typed) ni.value = typed;
+    if (ni && R.wantFocus && !ni.disabled) ni.focus({ preventScroll: true });
+    const nc = root.querySelector('.rep-chat');
+    if (nc && chatTop != null) nc.scrollTop = chatTop;
   }
 
   // ---- events
@@ -276,6 +355,7 @@ export function createRepertoire(h) {
     const d = t.dataset;
     const items = () => punishItems(section());
     if (d.sq) return onSquare(d.sq);
+    if (d.ask) return askCoach(d.ask);
     if (d.op) { R.op = d.op; R.sec = null; R.view = null; R.drill = null; R.queue = null; R.boardOpen = false; return render(); }
     if (d.sec) { R.sec = d.sec; R.view = null; R.drill = null; R.queue = null; R.boardOpen = false; return render(); }
     if (d.pane) { R.pane = d.pane; return render(); }
@@ -301,11 +381,18 @@ export function createRepertoire(h) {
       case 'play': return h.onPlay(section().fam);
     }
   });
+  root.addEventListener('submit', (e) => {
+    if (!e.target.matches('.rep-ask-form')) return;
+    e.preventDefault();
+    const inp = e.target.elements.q, q = inp.value;
+    inp.value = '';
+    askCoach(q);
+  });
   root.addEventListener('change', (e) => {
     if (e.target.matches('[data-act="sec"]')) { R.sec = e.target.value; R.view = null; R.drill = null; R.queue = null; R.boardOpen = false; render(); }
   });
   root.addEventListener('keydown', (e) => {
-    if (e.target.closest('select, input, textarea') || !R.view || (R.drill && !R.drill.done)) return;
+    if (e.target.closest('select, input, textarea, form') || !R.view || (R.drill && !R.drill.done)) return;
     if (e.key === 'ArrowLeft' && R.view.at > R.view.min) { R.view.at--; render(); root.querySelector('[data-act="prev"]')?.focus(); }
     else if (e.key === 'ArrowRight' && R.view.at < R.view.moves.length) { R.view.at++; render(); root.querySelector('[data-act="next"]')?.focus(); }
   });

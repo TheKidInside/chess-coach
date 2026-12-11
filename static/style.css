@@ -1468,6 +1468,23 @@ body[data-tab="rep"] .layout { display: none; }
 .rep-main li + li { margin-top: 4px; }
 .rep-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .rep-chips button { font-size: 13px; }
+.rep-why { margin: 0; }
+.rep-card-body .rep-why b { color: var(--ink); font-weight: 600; }
+.rep-cont { font-size: 12px; }
+.rep-step { display: block; font: 600 11px var(--f-body); letter-spacing: .06em; text-transform: uppercase; color: var(--coach-muted); margin-bottom: 2px; }
+.rep-ask { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.rep-chat { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; overscroll-behavior: contain; }
+.rep-msg { padding: 8px 12px; border-radius: 10px; font-size: 14px; line-height: 1.45; }
+.rep-msg.user { background: var(--accent-soft); align-self: flex-end; max-width: 85%; }
+.rep-msg.ai { background: var(--surface-2); }
+.rep-msg.ai .who { font-size: 11px; color: var(--muted); margin-bottom: 2px; text-transform: uppercase; letter-spacing: .05em; }
+.rep-msg.err { color: var(--bad-ink); background: var(--bad-bg); }
+.rep-msg p { margin: 4px 0; }
+.rep-msg ul { margin: 4px 0; padding-left: 20px; }
+.rep-quick button { font-size: 12px; padding: 6px 10px; min-height: 32px; }
+.rep-ask-form { display: flex; gap: 6px; }
+.rep-ask-form input { flex: 1; min-width: 0; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; }
+.rep-ask-form button { min-height: 40px; padding: 0 16px; font-weight: 600; }
 @media (max-width: 960px) {
   .rep-view { --rb: min(358px, calc(100vw - 64px)); height: auto; padding: 12px 16px 18px; gap: 10px; }
   .rep-ops .mono, .rep-op.add { display: none; }
@@ -1487,7 +1504,8 @@ body[data-tab="rep"] .layout { display: none; }
   .rep-hint { font-size: 13px; }
   .rep-card { flex-wrap: wrap; padding: 10px 12px; gap: 10px; }
   .rep-rank { display: none; }
-  .rep-card-body p { display: none; }
+  .rep-card-body p { font-size: 12.5px; }
+  .rep-ask-form input { font-size: 16px; }   /* 16px: iOS does not zoom into the field */
   .rep-card-btns { flex-direction: row; width: 100%; }
   .rep-card-btns button { flex: 1; min-height: 40px; }
   .rep-row { flex-direction: column; }
