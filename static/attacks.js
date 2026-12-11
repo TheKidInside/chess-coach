@@ -4,6 +4,8 @@
 // opens on (a label like "5.h4" or "5...O-O"); `notes` explain moves by label; `play` is where
 // "Play it out" hands the position to Play (default: the end). `eval` is Stockfish's verdict at the
 // end, from tools/attacks/verify_attacks.py, which also checks every move and label.
+// `sections` place it in the Repertoire tab (repertoire-config.js ids). `punish` also lists it under
+// Punish off-book: Black's mistake `at`, your punishment up to `upto`, Stockfish `eval` after `upto`.
 // Ideas inspired by Chesscoach Manu's "7 more London System traps" (youtu.be/MRU1seLMhnc) and the
 // sources named per pattern. The words are ours; every line is Stockfish-checked.
 
@@ -11,7 +13,8 @@ const MANU = { name: 'Chesscoach Manu: 7 more London System traps', url: 'https:
 
 export const ATTACKS = [
   {
-    id: 'h-pawn-fianchetto', fams: ['london-nf6', 'jobava'], theme: 'Pawn storm',
+    id: 'h-pawn-fianchetto', fams: ['london-nf6', 'jobava'], sections: ['london/kid'],
+    punish: { at: '6...Nxh5', freq: 'Video: most common reply', upto: '8.Qxh5', eval: '+1.8', why: 'Taking with the knight keeps the pawns, but the exchange sac rips the king open. ...h5 earlier was the way to stop the pawn.' }, theme: 'Pawn storm',
     title: 'h4-h5 against the fianchetto, then Rxh5',
     when: 'Black plays ...g6 and ...Bg7 and castles short, and you have Nc3 instead of c3.',
     idea: 'March the h-pawn to h5 to trade it for g6 and open the h-file in front of the king. If Black takes on h5 with the knight, give the rook for it: the queen lands on h5 with the h-file open and Black\'s king has no cover.',
@@ -29,7 +32,8 @@ export const ATTACKS = [
     eval: '+1.8', source: MANU,
   },
   {
-    id: 'queen-trap-na4', fams: ['london-nf6', 'jobava'], theme: 'Queen trap',
+    id: 'queen-trap-na4', fams: ['london-nf6', 'jobava'], sections: ['london/kid'],
+    punish: { at: '9...Qxc5', freq: 'Video: about 80% of players', upto: '11.Nxg6', eval: '+3.0', why: 'The queen has no safe square: d6 and c7 sit on your f4 bishop\'s diagonal, so Nxg6 hits queen and rook at once.' }, theme: 'Queen trap',
     title: 'Qd2, then Na4 traps the queen',
     when: 'Black meets h4 with ...h5, you plant Ne5, Black hits back with ...c5 and you take on c5.',
     idea: 'After dxc5 Qa5, the quiet Qd2 sets the trap: if the queen takes on c5, Na4 attacks it and every square it can reach is on your f4 bishop\'s diagonal. Nxg6 then uncovers the bishop on the queen and attacks the rook.',
@@ -43,10 +47,11 @@ export const ATTACKS = [
       '10.Na4': 'Hit the queen. d6 and c7 are both on the f4 bishop\'s diagonal.',
       '11.Nxg6': 'Discovered attack: the bishop now hits the queen, and the knight hits the rook on f8. Black loses material.',
     },
-    eval: '+3.5', source: MANU,
+    eval: '+3.0', source: MANU,
   },
   {
-    id: 'kid-e5-bh6', fams: ['london-nf6'], theme: 'Mating attack',
+    id: 'kid-e5-bh6', fams: ['london-nf6'], sections: ['london/kid'],
+    punish: { at: '8...e6', freq: 'Video: most played', upto: '10.Qxh6', eval: '+6', why: 'The h5 knight is trapped. It must go to g7, then Ne4-g5 threatens mate on h7 with no defence.' }, theme: 'Mating attack',
     title: 'e5 kick, Bh6 swap, g4 and Ng5',
     when: 'Black sets up a King\'s Indian (...g6, ...Bg7, ...d6, ...O-O) and puts a knight on d7.',
     idea: 'With e4, Qd2 and O-O-O you aim at the king. When the knight on d7 blocks the queens, e5 kicks the f6 knight to h5, and Bh6 swaps off the bishop that defends the dark squares. If Black plays ...e6, g4 traps the knight, and Ne4-g5 threatens mate on h7.',
@@ -63,7 +68,7 @@ export const ATTACKS = [
     eval: '+9', source: MANU,
   },
   {
-    id: 'kid-rook-trap', fams: ['london-nf6'], theme: 'Pawn grab',
+    id: 'kid-rook-trap', fams: ['london-nf6'], sections: ['london/kid'], theme: 'Pawn grab',
     title: 'f3 against ...Nc6, and the ...Nf2 trick',
     when: 'Same King\'s Indian set-up, but Black develops the knight to c6, so the queens CAN be traded on d8.',
     idea: 'Do not push e5 here (it trades queens on Black\'s terms). Play f3: solid centre, and g4-h4-h5 next. If Black goes ...e5 anyway, trade everything on d8 and win the e5 pawn. When Black tries ...Nxe4 and ...Nf2 to trap your rook, take the g7 bishop first, then Bf6 and g4: the knight that takes on h1 never gets out.',
@@ -84,7 +89,8 @@ export const ATTACKS = [
     eval: '+2.5', source: MANU,
   },
   {
-    id: 'nb5-c7', fams: ['london-nf6', 'london'], theme: 'Knight fork',
+    id: 'nb5-c7', fams: ['london-nf6', 'london'], sections: ['london/e6'],
+    punish: { at: '6...Nc6', freq: 'Video: most played', upto: '7.Nb5', eval: '+2.0', why: 'Nb5 threatens Nc7+, forking king and rook, and the f4 bishop already eyes c7. If 7...e5, take it: 8...Ne4 runs into 9.Qxd5!' }, theme: 'Knight fork',
     title: 'Nc3 and Nb5: the c7 fork',
     when: 'Black plays ...e6, ...c5 and ...d5 with ...cxd4 exd4, and puts a knight on c6. The same jump works by several move orders.',
     idea: 'Your f4 bishop already eyes c7. Nc3 (instead of c3) and Nb5 makes Nc7+ a fork of king and rook. If Black blocks with ...e5, take it: the knight is hit, the queen sees d5, and Qxd5 with Nc7+ is a trick to keep in mind.',
@@ -102,7 +108,8 @@ export const ATTACKS = [
     eval: '+5', source: MANU,
   },
   {
-    id: 'greek-gift-h-file', fams: ['london'], theme: 'Greek gift',
+    id: 'greek-gift-h-file', fams: ['london'], sections: ['london/d5'],
+    punish: { at: '9...b6', freq: 'Engine-checked pattern', upto: '10.Ne5', eval: '+6', why: 'With the rook on h1 behind the open h-file, Bxh7+ and Qh5 are coming. ...h6 or ...g6 was needed first.' }, theme: 'Greek gift',
     title: 'The open h-file and Bxh7+',
     when: 'Black swaps ...Bd6xg3, you recapture hxg3 toward the centre, and Black castles short without ...h6.',
     idea: 'After hxg3 your rook on h1 already stares at h7, and the Bd3 is aimed there too. With Ne5 in, Bxh7+ and Qh5 come with mate threats down the h-file. Keep the rook on h1 (do not castle short) while this is on.',
@@ -120,7 +127,8 @@ export const ATTACKS = [
     eval: 'mate', source: { name: 'House of Staunton: Crush Black with the London System', url: 'https://www.houseofstaunton.com/blogs/chess-openings/the-london-system' },
   },
   {
-    id: 'jobava-nb5', fams: ['jobava'], theme: 'Knight raid',
+    id: 'jobava-nb5', fams: ['jobava'], sections: ['jobava/other'],
+    punish: { at: '4...Nc6', freq: 'Engine-checked pattern', upto: '5.Nb5', eval: '+1.8', why: 'The knight hits c7 with the f4 bishop behind it. Black has to give ground, and ...e5 dxe5 leaves Black a pawn down.' }, theme: 'Knight raid',
     title: 'Jobava: Nb5 when ...c5 leaves c7',
     when: 'In the Jobava (Nc3 + Bf4) Black plays an early ...c5 and develops ...Nc6.',
     idea: 'The knight on c3 jumps to b5 and, with the f4 bishop, hits c7. Black has to give ground (...e5 or ...Qa5+), and you win time to attack. Once the h-pawn attack runs out of steam, the Nb5 and Ne5 jumps are always there.',

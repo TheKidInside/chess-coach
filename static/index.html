@@ -20,6 +20,7 @@
 
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button class="tab active" data-tab="openings" role="tab" aria-selected="true">Openings<span id="due-badge" class="badge hidden"></span></button>
+    <button class="tab" data-tab="rep" role="tab">Repertoire</button>
     <button class="tab" data-tab="elo" role="tab">Lessons</button>
     <button class="tab" data-tab="puzzles" role="tab">Puzzles</button>
     <button class="tab" data-tab="play" role="tab">Play</button>
@@ -54,6 +55,7 @@
 </header>
 
 <div class="el-view hidden" id="panel-elo"></div>
+<div class="rep-view hidden" id="panel-rep" tabindex="-1"></div>
 
 <main class="layout">
   <!-- Openings library: the whole page while you choose, a sidebar (wide screens) or one
@@ -400,14 +402,15 @@
 <!-- Phones: the sections live in a bottom bar; More holds the rest plus the streak, goal, sound and theme -->
 <nav class="bottom-nav" aria-label="Sections">
   <button class="tab active" data-tab="openings" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Openings</span><span id="due-badge-m" class="badge hidden"></span></button>
+  <button class="tab" data-tab="rep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>Repertoire</span></button>
   <button class="tab" data-tab="puzzles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg><span>Puzzles</span></button>
   <button class="tab" data-tab="play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg><span>Play</span></button>
-  <button class="tab" data-tab="analyze"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>Analyse</span></button>
   <button class="more-btn" id="more-btn" aria-expanded="false" aria-controls="more-sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg><span>More</span></button>
 </nav>
 <div class="more-sheet" id="more-sheet" hidden>
   <div class="more-tabs">
     <button class="tab" data-tab="elo">Lessons</button>
+    <button class="tab" data-tab="analyze">Analyse</button>
     <button class="tab" data-tab="games">Games</button>
     <button class="tab" data-tab="progress">Progress</button>
   </div>

@@ -22,6 +22,7 @@ import { createJudge } from './judge.js';
 import { createPlacement, LEVEL_NAMES } from './placement.js';
 import { createDiagnosis } from './diagnosis.js';
 import { setStartTier } from './elo.js';
+import { createRepertoire } from './repertoire.js';
 
 const $ = (s) => document.querySelector(s);
 const boardEl = $('#board');
@@ -2149,6 +2150,26 @@ const Diag = createDiagnosis({
   },
 });
 $('#btn-scan').addEventListener('click', () => Diag.open());
+
+// Repertoire tab (repertoire.js): your openings by what Black plays, with off-book punishments to drill.
+const Rep = createRepertoire({
+  root: $('#panel-rep'), esc, P, save, toast, FAMILY, LINE, familyLines, planOf, planSides, inSection,
+  narrow: () => narrow.matches,
+  onStudy: (id) => { const o = LINE.get(id); if (!o) return; switchTab('openings'); selectLine(o); },
+  onAdd: () => { switchTab('openings'); toast('<b>Star an opening to add it</b>The Repertoire tab covers the London and the Jobava today.'); },
+  analyse: (fen) => analyse(fen, 700, 1),
+  onPlay: (famId) => {
+    const f = FAMILY.get(famId); if (!f) return;
+    const parked = S.saved.play;
+    const busy = parked && !parked.recorded && parked.game.history().length && !parked.game.isGameOver();
+    if (busy && !confirm('You have a game in progress in Play. Start a new one with this opening? The old one stays in Games as unfinished.')) return switchTab('play');
+    P.data.settings.playOpening = f.id; P.data.settings.color = f.side; S.colorPref = f.side; save();
+    document.querySelectorAll('[data-color]').forEach((x) => x.classList.toggle('active', x.dataset.color === f.side));
+    S.saved.play = null;
+    switchTab('play');
+    newGame();
+  },
+});
 // Progress gets a card for both: where lessons start, and the last scan.
 function paintProgressExtras() {
   const el = $('#panel-progress');
@@ -3302,10 +3323,10 @@ function switchTab(tab, reset = true) {
     else if (on) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
-  $('#more-btn').classList.toggle('active', ['elo', 'games', 'progress'].includes(tab));
+  $('#more-btn').classList.toggle('active', ['elo', 'analyze', 'games', 'progress'].includes(tab));
   setMore(false);
   if (narrow.matches) $('.layout').scrollTop = 0;   // phones share one scroller: a new tab starts at its top
-  for (const t of ['openings', 'puzzles', 'play', 'games', 'analyze', 'progress', 'elo']) $(`#panel-${t}`).classList.toggle('hidden', t !== tab);
+  for (const t of ['openings', 'puzzles', 'play', 'games', 'analyze', 'progress', 'elo', 'rep']) $(`#panel-${t}`).classList.toggle('hidden', t !== tab);
   S.epoch++;
   S.busy = false; S.paused = false; S.selected = null; S.hint = null; S.viewPly = null; S.whatIf = null;
   hideBanner();
@@ -3324,6 +3345,7 @@ function switchTab(tab, reset = true) {
     } else loadPuzzle();
   } else if (tab === 'analyze') { Review.restore(); S.arrows = []; render(); runAnalysis(); Review.show(); }
   else if (tab === 'elo') { openEloLessons($('#panel-elo'), S.eloAt); S.eloAt = null; }   // has its own board; the main layout is hidden
+  else if (tab === 'rep') Rep.open();   // own mini board too
   else if (tab === 'games') openGames();
   else { S.arrows = []; render(); renderProgress($('#panel-progress'), OPENINGS, () => { checkGoal(); updateHud(); paintProgressExtras(); }, openLoggedGame, () => switchTab('games')); paintProgressExtras(); }
 }
@@ -3398,7 +3420,7 @@ $('#btn-resign').addEventListener('click', resign);
 $('#btn-sf').addEventListener('click', togglePeek);
 
 document.addEventListener('keydown', (e) => {
-  if (S.tab === 'elo' || (S.tab === 'openings' && document.body.dataset.rep === 'open') || e.target.closest('input, textarea, select') || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (S.tab === 'elo' || S.tab === 'rep' || (S.tab === 'openings' && document.body.dataset.rep === 'open') || e.target.closest('input, textarea, select') || e.ctrlKey || e.altKey || e.metaKey) return;
   const cur = S.viewPly ?? S.game.history().length;
   if (e.key === 'ArrowLeft') { navTo(cur - 1); e.preventDefault(); }
   else if (e.key === 'ArrowRight' || (e.key === ' ' && studying() && !e.target.closest('button'))) { navTo(cur + 1); e.preventDefault(); }
@@ -3452,6 +3474,7 @@ function refreshChips() {
     analyze: S.review ? ['Explain this move in more depth', 'What should I have been thinking here?', "What's the plan here?"] : ["What's the plan here?", 'Explain the top engine line'],
     progress: ['What should I train next?'],
     elo: [],
+    rep: [],
     games: [],
   }[S.tab];
   const box = $('#chips');

@@ -1,5 +1,5 @@
 """Check static/attacks.js: every move legal, every label (from / play / notes) names a real move,
-and each pattern's `eval` is honest (within 0.6 of Stockfish at depth 18, or a real mate).
+and each pattern's `eval` (and `punish.eval` after `punish.upto`) is honest (within 0.6 of Stockfish at depth 18, or a real mate).
 
 Usage (project root, python-chess importable, node on PATH):
     py tools/attacks/verify_attacks.py
@@ -33,6 +33,18 @@ for p in data:
         labels.append(label(i, s))
     for key in [p.get('from'), p.get('play'), *p.get('notes', {}).keys()]:
         if key and key not in labels: err(f'label {key} is not a move of the line')
+    pu = p.get('punish')
+    if pu:
+        for k in ('at', 'upto'):
+            if pu[k] not in labels: err(f'punish.{k} {pu[k]} is not a move of the line')
+        if pu['upto'] in labels:
+            pb = chess.Board()
+            for mv in p['moves'].split()[:labels.index(pu['upto']) + 1]: pb.push_san(mv)
+            ps = eng.analyse(pb, chess.engine.Limit(depth=18))['score'].white()
+            pg = 'mate' if ps.is_mate() else ps.score() / 100
+            if pg == 'mate' or abs(float(pu['eval']) - pg) > TOL and not (float(pu['eval']) >= 5 and pg >= 5):
+                err(f"punish eval {pu['eval']} but Stockfish {pg}")
+            else: print(f'  punish ok, Stockfish {pg}')
     if b.is_checkmate():
         if p['eval'] != 'mate': err('line ends in mate but eval says ' + p['eval'])
         continue
