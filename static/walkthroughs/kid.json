@@ -199,7 +199,7 @@
   {"name": "Trap one Bxe5 about -1", "moves": "d4 Nf6 Bf4 g6 Nc3 Bg7 e4 d6 e5 Nh5 Be3 dxe5 dxe5 Qxd1+ Rxd1 Bxe5", "eval": -1},
   {"name": "Trap one Bg3 Nxg3 about -2", "moves": "d4 Nf6 Bf4 g6 Nc3 Bg7 e4 d6 e5 Nh5 Bg3 Nxg3", "eval": -2},
   {"name": "Trap two c5 about -1", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O e5 dxe5 Nxe5 c5", "eval": -1},
-  {"name": "Trap two Ng4 about -2", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O e5 dxe5 dxe5 Qxd1+ Kxd1 Ng4", "eval": -2.0},
+  {"name": "Trap two Ng4 about -2", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O e5 dxe5 dxe5 Qxd1+ Kxd1 Ng4", "eval": -2.2},
   {"name": "Trap three bishop pair about -0.6", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Be3 O-O Bd3 Ng4 Qd2 Nxe3 Qxe3 Nc6", "eval": -0.6},
   {"name": "Mistake Nh5 Bh2 about +0.4", "moves": "d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 h3 Nh5 Bh2", "eval": 0.4},
   {"name": "Mistake e5 about +2.2", "moves": "d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 h3 Nh5 Bh2 e5", "eval": 2.2}
