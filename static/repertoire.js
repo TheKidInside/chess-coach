@@ -8,9 +8,11 @@ import { Chess } from './vendor/chess.js';
 import { play as sfx, moveSound } from './sound.js';
 import { REPERTOIRE } from './repertoire-config.js';
 import { ATTACKS, THEMES, THEME_SOURCES } from './attacks.js';
+import { rankReplies, oneIn } from './rank.js';
 
 const FILES = 'abcdefgh';
 const PANES = [
+  { id: 'meet', label: "Who you'll meet", short: 'Meet' },
   { id: 'punish', label: 'Punish off-book', short: 'Punish' },
   { id: 'replies', label: 'Replies', short: 'Replies' },
   { id: 'traps', label: 'Traps', short: 'Traps' },
@@ -32,7 +34,7 @@ const plyOf = (sans, lab) => sans.findIndex((s, i) => label(i, s) === lab);
 
 export function createRepertoire(h) {
   const { root, esc } = h;
-  const R = { op: REPERTOIRE[0].id, sec: null, pane: 'punish', view: null, item: null, drill: null, queue: null, sel: null, boardOpen: false, chat: [] };
+  const R = { op: REPERTOIRE[0].id, sec: null, pane: 'meet', view: null, item: null, drill: null, queue: null, sel: null, boardOpen: false, chat: [] };
   let data = null, loaded = false;
   const rep = () => (h.P.data.rep ||= { cleared: {} });
 
@@ -70,6 +72,28 @@ export function createRepertoire(h) {
   const replyLines = (s) => famLines(s).filter((o) => h.inSection(o, 'line') && o.kind !== 'transposition' && startsWithSeed(s, o.moves));
   const trapLines = (s) => famLines(s).filter((o) => h.inSection(o, 'trap') && startsWithSeed(s, o.moves));
   const patterns = (s) => ATTACKS.filter((p) => (p.sections || []).includes(secKey(s)));
+
+  // ---- Who you'll meet: the opening's opponent setups ranked at the chosen rating (rank.js)
+  const posOf = (moves) => { const g = new Chess(); for (const m of moves) g.move(m); return g.fen().split(' ').slice(0, 4).join(' '); };
+  function ranked() {   // null until the explorer has loaded
+    if (!h.explorerLoaded()) return null;
+    const op = opening();
+    const repliesAt = (moves) => { const g = new Chess(); for (const m of moves) g.move(m); return h.explorerMoves(g.fen()); };
+    const { leaves, rare } = rankReplies(op, repliesAt);
+    // every position your book lines for this opening pass through, and how many lines pass each
+    const through = new Map();
+    const fams = [...new Set(op.sections.map((x) => x.fam))];
+    for (const f of fams) {
+      const fam = h.FAMILY.get(f); if (!fam) continue;
+      for (const o of h.familyLines(fam).filter(Boolean)) {
+        const g = new Chess(), seen = new Set();
+        for (const m of o.moves) { try { if (!g.move(m)) break; } catch { break; } seen.add(g.fen().split(' ').slice(0, 4).join(' ')); }
+        for (const k of seen) through.set(k, (through.get(k) || 0) + 1);
+      }
+    }
+    for (const l of leaves) l.lines = through.get(posOf(l.moves)) || 0;
+    return { leaves, rare };
+  }
 
   // ---- the board view: a line of moves, stepped through
   function setView(v) { R.view = v; R.sel = null; R.boardOpen = true; R.chat = []; }
@@ -259,7 +283,7 @@ export function createRepertoire(h) {
     if (!R.sec || !opening().sections.some((s) => s.id === R.sec)) R.sec = opening().sections[0].id;
     const op = opening(), s = section(), secData = data?.sections?.[secKey(s)];
     const items = punishItems(s), replies = replyLines(s), traps = trapLines(s), pats = patterns(s);
-    const counts = { punish: items.length, replies: replies.length, traps: traps.length + pats.length, attack: null };
+    const counts = { meet: null, punish: items.length, replies: replies.length, traps: traps.length + pats.length, attack: null };
     if (!R.view && items[0]) { R.item = items[0].id; R.chat = []; R.view = { moves: [...items[0].moves, ...items[0].punish], at: items[0].moves.length, min: Math.max(0, items[0].moves.length - 6), item: items[0], notes: items[0].note }; }
 
     // sub-tabs
@@ -314,6 +338,34 @@ export function createRepertoire(h) {
           (it.why ? `<p class="rep-why"><b>Why ${esc(label(it.moves.length, it.punish[0]))} punishes it.</b> ${esc(it.why)}</p>` : '') + '</div>' +
           `<div class="rep-card-btns"><button type="button" data-show="${esc(it.id)}">Show</button><button type="button" class="primary" data-drill="${esc(it.id)}">Drill</button></div></article>`).join('')}</div>`
           : `<div class="bempty muted small">${data ? 'No common off-book mistakes found here in games under 1800.' : loaded ? 'Could not load the real-game data. Open the tab again to retry.' : 'Loading the real-game data…'}</div>`);
+    } else if (R.pane === 'meet') {
+      const rk = ranked();
+      const bands = h.bandNames() || [];
+      const cur = h.band();
+      const seg = `<div class="seg rep-bands" role="radiogroup" aria-label="Your opponents' rating">${[-1, ...bands.keys()].map((b) =>
+        `<button type="button" role="radio" class="seg-btn${b === cur ? ' active' : ''}" aria-checked="${b === cur}" data-band="${b}">${b < 0 ? 'All' : esc(bands[b])}</button>`).join('')}</div>`;
+      if (!rk) {
+        body = seg + `<div class="bempty muted small">${h.explorerFailed() ? 'The opening explorer did not load. Check your connection and reload.' : 'Loading the real-game data…'}</div>`;
+        if (!h.explorerFailed() && !R.meetWait) R.meetWait = h.explorerReady.then(() => { R.meetWait = null; if (R.pane === 'meet') render(); });
+      } else {
+        const top = rk.leaves[0]?.share || 1;
+        const covered = rk.leaves.filter((l) => l.lines).reduce((a, l) => a + l.share, 0);
+        const gaps = rk.leaves.filter((l) => !l.lines);
+        const gap = gaps[0];
+        const who = cur < 0 ? 'all ratings' : `players rated ${bands[cur]}`;
+        body = seg +
+          `<p class="rep-hint">Every way Black meets your ${esc(op.name)}, ranked by how often ${esc(who)} choose it: share of <b>all</b> your games with this opening. Learn from the top down.</p>` +
+          `<div class="rep-meet-sum"><b>Your lines reach ${Math.round(covered * 100)}% of these games.</b>` +
+          (gap ? ` Biggest gap: <span class="mono">${esc(lineText(gap.moves))}</span>, about 1 in ${oneIn(gap.share)} games, with no line yet.` : ' Every common reply has a line.') + '</div>' +
+          `<div class="rep-rows">${rk.leaves.map((l, i) => `<div class="rep-row rep-meet${l.lines ? '' : ' gap'}"><div class="rep-rank">${i + 1}</div>` +
+            `<div><span class="mono"><b>${esc(lineText(l.moves))}</b></span>` +
+            `<span class="rep-meet-bar" aria-hidden="true"><span style="width:${Math.max(2, Math.round((l.share / top) * 100))}%"></span></span>` +
+            `<span class="small"><b>${(l.share * 100).toFixed(1)}%</b> · about 1 in ${oneIn(l.share)} games · ` +
+            (l.lines ? `${l.lines} line${l.lines > 1 ? 's' : ''} in your book` : '<span class="bad">no line yet</span>') +
+            (l.sec ? ` · section <i>${esc(l.sec.label)}</i>` : ' · outside this opening&rsquo;s sections') + '</span></div>' +
+            `<div class="rep-card-btns"><button type="button" data-meet="${i}">Show</button>${l.sec ? `<button type="button" data-meetsec="${esc(l.sec.id)}">Open</button>` : ''}</div></div>`).join('')}</div>` +
+          `<p class="small muted">Rarer replies (under 3% at their branch): ${(rk.rare * 100).toFixed(1)}% of games. Source: the offline opening explorer, Lichess rated blitz, rapid and classical games. The rating switch also sets the Openings tab's real-game numbers.</p>`;
+      }
     } else if (R.pane === 'replies') {
       body = `<p class="rep-hint">Your book lines in this section. Show steps through one here; Study opens it in Openings with the full notes and drills.</p>` +
         `<div class="rep-rows">${replies.map((o) => `<div class="rep-row"><div><b>${esc(o.branch)}</b><span class="mono muted small">${esc(lineText(o.moves, Math.min(...seedsOf(s).map((x) => x.length))))}</span></div>` +
@@ -339,7 +391,9 @@ export function createRepertoire(h) {
 
     root.innerHTML = `<div class="rep-ops" role="tablist" aria-label="My repertoire">${tabs}</div>` +
       `<div class="rep-cols"><aside class="rep-list card"><span class="eyebrow">Black plays</span><span class="small muted">Share of games under 1800 on Lichess</span>${list}</aside>` +
-      `${select}${board}<section class="rep-main"><div><h2 class="rep-title">${esc(s.title || s.label)}</h2><p class="mono muted small">${esc(lineText(seedsOf(s)[0]))} · ${esc(s.setup || '')}</p></div>` +
+      `${select}${board}<section class="rep-main"><div>${R.pane === 'meet'
+        ? `<h2 class="rep-title">${esc(op.name)}: who you'll meet</h2><p class="mono muted small">${esc(op.moves)} · every reply, most common first</p>`
+        : `<h2 class="rep-title">${esc(s.title || s.label)}</h2><p class="mono muted small">${esc(lineText(seedsOf(s)[0]))} · ${esc(s.setup || '')}</p>`}</div>` +
       `<div class="seg rep-panes" role="tablist" aria-label="Section">${segs}</div>${body}</section></div>`;
     const ni = root.querySelector('.rep-ask-form input');
     if (ni && typed) ni.value = typed;
@@ -359,6 +413,12 @@ export function createRepertoire(h) {
     if (d.op) { R.op = d.op; R.sec = null; R.view = null; R.drill = null; R.queue = null; R.boardOpen = false; return render(); }
     if (d.sec) { R.sec = d.sec; R.view = null; R.drill = null; R.queue = null; R.boardOpen = false; return render(); }
     if (d.pane) { R.pane = d.pane; return render(); }
+    if (d.band != null) { h.setBand(+d.band); return render(); }
+    if (d.meet != null) {
+      const l = ranked()?.leaves[+d.meet]; if (!l) return;
+      return showLine(l.moves, l.moves.length, () => '', `${(l.share * 100).toFixed(1)}% of games`);
+    }
+    if (d.meetsec) { R.sec = d.meetsec; R.pane = 'replies'; R.view = null; R.drill = null; R.queue = null; R.boardOpen = false; return render(); }
     if (d.show) { R.queue = null; const it = items().find((x) => x.id === d.show); if (it) showItem(it); return; }
     if (d.drill) { R.queue = null; const it = items().find((x) => x.id === d.drill); if (it) showItem(it, true); return; }
     if (d.line) {

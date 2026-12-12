@@ -1,0 +1,234 @@
+{
+  "_doc": "Middlegame training source. build_mg.py plays each line, checks every claim with Stockfish and writes static/mg-training.json. ply = moves played before the exercise position. pick: the right option's move must be within 30 cp of Stockfish's best and each wrong one at least 60 cp worse. play: every student move must be within 30 cp of best; replies are the opponent's moves. explain: answer = e | w | b (|eval| <= 50 = equal); each checklist item is matched by any of its keys (lower case, in the student's words).",
+  "structures": [
+    {
+      "id": "london", "name": "London", "side": "w", "orient": "w",
+      "from": "Your London against ...d5, ...e6 and ...c5",
+      "plan": {
+        "structure": "Your pawns on c3-d4-e3 against ...d5-e6-c5. A solid triangle: nothing to attack in your camp, and your dark bishop is already outside it.",
+        "plan": "Keep the bishop with Bg3 when ...Bd6 offers a trade. Then choose: e4 when Black's pieces are loose, or Ne5, Qf3 and the kingside when they are not.",
+        "targets": ["e5 for a knight", "e4 for the pawn break", "h7 and the kingside"],
+        "mistake": "Pawn storms before you have castled: 9.h4? Bxg3 10.fxg3 Qd6 and g3 is weak (Stockfish -1.8).",
+        "honest": "Stockfish calls these positions about equal (-0.5 to +0.4). A sound plan, not a winning one."
+      },
+      "lines": {
+        "a": "d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3 b6 Ne5 Bb7 f4 Ne7 O-O Nf5 Bf2 Ne4"
+      },
+      "exercises": [
+        { "id": "london-k1", "type": "pick", "line": "a", "ply": 16, "prompt": "Black has played ...b6. Which plan?",
+          "options": [
+            { "text": "Strike in the centre: e4", "move": "e4", "right": true, "why": "Black's last move loosened the long diagonal and the c6 knight. 9.e4 opens lines while you are better developed (9...Nh5 10.e5 gains space). Ne5 is playable too, but slower." },
+            { "text": "Pawn storm first: h4", "move": "h4", "why": "9.h4? Bxg3 10.fxg3 Qd6: your pawns are broken and g3 is a target, with your king still in the centre." },
+            { "text": "Queenside space: b4", "move": "b4", "why": "9.b4? cxb4 loosens c3 and d4 for nothing. The centre, not the queenside, is where you are better." }
+          ] },
+        { "id": "london-k2", "type": "pick", "line": "a", "ply": 20, "prompt": "Your knight sits on e5, backed by f4. How do you bring more pieces to the attack?",
+          "options": [
+            { "text": "Queen to b1, behind the bishop on the b1-h7 diagonal", "move": "Qb1", "right": true, "why": "11.Qb1 lines the queen up behind Bd3 against h7 and keeps an eye on f5, where Black's knight wants to land. Castling first is fine too." },
+            { "text": "Push the h-pawn: h4", "move": "h4", "why": "11.h4? Ne4 12.Bf2 cxd4 13.cxd4: the centre opens while your king is still on e1. Castle or bring pieces first." }
+          ] },
+        { "id": "london-y1", "type": "play", "line": "a", "ply": 16, "prompt": "Black has played ...b6. Hit the centre and gain space.",
+          "moves": ["e4", "Nh5", "e5"],
+          "notes": { "0": "The break. Black's ...b6 left c6 and the long diagonal loose.", "1": "Black attacks your g3 bishop.", "2": "Space, and the d6 bishop has to move again." } },
+        { "id": "london-y2", "type": "play", "line": "a", "ply": 18, "prompt": "Your knight is on e5. Bring the queen to the kingside, then pin the f6 knight.",
+          "moves": ["Qf3", "a5", "Nxc6", "Bxc6", "Bh4"],
+          "notes": { "0": "The queen joins the attack and eyes f6 and the kingside.", "1": "Black starts queenside play.", "2": "Trade first: the g3 bishop guards your e5 knight, so it can't leave while ...Nxe5 is possible (Bh4 at once is -2).", "3": "Black takes back.", "4": "The bishop pins the f6 knight to the queen: the defender of h7 is tied down." } },
+        { "id": "london-x1", "type": "explain", "line": "a", "ply": 20, "prompt": "Who is better, and why? A few sentences.", "answer": "e",
+          "checklist": [
+            { "text": "About equal", "keys": ["equal", "level", "even", "balanced", "same"] },
+            { "text": "The e5 knight is strong, backed by f4", "keys": ["e5", "knight", "outpost", "f4"] },
+            { "text": "Black can challenge it with ...Nf5 or ...Ne4, or hit your g3 bishop", "keys": ["f5", "e4", "g3", "challenge"] },
+            { "text": "Black's play is on the queenside and the long diagonal (...c4, Bb7)", "keys": ["queenside", "c4", "b7", "diagonal"] }
+          ] }
+      ]
+    },
+    {
+      "id": "carlsbad", "name": "Carlsbad", "side": "both", "orient": "w",
+      "from": "Queen's Gambit Exchange; the Caro-Kann Exchange is the mirror",
+      "plan": {
+        "structure": "White d4 + e3 against Black c6 + d5, with the c-file half open for White and the e-file half open for Black.",
+        "plan": "White: the minority attack, Rb1, b4, a4 and b5, to swap the b-pawn for c6 and leave Black a weak pawn. Or, with the knight on e2, f3 and the e4 break. Black: knights to the kingside (...Nf8-g6, ...Ne4) and play there.",
+        "targets": ["b5 and c6 for White", "e4 and the kingside for Black"],
+        "mistake": "Opening the centre too early: 12.e4? dxe4 loses a piece (Stockfish -5.1).",
+        "honest": "Stockfish has White a little better (+0.2 to +0.4). The weak c6 pawn comes later, not at once."
+      },
+      "lines": {
+        "a": "d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 c6 e3 Be7 Bd3 Nbd7 Qc2 O-O Nf3 Re8 O-O Nf8 Rab1 Ng6 b4 a6 a4",
+        "b": "d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 O-O Bd3 Nbd7 Nge2 Re8 Qc2 Nf8 O-O c6 f3 Be6 Rad1 Rc8 Kh1"
+      },
+      "exercises": [
+        { "id": "carlsbad-k1", "type": "pick", "line": "a", "ply": 20, "prompt": "How do you start the minority attack?",
+          "options": [
+            { "text": "Rook to b1 first, then b4", "move": "Rab1", "right": true, "why": "11.Rab1 puts the rook behind the b-pawn, so b4 is protected when it comes. Ne5 is also fine." },
+            { "text": "b4 at once", "move": "b4", "why": "11.b4? Bxb4 just takes the pawn: nothing defends it yet." },
+            { "text": "Break in the centre: e4", "move": "e4", "why": "11.e4? dxe4 12.Bxf6 exd3: White loses a piece." }
+          ] },
+        { "id": "carlsbad-y1", "type": "play", "line": "a", "ply": 22, "prompt": "Start the minority attack and keep it going.",
+          "moves": ["b4", "a6", "a4"],
+          "notes": { "0": "The b-pawn heads for b5 to hit c6. That is the whole plan.", "1": "Black stops b5 for now.", "2": "a4 supports b5, so ...a6 doesn't stop it. b5 comes next, and after the trades there c6 is weak." } },
+        { "id": "carlsbad-k2", "type": "pick", "line": "a", "ply": 24, "prompt": "Black played ...a6 to stop b5. What now?",
+          "options": [
+            { "text": "a4, to support b5", "move": "a4", "right": true, "why": "13.a4 prepares b5 with a second pawn, so the trade on b5 leaves you a pawn on b5 and Black a weak c6." },
+            { "text": "b5 at once", "move": "b5", "why": "13.b5? axb5 and you have no pawn to take back with: the attack fizzles." },
+            { "text": "Open the centre: e4", "move": "e4", "why": "13.e4? dxe4 14.Bxe4 Nxe4 15.Nxe4: the pin and the loose g5 bishop cost a piece." }
+          ] },
+        { "id": "carlsbad-k3", "type": "pick", "line": "b", "ply": 20, "prompt": "Your knight is on e2, not f3. Which plan fits?",
+          "options": [
+            { "text": "f3, then the e4 break", "move": "f3", "right": true, "why": "With the knight on e2, the f-pawn is free: f3 prepares e4 and a central break. Rab1 and the minority attack are fine too." },
+            { "text": "e4 at once", "move": "e4", "why": "11.e4? Nxe4: the pawn isn't ready, and the knight just takes it." },
+            { "text": "b4 at once", "move": "b4", "why": "11.b4? Bxb4: the pawn is loose, as with Nf3." }
+          ] },
+        { "id": "carlsbad-k4", "type": "pick", "line": "b", "ply": 21, "orient": "b", "prompt": "White has played f3 to prepare e4. Your plan?",
+          "options": [
+            { "text": "...Ng6, pieces toward the kingside", "move": "Ng6", "right": true, "why": "11...Ng6 brings the knight closer to the kingside and watches e5 and f4. ...b5 and ...Be6 are fine too." },
+            { "text": "Break with ...c5 now", "move": "c5", "why": "11...c5? 12.Bxf6 Bxf6 13.dxc5: the d5 pawn is left isolated and weak." },
+            { "text": "Trade with ...Ne4", "move": "Ne4", "why": "11...Ne4?? 12.Bxe7 Qxe7 13.fxe4: the knight is simply lost." }
+          ] },
+        { "id": "carlsbad-x1", "type": "explain", "line": "a", "ply": 25, "orient": "w", "prompt": "Who is better, and why? A few sentences.", "answer": "e",
+          "checklist": [
+            { "text": "About equal, White a little better", "keys": ["equal", "level", "even", "balanced", "slightly", "little", "bit"] },
+            { "text": "b5 is coming: the minority attack", "keys": ["b5", "minority"] },
+            { "text": "c6 will be the weak pawn", "keys": ["c6", "weak"] },
+            { "text": "Black's chances are on the kingside (...Ne4, ...Bd6)", "keys": ["kingside", "e4", "king", "d6"] }
+          ] }
+      ]
+    },
+    {
+      "id": "caro", "name": "Caro-Kann", "side": "b", "orient": "b",
+      "from": "Classical 4...Bf5 with h4-h5",
+      "plan": {
+        "structure": "Your pawns on c6 and e6 with no d-pawn, against White's d4. White has more space and a pawn on h5 that cramps your kingside.",
+        "plan": "Finish development with ...Be7, castle short, then hit d4 with ...c5. If White's queen comes forward, offer the trade with ...Qd5: the h5 pawn is a target in the endgame.",
+        "targets": ["c5 for the break", "d5 and e4 for the queen", "h5 in the endgame"],
+        "mistake": "...g5? next to White's h5 pawn: hxg6 en passant opens the h-file at once (Stockfish +7).",
+        "honest": "Stockfish: equal (+0.15 to +0.4). Solid, and you choose when the centre opens."
+      },
+      "lines": {
+        "a": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7 h5 Bh7 Bd3 Bxd3 Qxd3 e6 Bd2 Ngf6 O-O-O Be7 Kb1 O-O",
+        "b": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7 h5 Bh7 Bd3 Bxd3 Qxd3 e6 Bd2 Ngf6 O-O-O Be7 Kb1 O-O Ne4 Nxe4 Qxe4 Nf6 Qe2 Qd5 c4 Qe4"
+      },
+      "exercises": [
+        { "id": "caro-k1", "type": "pick", "line": "a", "ply": 23, "prompt": "White has castled long. Your plan?",
+          "options": [
+            { "text": "...Be7 and castle short", "move": "Be7", "right": true, "why": "Get the king out first. ...c5 comes after you have castled." },
+            { "text": "...c5 at once", "move": "c5", "why": "12...c5? 13.Rhe1 and d5: the centre opens with your king still on e8." },
+            { "text": "...g5, attack the h5 pawn", "move": "g5", "why": "12...g5?? 13.hxg6 en passant: the h-file opens straight at your king." }
+          ] },
+        { "id": "caro-y1", "type": "play", "line": "a", "ply": 25, "prompt": "Finish your setup, then make the break.",
+          "moves": ["O-O", "Ne4", "c5"],
+          "notes": { "0": "King safe first.", "1": "White offers a knight trade.", "2": "The break: c5 hits d4, the base of White's centre." } },
+        { "id": "caro-k2", "type": "pick", "line": "b", "ply": 27, "prompt": "White's knight has come to e4. What is your plan?",
+          "options": [
+            { "text": "...c5, hit d4", "move": "c5", "right": true, "why": "14...c5 is the thematic break. Taking on e4 first is fine too." },
+            { "text": "...b5, queenside space", "move": "b5", "why": "14...b5? loosens c6 and does nothing against d4." },
+            { "text": "...g5, kick the knight with pawns", "move": "g5", "why": "14...g5?? 15.hxg6 en passant: the h-file is open, your king is bare." }
+          ] },
+        { "id": "caro-y2", "type": "play", "line": "b", "ply": 31, "prompt": "Find the queen's best square, then offer the trade.",
+          "moves": ["Qd5", "Ne5", "Qe4"],
+          "notes": { "0": "The queen is centralised and eyes a2 and e4.", "1": "White's knight jumps in.", "2": "Offer the queens: without them White's h5 pawn is a weakness, not an attacker." } },
+        { "id": "caro-x1", "type": "explain", "line": "a", "ply": 26, "prompt": "Who is better, and why? A few sentences.", "answer": "e",
+          "checklist": [
+            { "text": "About equal", "keys": ["equal", "level", "even", "balanced"] },
+            { "text": "Both kings are safe", "keys": ["castled", "safe", "king safety", "both kings", "kings are"] },
+            { "text": "...c5 is your break against d4", "keys": ["c5", "break", "d4"] },
+            { "text": "White's h5 pawn gives space but can become a target", "keys": ["h5", "space", "target"] }
+          ] }
+      ]
+    },
+    {
+      "id": "slav", "name": "Slav", "side": "b", "orient": "b",
+      "from": "4...dxc4 5.a4 Bf5 main line",
+      "plan": {
+        "structure": "Your pawns on c6 and e6 against White's d4 and e4. White has the centre; you have a solid wall and the light bishop outside it.",
+        "plan": "Move the bishop out of e4's way (...Bg6), castle, then pin the f3 knight with ...Bh5. Only then break with ...e5 or ...c5. If White pushes e5, the knight goes to d5.",
+        "targets": ["h5 for the pin", "d5 for the knight", "e5 and c5 for the breaks"],
+        "mistake": "Breaking too early: 11...e5? 12.Nxe5 just wins the pawn (Stockfish +2.4).",
+        "honest": "Stockfish: equal to slightly better for White (+0.3 to +0.45)."
+      },
+      "lines": {
+        "a": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4 O-O Nbd7 Qe2 Bg6 e4 O-O Bd3 Bh5",
+        "b": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4 O-O Nbd7 Qe2 Bg6 e4 O-O Bd3 Bh5 e5 Nd5 Nxd5 cxd5 Qe3 Be7"
+      },
+      "exercises": [
+        { "id": "slav-k1", "type": "pick", "line": "a", "ply": 17, "prompt": "White's queen has gone to e2 to prepare e4. Your move?",
+          "options": [
+            { "text": "...Bg6, get the bishop out of e4's way", "move": "Bg6", "right": true, "why": "9...Bg6 steps away before e4 comes with tempo. Castling first is fine too." },
+            { "text": "...e5, break now", "move": "e5", "why": "9...e5?? 10.dxe5 Ng4 11.Bxf7+: too early, f7 falls." },
+            { "text": "...b5, grab space", "move": "b5", "why": "9...b5? 10.axb5 cxb5 11.Bxb5: a pawn gone." }
+          ] },
+        { "id": "slav-y1", "type": "play", "line": "a", "ply": 19, "prompt": "White has played e4. Castle, then pin the f3 knight.",
+          "moves": ["O-O", "Bd3", "Bh5"],
+          "notes": { "0": "King safe before anything else.", "1": "White's bishop retreats to guard e4.", "2": "The pin: the f3 knight can no longer guard d4 and e5 freely." } },
+        { "id": "slav-k2", "type": "pick", "line": "a", "ply": 21, "prompt": "Which plan?",
+          "options": [
+            { "text": "Pin first: ...Bh5, then ...e5", "move": "Bh5", "right": true, "why": "11...Bh5 pins the knight that guards e5. The break comes after." },
+            { "text": "Break now: ...e5", "move": "e5", "why": "11...e5? 12.Nxe5: the pawn just drops." },
+            { "text": "Expand: ...b5", "move": "b5", "why": "11...b5? 12.axb5 cxb5 13.Bxb5: a pawn gone, and the queenside is loose." }
+          ] },
+        { "id": "slav-k3", "type": "pick", "line": "b", "ply": 23, "prompt": "White has pushed e5 and hits your f6 knight. Where does it go?",
+          "options": [
+            { "text": "...Nd5, the hole in front of the pawns", "move": "Nd5", "right": true, "why": "12...Nd5: no white pawn can kick it, and it trades off a white knight." },
+            { "text": "...Bxf3, give up the bishop", "move": "Bxf3", "why": "12...Bxf3? 13.Qxf3: the knight still has to move and you have given White the light squares." },
+            { "text": "...Ne4, jump forward", "move": "Ne4", "why": "12...Ne4?? 13.Qxe4: the knight is simply lost." }
+          ] },
+        { "id": "slav-y2", "type": "play", "line": "b", "ply": 25, "prompt": "Recapture, then bring the bishop home to guard the king.",
+          "moves": ["cxd5", "Qe3", "Be7"],
+          "notes": { "0": "Take with the c-pawn: the c-file opens for your rook.", "1": "White's queen swings toward the kingside.", "2": "The bishop comes back to defend the dark squares." } },
+        { "id": "slav-x1", "type": "explain", "line": "a", "ply": 22, "orient": "b", "prompt": "Who is better, and why? A few sentences.", "answer": "e",
+          "checklist": [
+            { "text": "About equal, White a little better", "keys": ["equal", "level", "even", "balanced", "slightly", "little"] },
+            { "text": "The pin on the f3 knight", "keys": ["pin", "f3", "h5"] },
+            { "text": "Your breaks: ...e5 or ...c5", "keys": ["e5", "c5", "break"] },
+            { "text": "White's centre and the e5 push", "keys": ["centre", "center", "space", "e4", "d4"] }
+          ] }
+      ]
+    },
+    {
+      "id": "isolani", "name": "Isolani", "side": "both", "orient": "w",
+      "from": "Isolated d-pawn, from the QGD and the Caro-Kann Panov",
+      "plan": {
+        "structure": "One side has a lone d-pawn with no c- or e-pawn beside it. It gives open lines and the e5 square; it is also a long-term weakness.",
+        "plan": "With it: keep pieces on, Qd3 and Bc2 (or Be4) against h7, Ne5, and the d5 break when it opens lines. Against it: blockade d5, trade pieces, and don't loosen your king.",
+        "targets": ["h7 and e5 for the attacker", "d5 for the defender"],
+        "mistake": "The defender's ...h6 at the wrong moment: 14.Bxh6 gxh6 15.Rxe6 (Stockfish +2.5).",
+        "honest": "Stockfish: the side with the isolani is slightly better (+0.2 to +0.8) while the pieces stay on."
+      },
+      "lines": {
+        "a": "d4 d5 c4 e6 Nc3 Nf6 Nf3 c5 cxd5 Nxd5 e3 Nc6 Bd3 cxd4 exd4 Be7 O-O O-O Re1 Nf6 a3 b6 Bc2 Bb7 Qd3",
+        "p": "e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3 e6 Nf3 Be7 cxd5 Nxd5 Bd3 Nc6 O-O O-O Re1 Bf6 Be4 Nce7 Qd3 g6"
+      },
+      "exercises": [
+        { "id": "isolani-k1", "type": "pick", "line": "a", "ply": 24, "prompt": "You have the isolani. How do you set up?",
+          "options": [
+            { "text": "Qd3: queen and bishop on the b1-h7 diagonal", "move": "Qd3", "right": true, "why": "13.Qd3 makes a battery with Bc2 against h7, so Black must spend a move on ...g6." },
+            { "text": "Push d5 now", "move": "d5", "why": "13.d5? Nxd5: the break comes too early and your pawn just disappears." },
+            { "text": "Ne5 at once", "move": "Ne5", "why": "13.Ne5? Nxd4: without the queen's support the d4 pawn falls." }
+          ] },
+        { "id": "isolani-k2", "type": "pick", "line": "a", "ply": 25, "orient": "b", "prompt": "You are against the isolani. White's queen and bishop aim at h7. Your move?",
+          "options": [
+            { "text": "...g6, close the diagonal", "move": "g6", "right": true, "why": "13...g6 blunts the battery. The dark squares weaken a little, but nothing breaks through." },
+            { "text": "...h6, give the king air", "move": "h6", "why": "13...h6? 14.Bxh6 gxh6 15.Rxe6: the sacrifice works." },
+            { "text": "...Rc8, take the c-file", "move": "Rc8", "why": "13...Rc8? 14.d5: the break hits while your kingside is still open." }
+          ] },
+        { "id": "isolani-y1", "type": "play", "line": "a", "ply": 22, "prompt": "You have the isolani. Develop with the attack in mind.",
+          "moves": ["Bf4", "Bb7", "Bc2"],
+          "notes": { "0": "The bishop takes an active square and eyes e5.", "1": "Black develops on the long diagonal.", "2": "The other bishop joins the b1-h7 diagonal; Qd3 comes next." } },
+        { "id": "isolani-y2", "type": "play", "line": "p", "ply": 20, "prompt": "Panov isolani. Put your bishop where it hits d5 and h7, then bring the knight in.",
+          "moves": ["Be4", "Bd7", "Ne5"],
+          "notes": { "0": "The bishop hits d5 and eyes h7.", "1": "Black develops.", "2": "The knight takes e5, the square the isolani gives you." } },
+        { "id": "isolani-k3", "type": "pick", "line": "p", "ply": 23, "orient": "b", "prompt": "Against the isolani. White's queen and bishop aim at h7. Your move?",
+          "options": [
+            { "text": "...h6, give the king an escape and stop Ng5", "move": "h6", "right": true, "why": "12...h6 is best here: no bishop can take on h6 yet." },
+            { "text": "...Bd7, develop", "move": "Bd7", "why": "12...Bd7?? 13.Bxh7+: the classic bishop sacrifice." },
+            { "text": "...b6, develop the bishop to b7", "move": "b6", "why": "12...b6?? 13.Bxh7+ Kh8 14.Ng5: the same sacrifice." }
+          ] },
+        { "id": "isolani-x1", "type": "explain", "line": "a", "ply": 25, "prompt": "Who is better, and why? A few sentences.", "answer": "w",
+          "checklist": [
+            { "text": "White is a little better", "keys": ["white is better", "white is slightly", "white is a bit", "white is a little", "white stands better", "white has the edge", "white has an edge", "white has the advantage", "white has a small", "white has a slight", "white better", "white slightly better", "edge for white", "advantage for white", "favours white", "favors white"] },
+            { "text": "The Qd3 + Bc2 battery against h7", "keys": ["h7", "battery", "diagonal", "queen and bishop"] },
+            { "text": "The d4-d5 break", "keys": ["d5", "break", "push"] },
+            { "text": "Black must spend a move on ...g6 or blockade d5", "keys": ["g6", "blockade", "defend"] }
+          ] }
+      ]
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import { Chess } from './vendor/chess.js';
 import { play as sfx, moveSound } from './sound.js';
 import { openWalkthrough, pauseWalkthrough, walkthroughKey } from './walkthrough.js';
 import { followDrag, userArrows } from './board-input.js';
+import { openMg, leaveMg } from './mg-training.js';
 
 const CATALOG = [
   { id: 'italian', name: 'Italian Game', side: 'w', role: 'White, classical development' },
@@ -24,6 +25,8 @@ const CATALOG = [
   { id: 'walk-qgd', group: 'walk', walk: 'qgd', name: "Queen's Gambit", side: 'w', role: 'Watch it start to finish, about 10 minutes' },
   { id: 'walk-najdorf', group: 'walk', walk: 'najdorf', name: 'Sicilian Najdorf', side: 'b', role: 'Watch it start to finish, about 10 minutes' },
   { id: 'walk-dragon', group: 'walk', walk: 'dragon', name: 'Sicilian Dragon', side: 'b', role: 'Watch it start to finish, about 10 minutes' },
+  { id: 'walk-kid', group: 'walk', walk: 'kid', name: "King's Indian Defence", side: 'b', role: 'The house, the one rule, four opponents, a model attack, traps and the one mistake, about 20 minutes',
+    credit: `Taught in the order of HighChess's <a href="https://www.youtube.com/watch?v=9QQ5qDpscYY" target="_blank" rel="noopener">"Give Me 9 Minutes and I'll Teach You the London System"</a>: the house, the one rule, a plan for each kind of opponent, then traps and the one mistake. An original script, not by or from HighChess. The model game is made up. Every line checked with Stockfish 19; how often each move is played comes from a sample of Lichess games (Sept 2026) by players under 1400 and under 1800.` },
   { id: 'walk-bishops', group: 'walk', walk: 'bishops', name: "Bishop's Opening", side: 'w', role: 'Two plans and two gambits, about 15 minutes',
     credit: `Lines and traps from GM Igor Smirnov's <a href="https://www.youtube.com/watch?v=s4466dzeDms" target="_blank" rel="noopener">"They Will QUIT Chess After You Play This Opening"</a> (Remote Chess Academy), retold in our own words: the script is ours, not by or from GM Smirnov. Presentation borrowed from ChessPage1's London video. Every line checked with Stockfish 19; where the engine is less sure than the video (the h4 bait), the script says so.` },
   { id: 'walk-scholars', group: 'walk', walk: 'scholars', name: "Beating the Scholar's Mate", side: 'b', role: 'Stop the early queen, then punish it, about 15 minutes',
@@ -31,7 +34,7 @@ const CATALOG = [
   { id: 'walk-friedliver', group: 'walk', walk: 'friedliver', name: 'Fried Liver Attack', side: 'w', role: 'The attack, its mates and every refutation, about 15 minutes',
     credit: `An original script, not taken from a video. Presentation borrowed from ChessPage1's <a href="https://www.youtube.com/watch?v=dksvHyyI_Vo" target="_blank" rel="noopener">"London System: One Opening against anything"</a>. Every line checked with Stockfish 19; how often each move is played comes from a sample of Lichess games by players under 1800 (Sept 2026).` },
 ].map((c) => ({ group: 'openings', ...c }));
-const GROUPS = [['openings', 'Openings'], ['danya', "Danya's lessons"], ['structures', 'Pawn structures'], ['walk', 'Walkthroughs']];
+const GROUPS = [['openings', 'Openings'], ['danya', "Danya's lessons"], ['structures', 'Pawn structures'], ['walk', 'Walkthroughs'], ['middle', 'Middlegames']];
 const CREDITS = {
   openings: `Format borrowed from Team Liquid's <a href="https://www.youtube.com/watch?v=baJ848UCB-0" target="_blank" rel="noopener">"Magnus Teaches the London System (to every Elo)"</a>. These are original lessons, not by or from Magnus Carlsen. Lines checked with Stockfish 19. Frequencies come from a sample of 812,516 Lichess rated games (Sept 2026), and some cells are small.`,
   danya: `Topics and principles come from GM Daniel Naroditsky's YouTube lessons, paraphrased, with the video moments linked at the end of each level. He did not teach these as four levels: the script, the coach and the choice of positions are ours, including classic studies and games. Lines checked with Stockfish 19.`,
@@ -62,11 +65,12 @@ function load() {
     E.doneDrills = raw.doneDrills || {};
     E.places = raw.places || {};
     if (CATALOG.some((c) => c.id === raw.id)) E.id = raw.id;
+    E.mg = !!raw.mg;
   } catch { /* storage blocked: start from the top */ }
 }
 function save() {
   if (E.lesson) E.places[E.id] = [E.tier, E.scene, E.step];
-  try { localStorage.setItem(STORE_KEY, JSON.stringify({ id: E.id, solved: E.solved, doneDrills: E.doneDrills, places: E.places })); } catch {}
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ id: E.id, mg: E.mg, solved: E.solved, doneDrills: E.doneDrills, places: E.places })); } catch {}
 }
 
 const tier = () => E.lesson.tiers[E.tier];
@@ -723,9 +727,24 @@ async function drillSetup(id) {
 }
 
 // Openings and Danya's topics share one picker; the switch only changes which entries it lists.
-function renderPicker() {
-  const group = groupOf(E.id);
+function markGroups() {
+  const group = E.mg ? 'middle' : groupOf(E.id);
   [...$('groups').children].forEach((b) => b.classList.toggle('active', b.dataset.group === group));
+}
+
+// Middlegames (mg-training.js) replaces everything under the group switch while it is open.
+function showMg(on) {
+  E.mg = on;
+  E.root.classList.toggle('mg-on', on);
+  $('mg').classList.toggle('hidden', !on);
+  if (on) { stopAuto(); pauseWalkthrough(); openMg($('mg')); } else leaveMg();
+  markGroups();
+  save();
+}
+
+function renderPicker() {
+  markGroups();
+  const group = groupOf(E.id);
   $('credit').innerHTML = CATALOG.find((c) => c.id === E.id)?.credit || CREDITS[group];
   const box = $('picker');
   box.textContent = '';
@@ -773,21 +792,26 @@ function build(root) {
         <div class="el-scroll" data-el="scroll"></div>
       </section>
     </div>
-    <footer class="el-credit" data-el="credit"></footer>`;
+    <footer class="el-credit" data-el="credit"></footer>
+    <div class="mg-view hidden" data-el="mg"></div>`;
   E.arrows = userArrows($('board').parentElement);   // right-drag to draw your own arrows
   GROUPS.forEach(([g, label]) => {
     const b = mk('button', 'seg-btn', label);
     b.type = 'button';
     b.dataset.group = g;
     // Reopen the last lesson used in that group, else its first entry
-    b.addEventListener('click', () => selectOpening(E.lastIn[g] || CATALOG.find((c) => c.group === g).id));
+    b.addEventListener('click', () => {
+      if (g === 'middle') return showMg(true);
+      if (E.mg) showMg(false);
+      selectOpening(E.lastIn[g] || CATALOG.find((c) => c.group === g).id);
+    });
     $('groups').appendChild(b);
   });
   $('next').addEventListener('click', () => { stopAuto(); next(); });
   $('back').addEventListener('click', back);
   $('auto').addEventListener('click', toggleAuto);
   document.addEventListener('keydown', (e) => {
-    if (document.body.dataset.tab !== 'elo' || e.target.closest('input, textarea, select') || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (document.body.dataset.tab !== 'elo' || E.mg || e.target.closest('input, textarea, select') || e.ctrlKey || e.altKey || e.metaKey) return;
     if (E.walking) return walkthroughKey(e);
     if (e.key === 'ArrowRight' && !$('next').disabled) { stopAuto(); next(); e.preventDefault(); }
     else if (e.key === 'ArrowLeft' && !$('back').disabled) { back(); e.preventDefault(); }
@@ -808,7 +832,11 @@ export async function openLessons(root, at) {
     build(root);
   }
   if (at) {
+    if (E.mg) showMg(false);
     await selectOpening(at.id);
     if (!E.walking && at.tier != null) setTier(at.tier);
-  } else if (first) selectOpening(E.id);
+  } else if (first) {
+    if (E.mg) showMg(true);   // before the lesson loads, so it doesn't flash first
+    await selectOpening(E.id);
+  }
 }

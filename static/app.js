@@ -23,6 +23,7 @@ import { createPlacement, LEVEL_NAMES } from './placement.js';
 import { createDiagnosis } from './diagnosis.js';
 import { setStartTier } from './elo.js';
 import { createRepertoire } from './repertoire.js';
+import { configureMg } from './mg-training.js';
 
 const $ = (s) => document.querySelector(s);
 const boardEl = $('#board');
@@ -237,7 +238,7 @@ function posStats(fen) {   // [w, d, b] for the position in the chosen band, or 
 // opening explorer built from the same Lichess sample by tools/stats/build_explorer.mjs.
 //   pos[key] = [[san, then w, d, b per rating band], ...] most played first
 let EXPLORER = null;
-const explorerReady = fetch('explorer.json').then((r) => r.json()).then((j) => { EXPLORER = j; }).catch(() => {});
+const explorerReady = fetch('explorer.json').then((r) => r.json()).then((j) => { EXPLORER = j; }).catch(() => { S.explorerFailed = true; });
 
 function explorerMoves(fen) {   // [{ san, t: [w, d, b], n, share }] in the chosen band, most played first
   const rows = EXPLORER?.pos[posKey(fen)];
@@ -1078,9 +1079,15 @@ function fillOpeningList() {
 
   list.innerHTML = '';
   if (!shown.length) {
+    const fits = (f, side, first) => (side === 'all' || f.side === side) && (first === 'all' || firstMove(f) === first) && searchMatch(f, q);
+    const nAll = F.mine === 'mine' && scope.length ? FAMILIES.filter((f) => fits(f, F.side, F.first) && test(famStatus(f))).length : 0;   // same search and filters, whole library
+    const nClear = scope.length && (F.side !== 'all' || F.first !== 'all' || F.status !== 'all') ? scope.filter((f) => fits(f, 'all', 'all')).length : 0;   // same search and scope, filters off
+    const hints = [];
+    if (nAll) hints.push(`No match in My repertoire. ${nAll} in All openings: <button class="linkish" data-hint="all">Show them</button>`);
+    if (nClear) hints.push(`${nClear} match with filters cleared: <button class="linkish" data-hint="clear">Clear filters</button>`);
     list.innerHTML = F.mine === 'mine' && !scope.length
       ? '<div class="bempty muted small">Your repertoire is empty. Switch to All openings, open one you play and tap Add to my repertoire.</div>'
-      : '<div class="bempty muted small">No opening matches these filters.</div>';
+      : `<div class="bempty muted small">${hints.length ? hints.join('<br>') : 'No opening matches these filters.'}</div>`;
   }
   const groups = new Map();
   for (const f of shown) {
@@ -1115,6 +1122,15 @@ function fillOpeningList() {
   renderReviewStrip();
 }
 
+$('#opening-list').addEventListener('click', (e) => {   // the empty-result hints
+  const h = e.target.closest('[data-hint]');
+  if (!h) return;
+  if (h.dataset.hint === 'all') repFilter().mine = 'all';
+  else Object.assign(repFilter(), { side: 'all', first: 'all', status: 'all' });
+  save();
+  $('#opening-list').scrollTop = 0;
+  fillOpeningList();
+});
 $('#opening-list').addEventListener('click', (e) => {   // fold a group of openings away
   const b = e.target.closest('[data-group]');
   if (!b) return;
@@ -1171,6 +1187,7 @@ $('#rep-toggle').addEventListener('click', () => {
   if (closed || S.opened) setRepOpen(closed);   // on a first visit there is no lesson to go back to yet
 });
 $('#lesson-review').addEventListener('click', () => startReview());
+$('#lesson-all').addEventListener('click', () => setRepOpen(true));   // the library column is hidden on wide screens: this is the way back
 
 function selectFamily(f) {
   S.family = f;
@@ -1203,7 +1220,7 @@ function divergence(a, b) {   // first ply where two lines part ways
   return i;
 }
 
-const WALKS = { london: 'London', scotch: 'Scotch', qgd: "Queen's Gambit", najdorf: 'Najdorf', dragon: 'Dragon', friedliver: 'Fried Liver' };   // openings with a walkthrough in the Lessons tab
+const WALKS = { london: 'London', scotch: 'Scotch', qgd: "Queen's Gambit", najdorf: 'Najdorf', dragon: 'Dragon', friedliver: 'Fried Liver', kid: "King's Indian" };   // openings with a walkthrough in the Lessons tab
 function renderFamily() {
   const f = S.family, main = mainOf(f);
   $('#family-title').textContent = f.name;
@@ -2151,27 +2168,32 @@ const Diag = createDiagnosis({
 });
 $('#btn-scan').addEventListener('click', () => Diag.open());
 
+// "Ask the coach" from a tab with its own board (Repertoire, Lessons › Middlegames): the tab's own
+// context (line, reasons, position) plus Stockfish's top lines, unless an exercise is asking for the move.
+async function coachAsk({ question, context, fen, hide, history }) {
+  let ctx = context;
+  if (!hide) {
+    try {
+      const r = await analyse(fen, 1000, 3);
+      ctx += '\nStockfish top lines (eval from White\'s view):\n' + r.lines.map((l, i) => `  ${i + 1}) ${evalText(l)}  ${pvToSan(fen, l.pv || [], 10)}`).join('\n');
+    } catch (e) { ctx += `\n(Stockfish unavailable: ${e.message})`; }
+  }
+  const r = await api('/api/ask', { question, history, context: ctx, provider: $('#provider').value, style: S.coachStyle });
+  const who = r.provider + (S.coachStyle !== 'standard' && COACHES ? ` · ${COACHES.styles[S.coachStyle].label}` : '');
+  return { answer: r.answer, html: mdToHtml(r.answer), who };
+}
+
 // Repertoire tab (repertoire.js): your openings by what Black plays, with off-book punishments to drill.
 const Rep = createRepertoire({
   root: $('#panel-rep'), esc, P, save, toast, FAMILY, LINE, familyLines, planOf, planSides, inSection,
+  explorerMoves, explorerReady, explorerLoaded: () => !!EXPLORER, explorerFailed: () => S.explorerFailed,
+  bandNames: () => EXPLORER?.meta.bands, band: statsBand,
+  setBand: (b) => { P.data.settings.statsBand = b; save(); fillOpeningList(); renderRealGames(); },
   narrow: () => narrow.matches,
   onStudy: (id) => { const o = LINE.get(id); if (!o) return; switchTab('openings'); selectLine(o); },
   onAdd: () => { switchTab('openings'); toast('<b>Star an opening to add it</b>The Repertoire tab covers the London and the Jobava today.'); },
   analyse: (fen) => analyse(fen, 700, 1),
-  // "Ask the coach" under the Repertoire board: its own context (line, reasons, position) plus
-  // Stockfish's top lines for the position, unless a drill is asking for the move.
-  ask: async ({ question, context, fen, hide, history }) => {
-    let ctx = context;
-    if (!hide) {
-      try {
-        const r = await analyse(fen, 1000, 3);
-        ctx += '\nStockfish top lines (eval from White\'s view):\n' + r.lines.map((l, i) => `  ${i + 1}) ${evalText(l)}  ${pvToSan(fen, l.pv || [], 10)}`).join('\n');
-      } catch (e) { ctx += `\n(Stockfish unavailable: ${e.message})`; }
-    }
-    const r = await api('/api/ask', { question, history, context: ctx, provider: $('#provider').value, style: S.coachStyle });
-    const who = r.provider + (S.coachStyle !== 'standard' && COACHES ? ` · ${COACHES.styles[S.coachStyle].label}` : '');
-    return { answer: r.answer, html: mdToHtml(r.answer), who };
-  },
+  ask: coachAsk,
   onPlay: (famId) => {
     const f = FAMILY.get(famId); if (!f) return;
     const parked = S.saved.play;
@@ -2184,7 +2206,25 @@ const Rep = createRepertoire({
     newGame();
   },
 });
+// Lessons › Middlegames (mg-training.js): its exercises use the same coach and Play it out.
+configureMg({ ask: coachAsk, playFrom: (fen, color) => startPlayFromFen(fen, color), esc });
 // Progress gets a card for both: where lessons start, and the last scan.
+// Progress tab: one card per repertoire family (this file owns FAMILY, familyLines, isDue, famStats).
+function repProgress() {
+  const cards = myRep().map((id) => FAMILY.get(id)).filter(Boolean).map((f) => {
+    const lines = familyLines(f);
+    const fs = famStats(f);
+    return {
+      id: f.id, name: f.name, side: f.side, sideName: colorName(f.side), total: lines.length,
+      mastered: lines.filter((o) => (openingStat(o.id)?.box || 0) >= MASTERED_BOX).length,
+      started: lines.filter((o) => openingStat(o.id)).length,
+      due: lines.filter(isDue).length,
+      score: fs && sum3(fs.res) >= MIN_GAMES ? scoreFor(f.side, fs.res) : null,
+    };
+  });
+  return { cards, onOpen: (id) => { const f = FAMILY.get(id); if (f) { switchTab('openings'); selectFamily(f); } } };
+}
+
 function paintProgressExtras() {
   const el = $('#panel-progress');
   el.querySelector('.blend-card')?.remove();
@@ -3361,7 +3401,7 @@ function switchTab(tab, reset = true) {
   else if (tab === 'elo') { openEloLessons($('#panel-elo'), S.eloAt); S.eloAt = null; }   // has its own board; the main layout is hidden
   else if (tab === 'rep') Rep.open();   // own mini board too
   else if (tab === 'games') openGames();
-  else { S.arrows = []; render(); renderProgress($('#panel-progress'), OPENINGS, () => { checkGoal(); updateHud(); paintProgressExtras(); }, openLoggedGame, () => switchTab('games')); paintProgressExtras(); }
+  else { S.arrows = []; render(); renderProgress($('#panel-progress'), OPENINGS, () => { checkGoal(); updateHud(); paintProgressExtras(); }, openLoggedGame, () => switchTab('games'), repProgress()); paintProgressExtras(); }
 }
 
 // Games tab: the chosen game sits on the main board, and the arrow keys step through it.
@@ -3713,6 +3753,7 @@ async function boot() {
   $('#coach-on').checked = S.coachOn;
   S.elo = P.data.settings.elo;
   updateHud();
+  Object.assign(repFilter(), { mine: 'mine', side: 'all', first: 'all', status: 'all' });   // filters last a session; group and folds stay saved
   fillOpeningList();
   fillPlayOpenings();
   renderPuzzleStats();
@@ -3725,18 +3766,20 @@ async function boot() {
   refreshChips();
   try {
     const st = await api('/api/status');
-    const ai = st.claude ? `Claude (${st.claudeModel})` : st.local ? 'local Qwen' : 'no AI running';
+    // Claude is the coach on this computer; local Qwen only when picked here (and started by hand).
+    const ai = st.claude ? `Claude (${st.claudeModel})` : st.hosted ? (st.local ? 'local Qwen' : 'no AI running') : 'Claude not set up';
     $('#coach-ai').textContent = ai;
     const prov = $('#provider');
-    prov.innerHTML = `<option value="auto">Auto</option>` +
-      `<option value="claude"${st.claude ? '' : ' disabled'}>Claude${st.claude ? '' : ' (not set up)'}</option>` +
-      `<option value="local">Local Qwen${st.local ? '' : ' (not running)'}</option>`;
+    prov.innerHTML = st.hosted
+      ? `<option value="local">Local Qwen${st.local ? '' : ' (not running)'}</option>`
+      : `<option value="claude" selected>Claude${st.claude ? '' : ' (not set up)'}</option>` +
+        `<option value="local">Local Qwen${st.local ? '' : ' (start it yourself)'}</option>`;
     const elo = $('#play-elo');
     elo.min = st.eloMin; elo.max = st.eloMax;
     elo.value = P.data.settings.elo;
     elo.dispatchEvent(new Event('input'));
     if (st.hosted && !st.local) addMsg('ai', mdToHtml('Online version: Stockfish runs in your browser. The coach chat works on a computer that has the local Qwen model running (`tools\\llm\\start-qwen.cmd`); it isn\'t available on a phone.'), 'setup');
-    else if (!st.claude && !st.local) addMsg('ai', mdToHtml('No AI is running yet. Start the local model with `tools\\llm\\start-qwen.cmd`, or install Claude Code (signed in) and restart the server to use Claude.'), 'setup');
+    else if (!st.hosted && !st.claude) addMsg('ai', mdToHtml('Claude is not set up yet: install Claude Code, run `claude` once in a terminal to sign in, then restart the server.'), 'setup');
   } catch {
     if (isStatic()) {
       $('#coach-ai').textContent = 'engine failed';
@@ -3753,7 +3796,11 @@ async function boot() {
   ping();
   // Land on what's most worth doing: due reviews first.
   const due = dueOpenings(OPENINGS);
-  if (due.length) S.opening = due.find((o) => isMine(familyOf(o))) || due[0];
+  const dueMine = due.find((o) => isMine(familyOf(o)));
+  const firstRep = myRep().map((id) => FAMILY.get(id)).find(Boolean);
+  if (dueMine) S.opening = dueMine;
+  else if (firstRep) S.opening = mainOf(firstRep);   // nothing of yours is due: start at the top of your repertoire, not someone else's review
+  else if (due.length) S.opening = due[0];
   S.family = familyOf(S.opening);
   setRepOpen(P.data.settings.repOpen);
   fillOpeningList();

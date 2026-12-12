@@ -2,7 +2,7 @@
 
 Serves the web app from static/, runs Stockfish over UCI for analysis and as the
 sparring opponent, and forwards "Ask the coach" questions to Claude (through the Claude Code CLI
-and its subscription login, or the API if a key is set) or the local Qwen server (tools/llm/start-qwen.cmd).
+and its subscription login, or the API if a key is set); the local Qwen server (tools/llm/start-qwen.cmd) only when picked by hand.
 
 Also keeps your progress (XP, streak, opening reviews, puzzle rating, games) in
 data/profile.json and proxies puzzles from the Lichess puzzle API.
@@ -257,7 +257,10 @@ def ask_claude_cli(messages, system):
                 subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True, creationflags=flags)
             else:
                 proc.kill()
-            proc.communicate()
+            try:
+                proc.communicate(timeout=10)
+            except subprocess.TimeoutExpired:
+                pass   # a grandchild still holds the pipes; give up on it rather than hang the request
             raise RuntimeError("Claude took longer than 4 minutes. Try a shorter question.")
     r = subprocess.CompletedProcess(cmd, proc.returncode, out, err)
     if r.returncode != 0:
@@ -469,20 +472,13 @@ class Handler(SimpleHTTPRequestHandler):
                 msgs = build_messages(body.get("history") or [], question, str(body.get("context", "")))
                 system = coach_system(str(body.get("style", "standard")))
                 provider = body.get("provider", "auto")
-                if provider == "auto":
-                    provider = "claude" if claude_available() else "local"
-                if provider == "claude":
+                # Claude is the coach. "auto" (older clients) means Claude too: never a silent switch to
+                # the local Qwen model, which only answers when picked by hand and started by hand.
+                if provider != "local":
                     if not claude_available():
                         return self._json(503, {"error": "Claude is not set up: install Claude Code (npm i -g @anthropic-ai/claude-code), sign in once, then restart."})
-                    try:
-                        answer = ask_claude(msgs, system)
-                        label = f"Claude ({CLAUDE_CLI_MODEL})" if claude_cli() else CLAUDE_MODEL
-                    except Exception:
-                        # Auto: Claude Code not signed in or failing -> the local model, if it runs
-                        if body.get("provider", "auto") != "auto" or not local_available():
-                            raise
-                        answer = ask_local(msgs, system)
-                        label = "local Qwen (Claude unavailable)"
+                    answer = ask_claude(msgs, system)
+                    label = f"Claude ({CLAUDE_CLI_MODEL})" if claude_cli() else CLAUDE_MODEL
                 else:
                     try:
                         answer = ask_local(msgs, system)

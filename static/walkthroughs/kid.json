@@ -1,0 +1,207 @@
+{
+ "id": "kid",
+ "title": "The King's Indian Defence",
+ "side": "b",
+ "setupTitle": "The house",
+ "end": {
+  "drill": "Drill the King's Indian lines",
+  "plan": "Read the King's Indian plan",
+  "play": "Play it against Stockfish",
+  "playFrom": "d4 Nf6"
+ },
+ "setup": [
+  {"label": "Knight to f6", "any": ["bN@f6"]},
+  {"label": "Pawn to g6", "any": ["bP@g6"]},
+  {"label": "Bishop to g7", "any": ["bB@g7"]},
+  {"label": "Pawn to d6", "any": ["bP@d6"]},
+  {"label": "Castle", "any": ["bK@g8"]},
+  {"label": "Strike: e5 (or c5)", "any": ["bP@e5", "bP@c5"]}
+ ],
+ "chapters": [
+  {
+   "title": "Why this opening",
+   "beats": [
+    {"card": "Let them build, then knock it down", "say": "Most defences fight for the centre straight away. The King's Indian lets White build a big one, then knocks it down and goes for the king."},
+    {"say": "You already know the London from the White side. Here you meet it from the other side: under 1400, about one in four players answer 1...Nf6 with the London bishop."},
+    {"say": "Engine honesty: White is usually a little better, about half a pawn in the main line. You play it because the plans are simple and the attack is real."},
+    {"say": "We'll build the house, learn the one rule, meet four kinds of opponent, watch the attack land in one game, then three traps and the one mistake. You're Black, so the board is turned around."}
+   ]
+  },
+  {
+   "title": "The house",
+   "setup": true,
+   "beats": [
+    {"card": "Five moves, every game", "say": "Five moves, against almost anything. Watch the list tick itself off."},
+    {"play": "d4 Nf6", "arrows": [["f6", "e4"], ["f6", "d5"]], "say": "White plays d4, and your knight comes out. It stops e4 for now and keeps your options open."},
+    {"play": "c4 g6", "circle": ["g6"], "say": "White grabs more space with c4. You answer with g6, making a home for the bishop."},
+    {"play": "Nc3 Bg7", "arrows": [["g7", "a1"]], "say": "The bishop goes to g7. Look at the long diagonal it sees, all the way to a1, right through White's centre."},
+    {"play": "e4 d6", "circle": ["d6"], "arrows": [["d6", "e5"]], "say": "White takes the whole centre with e4. Let them. d6 stops e5 and gets ready for your own e-pawn."},
+    {"play": "Nf3 O-O", "circle": ["g8"], "say": "White develops, and you castle. Your king is tucked in behind the bishop before anything happens."},
+    {"play": "Be2 e5", "arrows": [["e5", "d4"]], "word": ["e5", "the strike"], "say": "Now the strike. e5 hits d4. That's the house: knight, g6, bishop, d6, castle, then e5."},
+    {"shade": ["d4", "e4", "c4"], "say": "The engine calls this about plus 0.5 for White. That's normal for the King's Indian. It's the price of a position where you get to attack."},
+    {"play": "O-O Nc6", "arrows": [["c6", "d4"]], "say": "White castles, and your knight joins the pressure on d4."},
+    {"play": "d5 Ne7", "circle": ["d5"], "say": "White closes the centre with d5. Good. The pawns are locked now, and your knight steps back towards the kingside."},
+    {"arrows": [["e5", "g3"], ["d5", "b7"]], "say": "Here's how you know where to attack. Your pawn chain points at the kingside, so that's where you go. White's points at the queenside, so that's where White goes."}
+   ]
+  },
+  {
+   "title": "The one rule",
+   "beats": [
+    {"card": "d6, castle, then e5", "say": "One rule holds the whole house up: play d6 and castle before you push e5. Here's what happens if you don't."},
+    {"reset": "d4 Nf6 c4 g6 Nc3 Bg7 e4 O-O Nf3", "play": "e5", "drill": false, "cross": ["d6"], "say": "Say you castle but skip d6, and push e5 at once. It looks just as active."},
+    {"play": "dxe5", "drill": false, "circle": ["e5"], "say": "White just takes. There's no pawn on d6 to take back with. Your knight can chase it, but Bg5 and Nd5 hit back, and the engine gives White about three pawns or more."},
+    {"reset": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3", "play": "e5", "drill": false, "cross": ["g8"], "say": "Now the other half. You played d6, but you didn't castle, and you push e5."},
+    {"play": "dxe5 dxe5 Qxd8+ Kxd8", "drill": false, "circle": ["d8"], "say": "White trades queens with check. Your king has to take back, and now it can never castle."},
+    {"play": "Nxe5", "drill": false, "circle": ["e5"], "say": "And the knight takes e5 for free. About plus 1.7 for White."},
+    {"reset": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5", "circle": ["e5"], "say": "Do it in the right order, and the same push is fine. White can't win e5, and if they try, there's a trick waiting."},
+    {"play": "dxe5 dxe5 Qxd8 Rxd8 Nxe5", "circle": ["e5"], "say": "White trades and grabs. But this time the queen trade wasn't check, and your rook took back instead of your king."},
+    {"play": "Nxe4", "arrows": [["g7", "e5"]], "say": "Knight takes e4. If White takes it back, your bishop takes e5. The engine calls it level."},
+    {"say": "So the rule is d6, castle, then e5. The same five moves every game, in that order."}
+   ]
+  },
+  {
+   "title": "Opponent one: the Londoner",
+   "from": "d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O",
+   "beats": [
+    {"card": "The Londoner", "circle": ["f4"], "say": "Under 1400, the most common answer to 1...Nf6 is 2.Bf4, about one game in four. You know this setup from the White side."},
+    {"circle": ["h2"], "say": "So you know its weak spot. The bishop on f4 needs an escape square on h2. That's why London players are taught to play h3."},
+    {"play": "Be2 d6 O-O", "circle": ["f4"], "say": "Here White has castled without playing h3. Now look at that bishop."},
+    {"play": "Nh5", "arrows": [["h5", "f4"]], "say": "Knight to h5 goes straight for it. The bishop has no good square to run to."},
+    {"play": "Bg5 h6 Bh4 g5", "arrows": [["g5", "h4"]], "say": "If it runs, chase it with h6 and g5. It ends up traded for your knight, and you get the two bishops. The engine calls it level."},
+    {"reset": "d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 O-O Nh5", "play": "Bg3 Nxg3 hxg3", "circle": ["g3", "g2"], "say": "If it drops back to g3 instead, just take it. White's pawns are doubled, you have the bishop pair, and the engine gives you a small edge."},
+    {"reset": "d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 h3", "circle": ["h3"], "say": "A good London player plays h3 first. Then Nh5 does nothing, because the bishop drops back to h2. The last chapter shows why that matters."},
+    {"play": "c5 c3 Nc6 O-O", "arrows": [["c5", "d4"], ["c6", "d4"]], "say": "So hit d4 instead. c5 and Nc6 put pressure on the centre. About plus 0.2 for White, as good as level."},
+    {"say": "Your plan against the Londoner: no h3, go Nh5 and grab the bishop. With h3, play c5 and Nc6."}
+   ]
+  },
+  {
+   "title": "Opponent two: the centre builder",
+   "from": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7",
+   "beats": [
+    {"card": "The centre builder", "shade": ["c4", "d5", "e4"], "say": "Opponent two builds the big centre: c4, Nc3 and e4. About one in four play 2.c4 under 1400, and most of them follow up with Nc3."},
+    {"say": "This is the main line you just built. White has closed the centre with d5. Now the real game starts."},
+    {"play": "Ne1 Nd7", "arrows": [["f7", "f5"]], "say": "White's knight heads for d3. Your knight steps back from f6 to clear the road for your f-pawn."},
+    {"play": "Be3 f5", "arrows": [["f5", "e4"]], "say": "f5. Now you hit e4, the base of White's centre."},
+    {"play": "f3 f4", "circle": ["f4"], "say": "White holds e4 with f3. You push past it with f4, and the bishop on e3 has to move."},
+    {"play": "Bf2 g5", "arrows": [["g5", "g4"]], "say": "Then g5, and g4 next. Pawns first, then pieces, all aimed at White's king. The engine still says about plus 0.4 for White, so it's a race."},
+    {"arrows": [["c4", "c5"]], "circle": ["c7"], "say": "White's plan is the same race on the other side: c5 and pressure on c7. You have to be faster. The model game shows how."},
+    {"say": "Your plan against the centre builder: e5 and Nc6. When White plays d5, knight back, then f5, f4, g5, g4."}
+   ]
+  },
+  {
+   "title": "Opponent three: the quiet builder",
+   "from": "d4 Nf6 e3 g6 Nf3 Bg7 Bd3 O-O O-O d6",
+   "beats": [
+    {"card": "The quiet builder", "shade": ["e3", "f3", "d3"], "say": "Opponent three plays quietly: e3, Nf3, Bd3, castle. About one in four start with 2.Nf3 or 2.e3 under 1400."},
+    {"say": "There's no big centre to attack and no bishop to chase. So take the centre yourself."},
+    {"play": "h3 Nc6", "arrows": [["c6", "e5"]], "say": "Knight to c6 gets ready for e5."},
+    {"play": "c3 e5", "circle": ["e5"], "say": "And e5. You've got your share of the centre for free. The engine calls it dead level."},
+    {"reset": "d4 Nf6 e3 g6 Nf3 Bg7 Bd3 O-O O-O d6 c3 Nc6", "play": "e4 e5 d5 Ne7", "arrows": [["f7", "f5"]], "say": "If White pushes e4 and then d5, you're back in the main-line structure. Knight back, f5, and the same attack."},
+    {"say": "Your plan against the quiet builder: Nc6 and e5. If the centre locks, attack on the kingside, just like the main line."}
+   ]
+  },
+  {
+   "title": "Opponent four: the pawn stormer",
+   "from": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6",
+   "beats": [
+    {"card": "The pawn stormer", "say": "Opponent four pushes the f-pawn early, to f4 or f3, to storm your king. About one in eight do it here under 1400, and one in four under 1800."},
+    {"play": "f4 O-O Nf3", "shade": ["c4", "d4", "e4", "f4"], "say": "Four pawns across the middle. It looks frightening."},
+    {"say": "Here's the counter-rule: a storm on the wing is beaten by a strike in the centre. Those pawns have left d4 on its own."},
+    {"play": "c5", "arrows": [["c5", "d4"]], "say": "c5 hits d4, and White's pawns are too far forward to help."},
+    {"play": "d5 e6", "arrows": [["e6", "d5"]], "say": "If White pushes past, e6 hits the head of the chain. About plus 0.2, as good as level."},
+    {"reset": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3 O-O Be3", "circle": ["f3"], "say": "Same idea when the f-pawn stops on f3. White wants Qd2, Bh6, castle long, and push the h-pawn at you."},
+    {"play": "c5 d5 e6", "arrows": [["e6", "d5"]], "say": "c5 again, then e6. Hit the centre before the storm gets going. About plus 0.2."},
+    {"say": "Your plan against the pawn stormer: c5 at once, then e6. Never sit and wait for the storm."}
+   ]
+  },
+  {
+   "title": "Model game: the race",
+   "from": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7",
+   "beats": [
+    {"card": "A made-up game, real ideas", "say": "This game is made up; its key moments are engine-checked. White plays the queenside plan a little too slowly, and you play the centre-builder plan."},
+    {"play": "Ne1 Nd7 Be3 f5", "arrows": [["f5", "e4"]], "say": "The same start. Knight back, then f5."},
+    {"play": "f3 f4 Bf2 g5", "arrows": [["g5", "g4"]], "say": "f4 and g5. The pawns are rolling."},
+    {"play": "b4 Nf6 a4 h5", "circle": ["h5"], "say": "White pushes on the queenside. Your knight comes back to f6, and h5 adds one more pawn to throw at the king."},
+    {"play": "Rc1 Ng6", "arrows": [["g6", "h4"]], "say": "White's rook goes to c1, a slow move. Your knight comes to g6, eyeing h4."},
+    {"play": "Kh1", "circle": ["h1"], "say": "Kh1 looks safe. It isn't. That's a wasted move, and the engine now has Black about one and a half pawns better."},
+    {"play": "g4", "arrows": [["g4", "f3"]], "say": "g4. You hit f3, the pawn that holds the wall in front of the king."},
+    {"play": "Nb5 g3", "arrows": [["g3", "f2"], ["g3", "h2"]], "say": "White goes after c7. You go g3, hitting f2 and h2. About two pawns or more for Black. You're winning the race."},
+    {"play": "hxg3 fxg3 Bxg3 h4", "arrows": [["h4", "g3"]], "say": "White takes. You take back, and h4 hits the bishop again. The h-file is opening towards the king."},
+    {"play": "Bh2 a6 Na3 Nh5", "arrows": [["h5", "g3"]], "say": "You push the knight away from c7 with a6, then your own knight jumps to h5, heading for g3."},
+    {"play": "c5 Bh6 Rf2 Be3", "arrows": [["e3", "f2"]], "say": "Your dark bishop joins from e3. Now every one of your pieces is pointing at White's king."},
+    {"play": "Nd3 Ng3+", "circle": ["g3"], "say": "Knight to g3, with check."},
+    {"play": "Bxg3 hxg3 f4 Qh4+", "arrows": [["h4", "h1"]], "say": "White takes, and your pawn takes back. Queen to h4, with check."},
+    {"play": "Kg1 Qh2+ Kf1 Qh1#", "circle": ["f1"], "say": "Queen to h2, then queen to h1. Checkmate. The pawns opened the door, and the pieces walked in."},
+    {"say": "That's the King's Indian race. You won it because White spent moves on the queenside and on Kh1, and you never stopped pushing."}
+   ]
+  },
+  {
+   "title": "Three traps",
+   "beats": [
+    {"card": "Three traps that really happen", "say": "Three things players under 1800 really do against this setup, and how to punish each one."},
+    {"reset": "d4 Nf6 Bf4 g6 Nc3 Bg7 e4 d6", "shade": ["c3", "f4", "e4"], "say": "One. The London with Nc3 and e4, the Jobava setup. You know it from the White side."},
+    {"play": "e5", "circle": ["e5"], "say": "In our Lichess sample, four in ten players here push e5 straight away to kick your knight."},
+    {"play": "Nh5", "arrows": [["h5", "f4"], ["g7", "e5"]], "say": "Knight to h5. It hits the bishop, and the pawn on e5 is now loose."},
+    {"play": "Be3 dxe5 dxe5 Qxd1+ Rxd1 Bxe5", "circle": ["e5"], "say": "The bishop steps back, you trade on e5, the queens come off, and you're a clean pawn up. About minus 1."},
+    {"reset": "d4 Nf6 Bf4 g6 Nc3 Bg7 e4 d6 e5 Nh5", "play": "Bg3 Nxg3", "circle": ["g3"], "say": "If the bishop goes to g3 instead, take it first, then win e5. About minus 2."},
+    {"reset": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O", "play": "e5", "circle": ["e5"], "say": "Two. The same push in the main line, before White has castled. It loses a pawn."},
+    {"play": "dxe5 Nxe5 c5", "arrows": [["c5", "d4"]], "say": "Take it. When the knight takes back, c5 makes sure no pawn can ever support it from d4. About minus 1."},
+    {"reset": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O e5 dxe5", "play": "dxe5 Qxd1+ Kxd1 Ng4", "arrows": [["g4", "e5"]], "say": "If White takes back with the pawn, trade queens and jump in with Ng4. The e5 pawn falls, and White's king can't castle. About minus 2."},
+    {"reset": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Be3 O-O Bd3", "circle": ["e3"], "say": "Three. Bishops on e3 and d3, and no f3 or h3 to guard g4. About three in ten play it here, in a small sample."},
+    {"play": "Ng4", "arrows": [["g4", "e3"]], "say": "Knight to g4 hits the bishop, and nothing can kick it away."},
+    {"play": "Qd2 Nxe3 Qxe3 Nc6", "circle": ["g7"], "say": "You take the bishop and keep both of yours. It's not winning, about minus 0.6, but the bishop pair came for free."}
+   ]
+  },
+  {
+   "title": "The one mistake",
+   "from": "d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 h3",
+   "beats": [
+    {"card": "e5 on autopilot", "say": "One mistake catches King's Indian players again and again: pushing e5 because you always push e5."},
+    {"circle": ["h3"], "say": "White has played h3. Remember, that gives the London bishop a home on h2."},
+    {"play": "Nh5 Bh2", "drill": false, "arrows": [["h2", "e5"]], "say": "You go Nh5 anyway. The bishop drops back to h2, and your knight is just offside."},
+    {"play": "e5", "drill": false, "circle": ["e5"], "say": "And then autopilot finishes the job: e5, like in every other line."},
+    {"play": "dxe5 dxe5 Qxd8 Rxd8 Bxe5", "drill": false, "arrows": [["h2", "e5"]], "say": "That bishop was looking at e5 all along. White trades and takes it. About plus 2.2 for White."},
+    {"say": "So before every e5, ask one question: what is looking at e5? Count attackers and defenders, then push."}
+   ]
+  },
+  {
+   "title": "Your game plan",
+   "from": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5",
+   "setup": true,
+   "beats": [
+    {"card": "Thirty seconds", "say": "The whole opening in thirty seconds."},
+    {"arrows": [["g7", "a1"]], "circle": ["e5"], "say": "The house: knight f6, g6, bishop g7, d6, castle, then e5 or c5. d6 and castle always come first."},
+    {"circle": ["h5"], "say": "The Londoner: no h3, go Nh5 and grab the bishop. With h3, play c5 and Nc6."},
+    {"arrows": [["f7", "f5"], ["g7", "g5"]], "say": "The centre builder: when the centre locks, knight back, then f5, f4, g5, g4. Race to the king."},
+    {"arrows": [["c7", "c5"]], "say": "The quiet builder: Nc6 and e5. The pawn stormer: c5 at once, then e6."},
+    {"say": "And before every e5, check what's looking at it. Now drill the lines, then play it against the engine."}
+   ]
+  }
+ ],
+ "checks": [
+  {"name": "Main line e5 about +0.5", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5", "eval": 0.5},
+  {"name": "d5 Ne7 about +0.6", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7", "eval": 0.6},
+  {"name": "e5 before d6 above +2.5", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 O-O Nf3 e5 dxe5", "min": 2.5},
+  {"name": "e5 before castling about +1.7", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 e5 dxe5 dxe5 Qxd8+ Kxd8 Nxe5", "eval": 1.7},
+  {"name": "Right order Nxe4 trick level", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 dxe5 dxe5 Qxd8 Rxd8 Nxe5 Nxe4", "eval": 0},
+  {"name": "Londoner Nh5 chase level", "moves": "d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 O-O Nh5 Bg5 h6 Bh4 g5", "eval": 0},
+  {"name": "Londoner Bg3 Nxg3 small edge for Black", "moves": "d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 O-O Nh5 Bg3 Nxg3 hxg3", "eval": -0.4},
+  {"name": "Londoner h3 c5 about +0.2", "moves": "d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 h3 c5 c3 Nc6 O-O", "eval": 0.2},
+  {"name": "Centre builder g5 about +0.4", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 Ne1 Nd7 Be3 f5 f3 f4 Bf2 g5", "eval": 0.4},
+  {"name": "Quiet builder c3 e5 level", "moves": "d4 Nf6 e3 g6 Nf3 Bg7 Bd3 O-O O-O d6 h3 Nc6 c3 e5", "eval": 0},
+  {"name": "Quiet builder locked about +0.3", "moves": "d4 Nf6 e3 g6 Nf3 Bg7 Bd3 O-O O-O d6 c3 Nc6 e4 e5 d5 Ne7", "eval": 0.3},
+  {"name": "Four Pawns c5 e6 about +0.2", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O Nf3 c5 d5 e6", "eval": 0.2},
+  {"name": "Saemisch c5 e6 about +0.2", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3 O-O Be3 c5 d5 e6", "eval": 0.2},
+  {"name": "Model game Kh1 about -1.5", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 Ne1 Nd7 Be3 f5 f3 f4 Bf2 g5 b4 Nf6 a4 h5 Rc1 Ng6 Kh1", "eval": -1.5},
+  {"name": "Model game g3 below -1.5", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 Ne1 Nd7 Be3 f5 f3 f4 Bf2 g5 b4 Nf6 a4 h5 Rc1 Ng6 Kh1 g4 Nb5 g3", "max": -1.5},
+  {"name": "Model game h4 below -3", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 Ne1 Nd7 Be3 f5 f3 f4 Bf2 g5 b4 Nf6 a4 h5 Rc1 Ng6 Kh1 g4 Nb5 g3 hxg3 fxg3 Bxg3 h4", "max": -3},
+  {"name": "Model game ends in mate", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 Ne1 Nd7 Be3 f5 f3 f4 Bf2 g5 b4 Nf6 a4 h5 Rc1 Ng6 Kh1 g4 Nb5 g3 hxg3 fxg3 Bxg3 h4 Bh2 a6 Na3 Nh5 c5 Bh6 Rf2 Be3 Nd3 Ng3+ Bxg3 hxg3 f4 Qh4+ Kg1 Qh2+ Kf1 Qh1#", "mate": true},
+  {"name": "Trap one Bxe5 about -1", "moves": "d4 Nf6 Bf4 g6 Nc3 Bg7 e4 d6 e5 Nh5 Be3 dxe5 dxe5 Qxd1+ Rxd1 Bxe5", "eval": -1},
+  {"name": "Trap one Bg3 Nxg3 about -2", "moves": "d4 Nf6 Bf4 g6 Nc3 Bg7 e4 d6 e5 Nh5 Bg3 Nxg3", "eval": -2},
+  {"name": "Trap two c5 about -1", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O e5 dxe5 Nxe5 c5", "eval": -1},
+  {"name": "Trap two Ng4 about -2", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O e5 dxe5 dxe5 Qxd1+ Kxd1 Ng4", "eval": -2.0},
+  {"name": "Trap three bishop pair about -0.6", "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Be3 O-O Bd3 Ng4 Qd2 Nxe3 Qxe3 Nc6", "eval": -0.6},
+  {"name": "Mistake Nh5 Bh2 about +0.4", "moves": "d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 h3 Nh5 Bh2", "eval": 0.4},
+  {"name": "Mistake e5 about +2.2", "moves": "d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 h3 Nh5 Bh2 e5", "eval": 2.2}
+ ]
+}

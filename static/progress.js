@@ -1,16 +1,17 @@
 // Progress tab: level, headline stats, activity heatmap, puzzle-rating trend, recent games.
 import { P, levelOf, levelStart, streakNow, today, addDays, MASTERED_BOX, save } from './profile.js';
 
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 function niceDate(day) { const [, m, d] = day.split('-').map(Number); return `${MONTHS[m - 1]} ${d}`; }
 
-export function renderProgress(el, openings, onGoalChange, onOpenGame, onAllGames) {
+export function renderProgress(el, openings, onGoalChange, onOpenGame, onAllGames, rep = { cards: [], onOpen() {} }) {
   const d = P.data;
   const lvl = levelOf(d.xp);
   const lo = levelStart(lvl), hi = levelStart(lvl + 1);
-  const mastered = openings.filter((o) => (d.openings[o.id]?.box || 0) >= MASTERED_BOX).length;
-  const started = openings.filter((o) => d.openings[o.id]).length;
+  const mastered = rep.cards.reduce((a, c) => a + c.mastered, 0);
+  const repTotal = rep.cards.reduce((a, c) => a + c.total, 0);
+  const started = rep.cards.reduce((a, c) => a + c.started, 0);
   const recent = d.games.filter((g) => g.acc != null).slice(0, 10);
   const avgAcc = recent.length ? Math.round(recent.reduce((a, g) => a + (g.acc || 0), 0) / recent.length) : null;
   const pz = d.puzzles;
@@ -27,9 +28,11 @@ export function renderProgress(el, openings, onGoalChange, onOpenGame, onAllGame
     <div class="tiles">
       <div class="stat"><span class="eyebrow">Day streak</span><b>${streakNow()}</b><span class="muted small">best ${d.streak.best}</span></div>
       <div class="stat"><span class="eyebrow">Puzzle rating</span><b>${pz.rating}</b><span class="muted small">${pz.solved} solved · best run ${pz.bestRun}</span></div>
-      <div class="stat"><span class="eyebrow">Opening lines mastered</span><b>${mastered}<span class="muted small"> / ${openings.length}</span></b><span class="muted small">${started} in your review cycle</span></div>
+      <div class="stat"><span class="eyebrow">Repertoire lines mastered</span><b id="rep-mastered">${mastered}<span class="muted small"> / ${repTotal}</span></b><span class="muted small">${started} in your review cycle</span></div>
       <div class="stat"><span class="eyebrow">Games</span><b>${d.games.length}</b><span class="muted small">${avgAcc === null ? 'no games yet' : `avg accuracy ${avgAcc}% (last ${recent.length})`}</span></div>
     </div>
+    <div class="card-head"><span class="eyebrow">Your openings</span><span class="muted small">My repertoire</span></div>
+    ${repCards(rep.cards)}
     <div class="card-head"><span class="eyebrow">Activity · last 16 weeks</span><span class="muted small">XP per day</span></div>
     ${heatmap(d.days, d.goal)}
     <div class="card-head"><span class="eyebrow">Puzzle rating</span><span class="muted small">${pz.history.length ? `last ${Math.min(60, pz.history.length)} puzzles` : ''}</span></div>
@@ -44,12 +47,25 @@ export function renderProgress(el, openings, onGoalChange, onOpenGame, onAllGame
     </div>`;
 
   if (pz.history.length >= 2) ratingChart(el.querySelector('#pz-chart'), pz.history.slice(-60));
+  el.querySelectorAll('.repcard [data-open]').forEach((b) => { b.onclick = () => rep.onOpen(b.dataset.open); });
   el.querySelector('#all-games').onclick = onAllGames;
   el.querySelector('#goal-select').onchange = (e) => { P.data.goal = +e.target.value; save(); onGoalChange(); };
   el.querySelectorAll('.games tbody tr').forEach((tr) => {
     const g = d.games[+tr.dataset.i];
     if (g && g.pgn) tr.onclick = () => onOpenGame(g.pgn);
   });
+}
+
+function repCards(cards) {
+  if (!cards.length) return '<div class="empty">Add openings to My repertoire in the Openings tab.</div>';
+  return `<div class="repcards">${cards.map((c) => `
+    <div class="repcard" data-fam="${esc(c.id)}">
+      <div class="rc-top"><img src="pieces/${c.side}K.svg" alt="${c.sideName}"><b>${esc(c.name)}</b></div>
+      <div class="small">${c.mastered} of ${c.total} lines mastered</div>
+      <span class="fbar${c.mastered === c.total ? ' mastered' : ''}"><i style="width:${c.total ? (c.mastered / c.total) * 100 : 0}%"></i></span>
+      <div class="muted small">${c.started} started · ${c.due} due${c.score == null ? '' : ` · ${c.side === 'w' ? 'White' : 'Black'} scores ${c.score}% in real games`}</div>
+      <button type="button" class="rc-open" data-open="${esc(c.id)}">Open</button>
+    </div>`).join('')}</div>`;
 }
 
 function heatmap(days, goal) {
