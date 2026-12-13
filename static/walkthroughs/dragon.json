@@ -16,16 +16,18 @@
   ],
   "chapters": [
     {
-      "title": "Why this opening",
+      "title": "Why the Dragon",
+      "group": "start",
       "beats": [
         { "card": "One bishop, one long road", "say": "Most openings ask you to defend first and hit back later. The Dragon hits back from move six, with one bishop on one very long diagonal." },
         { "say": "The name comes from Black's pawns. Someone thought their shape looked like the constellation Draco. The fire comes from the bishop." },
         { "say": "It's a knife fight. Both kings get attacked, and it's often a race. The engine usually prefers White by about half a pawn, so you have to know your ideas." },
-        { "say": "We'll build the setup, deal with five ways White tries to spoil it, learn the one punch, then watch it land in two games. You're Black, so the board is turned around." }
+        { "say": "We'll build the setup, deal with the replies that try to spoil it, learn three attacking themes, watch them land in two games, then the traps. You're Black, so the board is turned around." }
       ]
     },
     {
-      "title": "The setup",
+      "title": "The eight moves",
+      "group": "start",
       "setup": true,
       "beats": [
         { "card": "The eight moves", "say": "Eight moves. Watch the list tick itself off." },
@@ -41,9 +43,10 @@
       ]
     },
     {
-      "title": "Five annoying replies",
+      "title": "Annoying replies",
+      "group": "replies",
       "beats": [
-        { "card": "Five ways White spoils it", "say": "Your opponent didn't read the script. Here are the five things they'll try, and you only need one answer to each." },
+        { "card": "Replies that spoil the routine", "say": "Your opponent didn't read the script. Here's what they'll try instead, and you only need one answer to each." },
         { "reset": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7", "play": "Qd2", "circle": ["e3"], "say": "One. About three in ten under 1800 in our Lichess sample play queen to d2 before f3. It's natural, and it leaves g4 open." },
         { "play": "Ng4", "circle": ["e3"], "arrows": [["g4", "e3"]], "say": "So jump in. Knight to g4 goes after that bishop, and the f3 pawn isn't there to stop you." },
         { "play": "Bg5 h6 Bh4 Nc6", "arrows": [["h6", "g5"], ["c6", "d4"]], "say": "It runs, you chase it with h6, then develop. The engine says about plus 0.2, and White's usual attack is off the menu." },
@@ -62,10 +65,11 @@
       ]
     },
     {
-      "title": "The punch",
+      "title": "The exchange sac on c3",
+      "group": "attack",
       "from": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O Rc8",
       "beats": [
-        { "card": "The one punch", "circle": ["c3"], "arrows": [["c8", "c3"]], "say": "Here's the main line. White has castled long, and your rook is on the open c-file, pointing straight at that king." },
+        { "card": "Rook takes c3", "circle": ["c3"], "arrows": [["c8", "c3"]], "say": "Here's the main line. White has castled long, and your rook is on the open c-file, pointing straight at that king." },
         { "play": "Bb3 Ne5", "arrows": [["e5", "c4"]], "say": "Knight to e5, heading for c4, where it hits the queen and the bishop." },
         { "play": "h4 Nc4", "arrows": [["c4", "d2"], ["c4", "e3"]], "say": "White starts pushing the h-pawn. Your knight jumps in." },
         { "play": "Bxc4 Rxc4", "circle": ["c3"], "arrows": [["c4", "c3"]], "say": "White trades it off, and now your rook is one square from the target. Think about what that c3 knight does." },
@@ -81,7 +85,32 @@
       ]
     },
     {
-      "title": "Game one: the race",
+      "title": "The d5 break",
+      "group": "attack",
+      "beats": [
+        { "card": "The d5 break", "reset": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 O-O-O", "shade": ["d5"], "say": "White has castled long before bringing the bishop to c4. That's your cue: hit the centre at once." },
+        { "play": "d5", "arrows": [["d6", "d5"], ["d5", "e4"]], "say": "d5. Pawn against pawn in the middle, with White's king on the queenside where the lines will open. About plus half a pawn, level in practice." },
+        { "play": "exd5 Nxd5 Nxc6 bxc6", "circle": ["c6"], "say": "White takes, your knight takes back, and the knights trade on c6." },
+        { "arrows": [["g7", "b2"]], "circle": ["b2"], "say": "Now look down the diagonal from g7. Nothing stands between your bishop and b2, right in front of White's king." },
+        { "arrows": [["a8", "b8"], ["b8", "b2"]], "say": "And your b-file is open for a rook. The break has opened two roads to the king at once." },
+        { "say": "The rule: when White castles long early, d5 before the bishop reaches c4. Every Dragon attack starts with an open line." }
+      ]
+    },
+    {
+      "title": "The long diagonal",
+      "group": "attack",
+      "beats": [
+        { "card": "The long diagonal", "reset": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 O-O-O d5 exd5 Nxd5 Nxc6 bxc6 Nxd5 cxd5", "arrows": [["g7", "a1"]], "say": "Your bishop on g7 is the dragon. When the long diagonal opens, it is worth more than a pawn, or even a rook." },
+        { "play": "Qxd5", "circle": ["d5"], "say": "White grabs a pawn with the queen. Let it go." },
+        { "play": "Qc7", "arrows": [["c7", "c2"], ["g7", "b2"]], "say": "Queen to c7. It hits c2 and opens your rook, and the bishop already aims at b2. The engine calls it level, with all the play yours." },
+        { "play": "Qxa8 Bf5", "arrows": [["f5", "c2"], ["f5", "b1"]], "say": "The rook on a8 is bait. If the queen takes it, bishop to f5 cuts off her way back and hits c2 too." },
+        { "play": "Qxf8+ Kxf8", "circle": ["f8"], "say": "Now Qe4 drops everything. Her best is to give herself up for a rook. Black is about half a pawn better." },
+        { "say": "The rule: open the long diagonal, and every pawn White grabs costs a tempo against its own king." }
+      ]
+    },
+    {
+      "title": "The race",
+      "group": "games",
       "setup": true,
       "beats": [
         { "card": "Game one: the race", "say": "This game is made up by us and checked by Stockfish. White's moves are all natural ones, right up to a couple of mistakes." },
@@ -105,7 +134,8 @@
       ]
     },
     {
-      "title": "Game two: the smothered king",
+      "title": "The smothered king",
+      "group": "games",
       "setup": true,
       "beats": [
         { "card": "Game two: reply number two", "say": "Also ours, also engine-checked. This time White brings the bishop to c4." },
@@ -128,16 +158,32 @@
       ]
     },
     {
+      "title": "Traps on the long diagonal",
+      "group": "traps",
+      "beats": [
+        { "card": "Traps on the long diagonal", "reset": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Bc4 Bg7 O-O O-O f4", "say": "One trap you set, then the fork trick, which only works some of the time." },
+        { "play": "Qb6", "arrows": [["b6", "g1"]], "circle": ["d4"], "say": "One. White castled short and pushed f4. Queen to b6 pins the d4 knight to the king on g1." },
+        { "play": "Kh1", "say": "King to h1 unpins it. But now nothing guards e4." },
+        { "play": "Nxe4 Nxe4 Qxd4", "arrows": [["g7", "d4"]], "say": "Knight takes e4. If the knight takes back, your queen takes d4, and your bishop is behind it. About minus 1.7 for White." },
+        { "reset": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4", "say": "Two. The fork trick, Nxe4 then d5. Here it fails: White's bishop sits on c4, and the f3 pawn takes back." },
+        { "play": "Nxe4 fxe4", "cross": ["e4"], "drill": false, "say": "Knight takes e4, and the pawn takes it. A whole piece gone, about plus five and a half." },
+        { "reset": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 Be2 Nc6 O-O O-O Qd2", "say": "Three. No f3 this time, so it looks safer. Knight takes e4 anyway?" },
+        { "play": "Nxe4 Nxe4 d5 Nxc6 bxc6 Nc5", "circle": ["c5"], "drill": false, "say": "White takes back, and when d5 comes, the knight jumps to c5 and the fork is gone. About plus five." },
+        { "say": "The rule: the fork trick needs a knight that can't escape. Check every square it can run to before you play it." }
+      ]
+    },
+    {
       "title": "Your game plan",
+      "group": "plan",
       "from": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6",
       "setup": true,
       "beats": [
         { "card": "So how do you win with this?", "say": "The opening is the easy part. Here's the whole plan in three lines." },
-        { "arrows": [["g7", "d4"], ["c6", "d4"]], "shade": ["d4"], "say": "One. Play the eight moves, and meet the five annoying replies with the answers you just saw." },
+        { "arrows": [["g7", "d4"], ["c6", "d4"]], "shade": ["d4"], "say": "One. Play the eight moves, and meet the annoying replies with the answers you just saw." },
         { "play": "O-O-O d5", "circle": ["d5"], "say": "Two. If White castles long straight away, d5 at once is the engine's choice. Watch for that push in every line." },
         { "reset": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O Rc8", "circle": ["c3"], "arrows": [["c8", "c3"]], "say": "Three. Otherwise take the c-file, send a knight to c4, load the queen and both rooks, then look at rook takes c3." },
         { "say": "That's a good way to win quick games. It isn't magic. A careful White can win this race, so count moves, and take your own king seriously." },
-        { "say": "So do two things next. Drill these lines until your hands know them, then read the Dragon plan for what to do when the punch doesn't land." }
+        { "say": "So do two things next. Drill these lines until your hands know them, then read the Dragon plan for what to do when the attack doesn't land." }
       ]
     }
   ],
@@ -155,6 +201,12 @@
     { "name": "Game one h6 about level", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O Rc8 Bb3 Ne5 h4 Nc4 Bxc4 Rxc4 g4 Qa5 h5 Rfc8 h6", "eval": -0.2 },
     { "name": "Game one ends in mate", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O Rc8 Bb3 Ne5 h4 Nc4 Bxc4 Rxc4 g4 Qa5 h5 Rfc8 h6 Rxc3 bxc3 Bxg4 Qg2 Qxc3 Rhe1 Nxe4 Qd2 Qa1#", "mate": true },
     { "name": "Game two Qb6 about -1.8", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Bc4 Bg7 O-O O-O f4 Qb6", "eval": -1.8 },
-    { "name": "Game two ends in mate", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Bc4 Bg7 O-O O-O f4 Qb6 Be2 Nc6 Be3 Nxe4 Bf3 Bxd4 Bxd4 Nxd4 Nd5 Nxf3+ Kh1 Qg1+ Rxg1 Nf2#", "mate": true }
+    { "name": "Game two ends in mate", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Bc4 Bg7 O-O O-O f4 Qb6 Be2 Nc6 Be3 Nxe4 Bf3 Bxd4 Bxd4 Nxd4 Nd5 Nxf3+ Kh1 Qg1+ Rxg1 Nf2#", "mate": true },
+    { "name": "d5 break about +0.5", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 O-O-O d5", "eval": 0.5 },
+    { "name": "diag: Qc7 level", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 O-O-O d5 exd5 Nxd5 Nxc6 bxc6 Nxd5 cxd5 Qxd5 Qc7", "eval": 0.05 },
+    { "name": "diag: Qxa8 Bf5 Qxf8+ Black better", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 O-O-O d5 exd5 Nxd5 Nxc6 bxc6 Nxd5 cxd5 Qxd5 Qc7 Qxa8 Bf5 Qxf8+ Kxf8", "max": -0.2, "min": -1.2 },
+    { "name": "trap: Qb6 Kh1 Nxe4 about -2", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Bc4 Bg7 O-O O-O f4 Qb6 Kh1 Nxe4 Nxe4 Qxd4", "max": -1.3 },
+    { "name": "trap: fork fails vs f3", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Nxe4 fxe4", "min": 4.5 },
+    { "name": "trap: fork fails, Nc5", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 Be2 Nc6 O-O O-O Qd2 Nxe4 Nxe4 d5 Nxc6 bxc6 Nc5", "min": 4 }
   ]
 }

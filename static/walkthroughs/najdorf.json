@@ -16,16 +16,18 @@
   ],
   "chapters": [
     {
-      "title": "Why this opening",
+      "title": "Why the Najdorf",
+      "group": "start",
       "beats": [
         { "card": "One small pawn move", "say": "Fischer and Kasparov both made this their weapon. And the move that defines it looks like almost nothing: pawn to a6." },
         { "say": "That pawn keeps White's pieces off b5, and it gets your b-pawn ready to run. Everything else stays flexible." },
         { "say": "Think of a goalkeeper who waits for the run-up before moving. You wait for White's bishop to pick a square, then you choose your setup." },
-        { "say": "We'll build the setup, deal with five ways White tries to spoil it, learn the one punch, then watch it land in two games. You're Black, so the board is turned around." }
+        { "say": "We'll build the setup, deal with the replies that try to spoil it, learn three attacking themes, watch them land in two games, then the traps. You're Black, so the board is turned around." }
       ]
     },
     {
-      "title": "The setup",
+      "title": "Five moves, three jobs",
+      "group": "start",
       "setup": true,
       "beats": [
         { "card": "Five moves, three jobs", "say": "Five fixed moves, then three jobs that depend on where White's bishop goes. Watch the list tick itself off." },
@@ -42,9 +44,10 @@
       ]
     },
     {
-      "title": "Five annoying replies",
+      "title": "Annoying replies",
+      "group": "replies",
       "beats": [
-        { "card": "Five ways White spoils it", "say": "Your opponent didn't read the script. Here are the five things they'll try, and you only need one answer to each." },
+        { "card": "Replies that spoil the routine", "say": "Your opponent didn't read the script. Here's what they'll try instead, and you only need one answer to each." },
         { "reset": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6", "play": "Bg5", "arrows": [["g5", "f6"]], "say": "One, and it's the most common, about three games in ten. Bishop to g5, pressing on your knight." },
         { "play": "e6", "circle": ["e6"], "say": "Pawn to e6 this time, not e5, because that would give up d5 with your knight under fire." },
         { "play": "f4 Be7", "arrows": [["e7", "f6"]], "say": "White pushes the f-pawn, and your bishop backs up the knight." },
@@ -68,10 +71,11 @@
       ]
     },
     {
-      "title": "The punch",
+      "title": "The b-pawn kick",
+      "group": "attack",
       "from": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O Nbd7",
       "beats": [
-        { "card": "The one punch", "circle": ["c1"], "say": "Back to the finished setup. The kings are on opposite sides, so both sides throw pawns. Yours were made ready on move five." },
+        { "card": "The b-pawn kick", "circle": ["c1"], "say": "Back to the finished setup. The kings are on opposite sides, so both sides throw pawns. Yours were made ready on move five." },
         { "play": "g4 b5", "arrows": [["b5", "b4"]], "say": "White's g-pawn comes at your king. Your b-pawn answers." },
         { "play": "g5", "circle": ["f6"], "arrows": [["g5", "f6"]], "say": "Now your knight's under attack, and everything in you wants to move it." },
         { "play": "b4", "circle": ["c3"], "arrows": [["b4", "c3"]], "word": ["c3", "move!"], "say": "Hit back instead. Pawn to b4, and now White's knight is attacked too." },
@@ -83,7 +87,32 @@
       ]
     },
     {
-      "title": "Game one: the fork",
+      "title": "The a-pawn joins",
+      "group": "attack",
+      "beats": [
+        { "card": "The a-pawn joins", "reset": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O Nbd7 g4 b5 g5 b4 Ne2 Ne8 Kb1", "arrows": [["a6", "a4"]], "say": "Your b-pawn has kicked the c3 knight. Now the a-pawn follows, and it goes after the b3 knight next." },
+        { "play": "a5 h4 Nb6", "arrows": [["a5", "a4"], ["d7", "b6"]], "say": "a5. White spends a move on the h-pawn, and your knight heads for b6, where it watches c4 and a4." },
+        { "play": "Ng3", "arrows": [["g3", "f5"]], "say": "White brings the e2 knight to g3, towards f5." },
+        { "play": "a4 Nc1", "arrows": [["a4", "b3"]], "circle": ["c1"], "say": "a4 hits the b3 knight. Its only safe square is c1, right back home." },
+        { "say": "Count it up: both White knights have been chased off. Nothing watches d5 now. The engine calls it level, and it's your move." },
+        { "say": "The rule: when the race is on, pawns first. Every kick gains a move, and in a race a move is everything." }
+      ]
+    },
+    {
+      "title": "The d5 strike",
+      "group": "attack",
+      "beats": [
+        { "card": "The d5 strike", "reset": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O Nbd7 g4 b5 g5 b4 Ne2 Ne8 Kb1 a5 h4 Nb6 Ng3 a4 Nc1", "shade": ["d5"], "say": "The Najdorf hole is d5. Once nothing white can land there, play d5 yourself and the hole is gone." },
+        { "play": "d5", "arrows": [["d6", "d5"], ["e6", "d5"]], "say": "d5! Your pawn hits e4, and your bishop on e6 backs it up." },
+        { "reset": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O Nbd7 g4 b5 g5 b4 Ne2 Ne8 Kb1 a5 h4 Nb6 Ng3 a4 Nc1 d5", "play": "exd5 Nxd5", "circle": ["d5"], "drill": false, "say": "If White grabs it, your knight takes back on d5, right in the middle, and Black is better by about two and a half." },
+        { "reset": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O Nbd7 g4 b5 g5 b4 Ne2 Ne8 Kb1 a5 h4 Nb6 Ng3 a4 Nc1 d5", "play": "Bxb6 Qxb6 exd5", "arrows": [["b6", "f2"]], "say": "The better reply is to trade on b6 first, then take on d5. Level, and your pieces are free." },
+        { "play": "Rd8", "arrows": [["d8", "d5"]], "say": "Rook to d8 hits the pawn again. The engine calls it dead level, but your pieces are the ones doing things now." },
+        { "say": "The rule: d5 when the c3 knight is gone and the push is guarded twice. Never just because it looks freeing." }
+      ]
+    },
+    {
+      "title": "The fork",
+      "group": "games",
       "setup": true,
       "beats": [
         { "card": "Game one: White gets impatient", "say": "This game is made up by us and checked by Stockfish. White's moves are all natural ones." },
@@ -104,7 +133,8 @@
       ]
     },
     {
-      "title": "Game two: the a-pawn",
+      "title": "The a-pawn",
+      "group": "games",
       "setup": true,
       "beats": [
         { "card": "Game two: the main line", "say": "Also ours, also engine-checked. This time White plays it properly, and it's a real race." },
@@ -127,7 +157,25 @@
       ]
     },
     {
+      "title": "Traps around e4",
+      "group": "traps",
+      "beats": [
+        { "card": "Traps around e4", "reset": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bg5 e6 f4 Qb6", "say": "One trap you set, then three you must not fall for. All four are about the e4 pawn." },
+        { "play": "Nb3", "arrows": [["b6", "e3"]], "say": "One. Against Bg5 and f4, your queen hits b2. White guards it with Nb3, which leaves e3 open." },
+        { "play": "Qe3+ Ne2", "arrows": [["e3", "e1"]], "say": "Queen to e3, check. Qe2 is the only good block. Many players block with the knight instead." },
+        { "play": "Nxe4", "arrows": [["e4", "g5"], ["e4", "f2"]], "say": "Now e4 has lost its guard. Knight takes it, and g5 and f2 are both hit. About minus four for White." },
+        { "reset": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bc4 e6 Bb3 b5 Bg5 b4 Na4", "circle": ["e4"], "say": "Two. Here e4 looks free too. Bishop on g5, knight on a4. Take it?" },
+        { "play": "Nxe4 Bxd8", "cross": ["d8"], "drill": false, "say": "No. Your knight leaves f6, and the bishop on g5 takes your queen. About plus nine for White." },
+        { "reset": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nf3 Be7 Bc4", "arrows": [["c4", "d5"]], "say": "Three. The fork trick: Nxe4, then d5 to win the piece back. It fails when a bishop on c4 can take on d5." },
+        { "play": "Nxe4 Nxe4 d5 Bxd5", "circle": ["d5"], "drill": false, "say": "Knight takes, knight takes back, d5 forks bishop and knight, and the bishop just takes d5. A piece down." },
+        { "reset": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bg5 e6 Qf3 h6 Bh4 g5 Bg3", "arrows": [["f3", "e4"]], "say": "Four. White's queen on f3 guards e4. Chase the bishop to g3, and e4 looks loose." },
+        { "play": "Nxe4 Nxe4", "cross": ["e4"], "drill": false, "say": "It isn't. Take it, and the knight or the queen takes back. About plus six for White." },
+        { "say": "The rule: before you grab e4, ask what is pinned and what guards it. Count twice." }
+      ]
+    },
+    {
       "title": "Your game plan",
+      "group": "plan",
       "from": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6",
       "beats": [
         { "card": "So how do you win with this?", "say": "The opening is the easy part. Here's the whole plan in three lines." },
@@ -135,7 +183,7 @@
         { "play": "Be3 e5 Nb3 Be6", "shade": ["d5"], "arrows": [["e6", "d5"]], "say": "Two. Against a bishop on e3, or a quiet one, play e5, and watch d5. Against a bishop on g5 or c4, play e6." },
         { "play": "f3 Be7 Qd2 O-O O-O-O Nbd7", "arrows": [["b7", "b4"], ["a6", "a4"]], "circle": ["c1"], "say": "Three. Finish your jobs. If White's king goes long, run your a-pawn and b-pawn at it, and when your knight is hit, look to hit back before you retreat." },
         { "say": "That's a good way to win quick games. It isn't magic. A careful White keeps a small edge, and then you have to think." },
-        { "say": "So do two things next. Drill these lines until your hands know them, then read the Najdorf plan for what to do when the punch doesn't land." }
+        { "say": "So do two things next. Drill these lines until your hands know them, then read the Najdorf plan for what to do when the attack doesn't land." }
       ]
     }
   ],
@@ -156,6 +204,13 @@
     { "name": "Game two a5 about +1.6", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O Nbd7 Kb1 b5 g4 b4 Nd5 Bxd5 exd5 a5", "eval": 1.6 },
     { "name": "Game two before g5 about +0.5", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O Nbd7 Kb1 b5 g4 b4 Nd5 Bxd5 exd5 a5 Bb5 a4", "eval": 0.5 },
     { "name": "Game two g5 about -1.7", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O Nbd7 Kb1 b5 g4 b4 Nd5 Bxd5 exd5 a5 Bb5 a4 g5", "eval": -1.7 },
-    { "name": "Game two ends in mate", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O Nbd7 Kb1 b5 g4 b4 Nd5 Bxd5 exd5 a5 Bb5 a4 g5 axb3 gxf6 bxa2+ Kc1 a1=Q#", "mate": true }
+    { "name": "Game two ends in mate", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O Nbd7 Kb1 b5 g4 b4 Nd5 Bxd5 exd5 a5 Bb5 a4 g5 axb3 gxf6 bxa2+ Kc1 a1=Q#", "mate": true },
+    { "name": "a-pawn: Nc1 level", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O Nbd7 g4 b5 g5 b4 Ne2 Ne8 Kb1 a5 h4 Nb6 Ng3 a4 Nc1", "eval": 0.0 },
+    { "name": "d5: exd5 Nxd5 Black better", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O Nbd7 g4 b5 g5 b4 Ne2 Ne8 Kb1 a5 h4 Nb6 Ng3 a4 Nc1 d5 exd5 Nxd5", "max": -1.6 },
+    { "name": "d5: Bxb6 line level", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O Nbd7 g4 b5 g5 b4 Ne2 Ne8 Kb1 a5 h4 Nb6 Ng3 a4 Nc1 d5 Bxb6 Qxb6 exd5 Rd8", "eval": 0.0 },
+    { "name": "trap: Qe3+ Ne2 Nxe4 about -4", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bg5 e6 f4 Qb6 Nb3 Qe3+ Ne2 Nxe4", "max": -3.2 },
+    { "name": "trap: Nxe4 Bxd8 about +9", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bc4 e6 Bb3 b5 Bg5 b4 Na4 Nxe4 Bxd8", "min": 7 },
+    { "name": "trap: fork trick fails", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nf3 Be7 Bc4 Nxe4 Nxe4 d5 Bxd5", "min": 6 },
+    { "name": "trap: e4 guarded by Qf3", "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bg5 e6 Qf3 h6 Bh4 g5 Bg3 Nxe4 Nxe4", "min": 5 }
   ]
 }

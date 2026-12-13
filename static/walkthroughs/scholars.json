@@ -13,16 +13,18 @@
   ],
   "chapters": [
     {
-      "title": "Why this matters",
+      "title": "Why it matters",
+      "group": "start",
       "beats": [
         { "card": "The mate that backfires", "say": "Queen to h5, bishop to c4, and mate on f7. It wins a lot of beginner games, which is why so many players keep trying it." },
         { "say": "Against a player who knows the answers, it backfires. The queen comes out early, gets kicked around, and White falls behind in development." },
-        { "say": "We'll build the setup that stops the mate, then punish five ways White keeps trying. You're Black, so the board is turned around." },
-        { "say": "The ideas come from Yellow Rook's video on the Scholar's Mate, retold in our words and checked with Stockfish. Where the engine disagrees with the video, we say so." }
+        { "say": "We'll build the setup that stops the mate, then deal with the ways White keeps trying, learn three attacking themes, and finish with a trap. You're Black, so the board is turned around." },
+        { "say": "Every line is checked with Stockfish. Where the popular advice is wrong, we say so." }
       ]
     },
     {
-      "title": "The setup",
+      "title": "Four moves that stop the mate",
+      "group": "start",
       "setup": true,
       "beats": [
         { "card": "Four moves that stop the mate", "say": "Four moves. Watch the list tick itself off." },
@@ -39,7 +41,8 @@
       ]
     },
     {
-      "title": "White pushes g4",
+      "title": "g4: the pawn storm",
+      "group": "replies",
       "from": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6",
       "beats": [
         { "card": "A pawn storm on move five", "say": "The most common try now is g4. The plan is g5, to chase your knight off f6. If the knight leaves, f7 falls again." },
@@ -56,24 +59,8 @@
       ]
     },
     {
-      "title": "The d5 punch: two mates",
-      "from": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6 g4 Nd4 Qd1 d5",
-      "beats": [
-        { "card": "Two mates from one push", "say": "White usually takes the pawn. Then your bishop comes out with a hit." },
-        { "play": "exd5 Bxg4", "arrows": [["g4", "d1"]], "say": "Pawn takes d5, and bishop takes g4, attacking the queen." },
-        { "play": "Ne2", "say": "If White blocks with the knight..." },
-        { "play": "Nf3+", "arrows": [["f3", "e1"]], "say": "...knight to f3 is check. The king's only square is f1." },
-        { "play": "Kf1 Bh3#", "circle": ["f1"], "arrows": [["h3", "f1"]], "say": "Bishop to h3, mate. The knight covers g1 and h2, and the bishop gives the check." },
-        { "reset": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6 g4 Nd4 Qd1 d5 exd5 Bxg4", "play": "f3", "arrows": [["f3", "g4"]], "say": "Pawn to f3 is more common. It attacks your bishop." },
-        { "play": "Ne4", "circle": ["e4"], "arrows": [["d8", "h4"]], "say": "Knight to e4! It opens the road from your queen to h4. Whichever piece the pawn takes, the queen comes in. About minus eight." },
-        { "play": "fxg4 Qh4+", "arrows": [["h4", "e1"]], "say": "Take the bishop, and it's queen to h4, check." },
-        { "play": "Kf1 Qf2#", "circle": ["f2"], "say": "King to f1, queen to f2, mate. The knight on e4 guards f2. It's the Scholar's Mate, played against White." },
-        { "reset": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6 g4 Nd4 Qd1 d5 exd5 Bxg4 f3 Ne4", "play": "fxe4 Qh4+", "arrows": [["h4", "e1"]], "say": "Take the knight instead, and the same check comes." },
-        { "play": "Kf1 Bxd1", "circle": ["d1"], "say": "This time the bishop just takes the queen. Stockfish: about minus thirteen." }
-      ]
-    },
-    {
-      "title": "Against Ne2: the solid reply",
+      "title": "Ne2: the solid reply",
+      "group": "replies",
       "from": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6",
       "beats": [
         { "card": "White guards d4 first", "say": "Better players stop your knight jump before it happens." },
@@ -97,7 +84,85 @@
       ]
     },
     {
-      "title": "Queen to b3: f7 again",
+      "title": "c3 first",
+      "group": "replies",
+      "from": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6",
+      "beats": [
+        { "card": "c3 instead of Ne2", "say": "The other way to cover d4 is a pawn: c3. It's weaker than knight to e2, about minus 0.8." },
+        { "play": "c3", "circle": ["d4"], "say": "Pawn to c3. It takes d4 away from your knight." },
+        { "play": "Bg7 d3 O-O", "say": "Same plan as before: bishop out, then castle." },
+        { "play": "Bg5 h6 Bh4 g5 Bg3", "say": "Same pin, same chase." },
+        { "play": "d5 exd5 Bg4", "arrows": [["g4", "f3"]], "say": "Same punch, same in-between move." },
+        { "play": "Qe3 Nxd5", "circle": ["d5"], "say": "This time d4 is covered, so just take back on d5. You win the pawn back and gain time on the queen. About minus four and a half." },
+        { "play": "Bxd5 Qxd5", "say": "If the bishop takes, take with the queen. Two bishops, and White's attack is gone." }
+      ]
+    },
+    {
+      "title": "Bc4 first, then Qf3",
+      "group": "replies",
+      "from": "e4 e5 Bc4 Nc6",
+      "beats": [
+        { "card": "Bishop first, queen second", "say": "Some players hide the plan: bishop first, then queen to f3. From f3 the queen doesn't give you a free g6." },
+        { "play": "Qf3", "arrows": [["f3", "f7"], ["c4", "f7"]], "say": "Queen to f3, aiming at f7." },
+        { "play": "Nf6", "arrows": [["f6", "f7"]], "say": "Knight to f6 blocks the queen at once. Don't hurry your bishop to c5." },
+        { "play": "c3 d5", "arrows": [["d5", "e4"]], "say": "Against c3, play d5 anyway. The pawn looks loose." },
+        { "play": "exd5 e4", "arrows": [["e4", "f3"]], "say": "Push e4. It hits the queen and cuts it off." },
+        { "play": "Qg3 Nxd5", "say": "Queen to g3, and you take back in the centre. About minus 0.7." },
+        { "reset": "e4 e5 Bc4 Nc6 Qf3 Nf6 c3 d5 exd5 e4", "play": "Qe2", "arrows": [["e2", "e8"]], "say": "Queen to e2 pins your e-pawn, so it can't take on d5." },
+        { "play": "Na5", "arrows": [["a5", "c4"]], "say": "Stockfish's choice is knight to a5, hitting the bishop. It's about level." },
+        { "reset": "e4 e5 Bc4 Nc6 Qf3 Nf6 c3 d5 exd5 e4 Qe2", "play": "Ne5", "drill": false, "arrows": [["e5", "d3"]], "say": "A popular tip is knight to e5, threatening d3 check. It's a trap: against bishop to b5 check, White is fine." },
+        { "reset": "e4 e5 Bc4 Nc6 Qf3 Nf6 c3 d5 exd5 e4 Qe2 Ne5", "play": "Bb3 Nd3+", "arrows": [["d3", "e1"]], "say": "But if the bishop drops back to b3, knight to d3 is check." },
+        { "play": "Kd1 Bc5", "arrows": [["c5", "f2"], ["d3", "f2"]], "say": "The king has to go to d1, and bishop to c5 hits f2 twice. About minus eight." },
+        { "reset": "e4 e5 Bc4 Nc6 Qf3 Nf6", "play": "d3 Nd4", "arrows": [["d4", "f3"], ["d4", "c2"]], "say": "Against d3, the d4 square is open: knight to d4." },
+        { "play": "Qd1 d5", "say": "The queen goes back, and you play d5 again." },
+        { "play": "exd5 Nxd5", "say": "Take back. Two knights in the centre, about level. Stockfish likes b5 here even more." },
+        { "play": "Qh5", "arrows": [["h5", "d5"], ["h5", "f7"]], "say": "Some players go for the same mate twice: queen to h5, hitting d5." },
+        { "play": "Nxc2+", "arrows": [["c2", "e1"], ["c2", "a1"]], "say": "Ignore it. Knight takes c2, check, forking king and rook. Your knight on d5 still blocks f7. About minus seven." }
+      ]
+    },
+    {
+      "title": "The d5 punch: two mates",
+      "group": "attack",
+      "from": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6 g4 Nd4 Qd1 d5",
+      "beats": [
+        { "card": "Two mates from one push", "say": "White usually takes the pawn. Then your bishop comes out with a hit." },
+        { "play": "exd5 Bxg4", "arrows": [["g4", "d1"]], "say": "Pawn takes d5, and bishop takes g4, attacking the queen." },
+        { "play": "Ne2", "say": "If White blocks with the knight..." },
+        { "play": "Nf3+", "arrows": [["f3", "e1"]], "say": "...knight to f3 is check. The king's only square is f1." },
+        { "play": "Kf1 Bh3#", "circle": ["f1"], "arrows": [["h3", "f1"]], "say": "Bishop to h3, mate. The knight covers g1 and h2, and the bishop gives the check." },
+        { "reset": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6 g4 Nd4 Qd1 d5 exd5 Bxg4", "play": "f3", "arrows": [["f3", "g4"]], "say": "Pawn to f3 is more common. It attacks your bishop." },
+        { "play": "Ne4", "circle": ["e4"], "arrows": [["d8", "h4"]], "say": "Knight to e4! It opens the road from your queen to h4. Whichever piece the pawn takes, the queen comes in. About minus eight." },
+        { "play": "fxg4 Qh4+", "arrows": [["h4", "e1"]], "say": "Take the bishop, and it's queen to h4, check." },
+        { "play": "Kf1 Qf2#", "circle": ["f2"], "say": "King to f1, queen to f2, mate. The knight on e4 guards f2. It's the Scholar's Mate, played against White." },
+        { "reset": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6 g4 Nd4 Qd1 d5 exd5 Bxg4 f3 Ne4", "play": "fxe4 Qh4+", "arrows": [["h4", "e1"]], "say": "Take the knight instead, and the same check comes." },
+        { "play": "Kf1 Bxd1", "circle": ["d1"], "say": "This time the bishop just takes the queen. Stockfish: about minus thirteen." }
+      ]
+    },
+    {
+      "title": "Knight to d4",
+      "group": "attack",
+      "beats": [
+        { "card": "Knight to d4", "reset": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6 Nc3", "shade": ["d4"], "say": "White's queen sits on f3, and d4 is a hole nobody guards. Your knight jumps there with a hit on the queen." },
+        { "play": "Nd4", "arrows": [["d4", "f3"], ["d4", "c2"]], "say": "Knight to d4. It hits the queen and eyes c2, where it forks king and rook. About minus one for White." },
+        { "play": "Qg3 Nxc2+", "arrows": [["c2", "e1"], ["c2", "a1"]], "drill": false, "say": "Queen to g3 keeps an eye on e5, and walks into the fork. Knight takes c2, check. About minus five." },
+        { "reset": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6 Nc3 Nd4", "play": "Qd3 c6", "arrows": [["c6", "d5"]], "say": "Queen to d3 covers c2. Then c6, and d5 next will trap the bishop on c4 behind your pawns. About minus 2.5." },
+        { "say": "The rule: when the queen stands on f3 and d4 is free, the knight goes there. Every time." }
+      ]
+    },
+    {
+      "title": "d5 with tempo",
+      "group": "attack",
+      "beats": [
+        { "card": "d5 with tempo", "reset": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6 Nh3", "say": "Every move the queen spends running is a move White isn't developing. d5 opens your bishop and hits the c4 bishop at once." },
+        { "play": "d5", "arrows": [["d5", "c4"], ["c8", "h3"]], "say": "White develops the knight to h3, aiming at g5. d5! About minus three for White already." },
+        { "play": "exd5 Nd4", "arrows": [["d4", "f3"], ["d4", "c2"]], "say": "If White takes, the knight jumps to d4. Queen hit, c2 hit. About minus five." },
+        { "circle": ["f3"], "say": "Count the moves: White's queen has moved twice, and will move again. Black has developed with every one." },
+        { "say": "The rule: kick the queen with moves that develop. g6, knight f6, knight d4, d5. Each one is a piece out with tempo." }
+      ]
+    },
+    {
+      "title": "The Qb3 trap",
+      "group": "traps",
       "from": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6",
       "beats": [
         { "card": "Same target, new angle", "say": "Another try: the queen swings over to b3 and hits f7 a different way." },
@@ -113,42 +178,8 @@
       ]
     },
     {
-      "title": "White plays c3 first",
-      "from": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6",
-      "beats": [
-        { "card": "c3 instead of Ne2", "say": "The other way to cover d4 is a pawn: c3. It's weaker than knight to e2, about minus 0.8." },
-        { "play": "c3", "circle": ["d4"], "say": "Pawn to c3. It takes d4 away from your knight." },
-        { "play": "Bg7 d3 O-O", "say": "Same plan as before: bishop out, then castle." },
-        { "play": "Bg5 h6 Bh4 g5 Bg3", "say": "Same pin, same chase." },
-        { "play": "d5 exd5 Bg4", "arrows": [["g4", "f3"]], "say": "Same punch, same in-between move." },
-        { "play": "Qe3 Nxd5", "circle": ["d5"], "say": "This time d4 is covered, so just take back on d5. You win the pawn back and gain time on the queen. About minus four and a half." },
-        { "play": "Bxd5 Qxd5", "say": "If the bishop takes, take with the queen. Two bishops, and White's attack is gone." }
-      ]
-    },
-    {
-      "title": "The quiet order: Bc4 first",
-      "from": "e4 e5 Bc4 Nc6",
-      "beats": [
-        { "card": "Bishop first, queen second", "say": "Some players hide the plan: bishop first, then queen to f3. From f3 the queen doesn't give you a free g6." },
-        { "play": "Qf3", "arrows": [["f3", "f7"], ["c4", "f7"]], "say": "Queen to f3, aiming at f7." },
-        { "play": "Nf6", "arrows": [["f6", "f7"]], "say": "Knight to f6 blocks the queen at once. Don't hurry your bishop to c5." },
-        { "play": "c3 d5", "arrows": [["d5", "e4"]], "say": "Against c3, play d5 anyway. The pawn looks loose." },
-        { "play": "exd5 e4", "arrows": [["e4", "f3"]], "say": "Push e4. It hits the queen and cuts it off." },
-        { "play": "Qg3 Nxd5", "say": "Queen to g3, and you take back in the centre. About minus 0.7." },
-        { "reset": "e4 e5 Bc4 Nc6 Qf3 Nf6 c3 d5 exd5 e4", "play": "Qe2", "arrows": [["e2", "e8"]], "say": "Queen to e2 pins your e-pawn, so it can't take on d5." },
-        { "play": "Na5", "arrows": [["a5", "c4"]], "say": "Stockfish's choice is knight to a5, hitting the bishop. It's about level." },
-        { "reset": "e4 e5 Bc4 Nc6 Qf3 Nf6 c3 d5 exd5 e4 Qe2", "play": "Ne5", "drill": false, "arrows": [["e5", "d3"]], "say": "The video likes knight to e5, threatening d3 check. It's a trap: against bishop to b5 check, White is fine." },
-        { "reset": "e4 e5 Bc4 Nc6 Qf3 Nf6 c3 d5 exd5 e4 Qe2 Ne5", "play": "Bb3 Nd3+", "arrows": [["d3", "e1"]], "say": "But if the bishop drops back to b3, knight to d3 is check." },
-        { "play": "Kd1 Bc5", "arrows": [["c5", "f2"], ["d3", "f2"]], "say": "The king has to go to d1, and bishop to c5 hits f2 twice. About minus eight." },
-        { "reset": "e4 e5 Bc4 Nc6 Qf3 Nf6", "play": "d3 Nd4", "arrows": [["d4", "f3"], ["d4", "c2"]], "say": "Against d3, the d4 square is open: knight to d4." },
-        { "play": "Qd1 d5", "say": "The queen goes back, and you play d5 again." },
-        { "play": "exd5 Nxd5", "say": "Take back. Two knights in the centre, about level. Stockfish likes b5 here even more." },
-        { "play": "Qh5", "arrows": [["h5", "d5"], ["h5", "f7"]], "say": "Some players go for the same mate twice: queen to h5, hitting d5." },
-        { "play": "Nxc2+", "arrows": [["c2", "e1"], ["c2", "a1"]], "say": "Ignore it. Knight takes c2, check, forking king and rook. Your knight on d5 still blocks f7. About minus seven." }
-      ]
-    },
-    {
       "title": "Your game plan",
+      "group": "plan",
       "from": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6",
       "beats": [
         { "card": "Three rules", "say": "The whole defence in three lines." },
@@ -186,6 +217,11 @@
     { "name": "Ne5 Bb5+ fine for White", "moves": "e4 e5 Bc4 Nc6 Qf3 Nf6 c3 d5 exd5 e4 Qe2 Ne5 Bb5+", "min": -0.2 },
     { "name": "Bb3 Nd3+ Kd1 Bc5 winning", "moves": "e4 e5 Bc4 Nc6 Qf3 Nf6 c3 d5 exd5 e4 Qe2 Ne5 Bb3 Nd3+ Kd1 Bc5", "max": -6 },
     { "name": "d3 line Nxd5 level", "moves": "e4 e5 Bc4 Nc6 Qf3 Nf6 d3 Nd4 Qd1 d5 exd5 Nxd5", "eval": -0.1 },
-    { "name": "Qh5 Nxc2+ winning", "moves": "e4 e5 Bc4 Nc6 Qf3 Nf6 d3 Nd4 Qd1 d5 exd5 Nxd5 Qh5 Nxc2+", "max": -5 }
+    { "name": "Qh5 Nxc2+ winning", "moves": "e4 e5 Bc4 Nc6 Qf3 Nf6 d3 Nd4 Qd1 d5 exd5 Nxd5 Qh5 Nxc2+", "max": -5 },
+    { "name": "nd4: Nd4 about -1", "moves": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6 Nc3 Nd4", "max": -0.6, "min": -1.6 },
+    { "name": "nd4: Qg3 Nxc2+ about -4", "moves": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6 Nc3 Nd4 Qg3 Nxc2+", "max": -3 },
+    { "name": "nd4: Qd3 c6 about -2.6", "moves": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6 Nc3 Nd4 Qd3 c6", "max": -2, "min": -3.3 },
+    { "name": "d5: vs Nh3 about -3", "moves": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6 Nh3 d5", "max": -2.5 },
+    { "name": "d5: exd5 Nd4 about -5", "moves": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6 Nh3 d5 exd5 Nd4", "max": -4 }
   ]
 }

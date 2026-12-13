@@ -12,16 +12,18 @@
   ],
   "chapters": [
     {
-      "title": "Why this opening",
+      "title": "Why the Bishop's Opening",
+      "group": "start",
       "beats": [
         { "card": "Bishop first, knight later", "say": "After e4 e5, almost everyone plays knight to f3. The Bishop's Opening puts the bishop on c4 first and leaves that knight at home on purpose." },
         { "say": "That one change keeps two roads open: the queen's road to h5, and the f-pawn's road to f4. A knight on f3 would block both." },
         { "say": "Most club players have never studied it. They see an undeveloped knight and an uncastled king, think you're doing it wrong, and try to punish you." },
-        { "say": "We'll build the setup, learn two attacking plans, then two sharper d4 gambits. These ideas come from GM Igor Smirnov's video, retold in our words and checked with Stockfish." }
+        { "say": "We'll build the setup, deal with the annoying replies, learn three attacking themes, then the traps in two sharp d4 gambits." }
       ]
     },
     {
-      "title": "The setup",
+      "title": "Four moves, then pick a plan",
+      "group": "start",
       "setup": true,
       "beats": [
         { "card": "Four moves, then pick a plan", "say": "Four moves, then one decision. Watch the list tick itself off." },
@@ -35,7 +37,23 @@
       ]
     },
     {
-      "title": "Plan A: they castle",
+      "title": "Annoying replies",
+      "group": "replies",
+      "beats": [
+        { "card": "Replies that spoil the routine", "say": "Your opponent didn't read the script. Here's what they'll try instead, and one answer to each." },
+        { "reset": "e4 e5 Bc4", "play": "c6", "arrows": [["c6", "d5"]], "say": "One. c6, getting ready for d5 to hit your bishop and grab the centre." },
+        { "play": "d4 exd4 Qxd4", "arrows": [["d4", "g7"]], "say": "Hit the centre first with d4. If Black takes, your queen takes back in the middle with tempo. About plus 0.9 then." },
+        { "reset": "e4 e5 Bc4", "play": "f5", "arrows": [["f5", "e4"]], "say": "Two. f5, a gambit of Black's own. It opens the e8-h5 diagonal next to Black's king." },
+        { "play": "d3", "arrows": [["c4", "g8"]], "say": "Don't grab. d3 holds e4, and Black's king has a hole on f7 for good. About plus 0.9." },
+        { "reset": "e4 e5 Bc4", "play": "d5", "circle": ["d5"], "say": "Three. d5 at once, just giving a pawn to open lines." },
+        { "play": "exd5 c6 dxc6 Nxc6 d3", "circle": ["c6"], "say": "Take it with the pawn. After c6, take again, and you are a clean pawn up. About plus 0.8." },
+        { "reset": "e4 e5 Bc4 Nf6 d3", "play": "c6", "arrows": [["c6", "d5"]], "say": "Four. In the normal setup Black plays c6, again aiming for d5." },
+        { "play": "Bb3", "arrows": [["b3", "f7"]], "say": "Step the bishop back to b3 before d5 arrives. It stays on the f7 diagonal, and the game is level." }
+      ]
+    },
+    {
+      "title": "Pin, then the h-file",
+      "group": "attack",
       "setup": true,
       "from": "e4 e5 Bc4 Nf6 d3 Bc5 Nc3",
       "beats": [
@@ -58,7 +76,8 @@
       ]
     },
     {
-      "title": "Plan B: they play d6",
+      "title": "The f-pawn push",
+      "group": "attack",
       "setup": true,
       "from": "e4 e5 Bc4 Nf6 d3 Bc5 Nc3",
       "beats": [
@@ -81,7 +100,8 @@
       ]
     },
     {
-      "title": "Sharper: d4 against Nf6",
+      "title": "d4, then queen to d5",
+      "group": "attack",
       "from": "e4 e5 Bc4 Nf6",
       "beats": [
         { "card": "Pawn to d4, right now", "say": "Want more? Instead of guarding e4, offer it. Pawn to d4." },
@@ -103,7 +123,8 @@
       ]
     },
     {
-      "title": "The right capture: Urusov",
+      "title": "Urusov: the e4 grab",
+      "group": "traps",
       "from": "e4 e5 Bc4 Nf6 d4",
       "beats": [
         { "card": "When Black takes the d-pawn", "say": "Now the correct capture: pawn takes d4." },
@@ -127,7 +148,8 @@
       ]
     },
     {
-      "title": "Against Bc5: d4 again",
+      "title": "Against ...Bc5: the f7 sac",
+      "group": "traps",
       "from": "e4 e5 Bc4",
       "beats": [
         { "card": "When they copy you", "say": "Some players simply copy you: bishop to c5. Play d4 anyway." },
@@ -155,6 +177,7 @@
     },
     {
       "title": "Your game plan",
+      "group": "plan",
       "from": "e4 e5 Bc4",
       "beats": [
         { "card": "So how do you win with this?", "say": "The whole opening in three lines." },
@@ -194,6 +217,10 @@
     { "name": "Lewis Qg4 Qf6 Nc3 level", "moves": "e4 e5 Bc4 Bc5 d4 Bxd4 Nf3 Nc6 Nxd4 Nxd4 Be3 Nc6 Qg4 Qf6 Nc3", "eval": -0.2 },
     { "name": "d5 Qg3 better for White", "moves": "e4 e5 Bc4 Bc5 d4 Bxd4 Nf3 Nc6 Nxd4 Nxd4 Be3 Nc6 Qg4 Qf6 Nc3 d5 Qg3", "min": 0.8 },
     { "name": "d5 Qe2 bad", "moves": "e4 e5 Bc4 Bc5 d4 Bxd4 Nf3 Nc6 Nxd4 Nxd4 Be3 Nc6 Qg4 Qf6 Nc3 d5 Qe2", "max": -2 },
-    { "name": "Qd6 Qxg7 winning", "moves": "e4 e5 Bc4 Bc5 d4 Bxd4 Nf3 Nc6 Nxd4 Nxd4 Be3 Nc6 Qg4 Qf6 Nc3 d5 Qg3 dxc4 Nd5 Qd6 Qxg7", "min": 4 }
+    { "name": "Qd6 Qxg7 winning", "moves": "e4 e5 Bc4 Bc5 d4 Bxd4 Nf3 Nc6 Nxd4 Nxd4 Be3 Nc6 Qg4 Qf6 Nc3 d5 Qg3 dxc4 Nd5 Qd6 Qxg7", "min": 4 },
+    { "name": "rep: c6 d4 exd4 Qxd4 about +0.7", "moves": "e4 e5 Bc4 c6 d4 exd4 Qxd4", "min": 0.3, "max": 1.2 },
+    { "name": "rep: f5 d3 about +0.9", "moves": "e4 e5 Bc4 f5 d3", "min": 0.5, "max": 1.4 },
+    { "name": "rep: d5 pawn up about +0.8", "moves": "e4 e5 Bc4 d5 exd5 c6 dxc6 Nxc6 d3", "min": 0.4, "max": 1.3 },
+    { "name": "rep: c6 Bb3 level", "moves": "e4 e5 Bc4 Nf6 d3 c6 Bb3", "eval": 0.05 }
   ]
 }

@@ -16,6 +16,11 @@ const MOVE_GAP = 620;      // between moves within one beat
 const BEAT_GAP = 420;      // between beats while playing
 
 const DRILL_GAP = 560;     // before the other side's reply in a drill
+// The sections a walkthrough's chapters are filed under (chapter.group), in playing order.
+const SECTIONS = {
+  start: 'Start here', replies: 'Annoying replies', lines: 'Main lines', attack: 'Attacking themes',
+  games: 'Model games', traps: 'Traps', plan: 'Your plan',
+};
 
 const W = {
   root: null, cache: {}, data: null, id: null, actions: {}, pick: 0,
@@ -305,7 +310,9 @@ function jump(i) {
 
 /* ---------- text and chrome ---------- */
 function renderText(b) {
-  $('chapter').textContent = `Chapter ${W.ch + 1} of ${W.data.chapters.length}`;
+  const g = chapter().group || '';
+  const same = W.data.chapters.filter((c) => (c.group || '') === g);
+  $('chapter').textContent = SECTIONS[g] ? `${SECTIONS[g]} · ${same.indexOf(chapter()) + 1} of ${same.length}` : `Chapter ${W.ch + 1} of ${W.data.chapters.length}`;
   $('title').textContent = chapter().title;
   $('say').textContent = b.say;
   $('card').textContent = b.card || '';
@@ -341,15 +348,16 @@ function renderControls() {
   $('pos').textContent = `${before + W.beat + 1} of ${total}`;
 }
 
+const chapterItems = () => [...$('chapters').querySelectorAll('li[data-ch]')];
 function renderChapters() {
-  [...$('chapters').children].forEach((el, i) => {
+  chapterItems().forEach((el, i) => {
     el.setAttribute('aria-current', i === W.ch ? 'true' : 'false');
     el.classList.toggle('past', i < W.ch);
     const share = i < W.ch ? 1 : i > W.ch ? 0 : (W.beat + 1) / W.data.chapters[i].beats.length;
     el.querySelector('i').style.width = `${share * 100}%`;
   });
   const list = $('chapters');
-  const on = list.children[W.ch];
+  const on = chapterItems()[W.ch];
   // Phone: the list is a strip, so keep the current chapter in view without moving the page.
   if (on && list.scrollWidth > list.clientWidth) list.scrollLeft = on.offsetLeft - (list.clientWidth - on.offsetWidth) / 2;
 }
@@ -661,7 +669,7 @@ function build(root) {
           <div class="wt-end hidden" data-wt="end"></div>
           <div class="wt-setup hidden" data-wt="setup"></div>
         </div>
-        <ol class="wt-chapters" data-wt="chapters"></ol>
+        <nav class="wt-chapters" data-wt="chapters" aria-label="Chapters"></nav>
       </section>
     </div>`;
   $('drill').addEventListener('click', () => (W.mode === 'drill' ? stopDrill() : startDrill()));
@@ -698,11 +706,24 @@ function build(root) {
   synth?.addEventListener?.('voiceschanged', () => { if (W.data) renderControls(); });
 }
 
+// Chapters are listed by section (a chapter's `group`), in the order they play.
 function buildChapters() {
-  const list = $('chapters');
-  list.textContent = '';
+  const box = $('chapters');
+  box.textContent = '';
+  let list = null, cur;
   W.data.chapters.forEach((c, i) => {
+    if (!list || (c.group || '') !== cur) {
+      cur = c.group || '';
+      const sec = mk('section', 'wt-group');
+      const count = W.data.chapters.filter((x) => (x.group || '') === cur).length;
+      const head = mk('h3', 'wt-group-h', SECTIONS[cur] || 'Chapters');
+      head.appendChild(mk('span', '', String(count)));
+      list = mk('ol', 'wt-group-list');
+      sec.append(head, list);
+      box.appendChild(sec);
+    }
     const li = mk('li');
+    li.dataset.ch = i;
     const b = mk('button', 'wt-chapter');
     b.type = 'button';
     b.append(mk('span', '', c.title), mk('i'));

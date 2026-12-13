@@ -160,8 +160,7 @@ function renderList() {
         </nav>
         ${sections}
       </div>
-    </div>
-    <p class="el-credit">Layout and formats modelled on ChessMind's Middlegame Training; the plans, exercises and explanations are ours. "Who's better" positions come from real Lichess games (players 1500-2400, Sept 2026 sample). Every eval and every accepted move is checked with Stockfish 19.</p>`;
+    </div>`;
 }
 function stateLabel(id) {
   const s = statusOf(id);

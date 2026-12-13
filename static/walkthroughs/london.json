@@ -14,16 +14,18 @@
   ],
   "chapters": [
     {
-      "title": "Why this opening",
+      "title": "Why the London",
+      "group": "start",
       "beats": [
         { "card": "One setup against almost anything", "say": "Most club games aren't lost in the opening. They're lost in the middlegame, when nobody knows what to do next." },
         { "say": "So here's the deal. Learn one setup in ten minutes, play it nearly every game, and spend the time you save on the part that actually decides games." },
         { "say": "Think of it as a morning routine. Same seven moves, same order. You can do it half asleep and still leave the house with your shoes on." },
-        { "say": "We'll build the setup, deal with the five ways Black tries to spoil it, learn the one punch, watch it land in two games, then add ideas and traps from two coaches." }
+        { "say": "We'll build the setup, deal with the replies that try to spoil it, learn five attacking themes, watch them land in two games, then the traps." }
       ]
     },
     {
-      "title": "The setup",
+      "title": "The seven-move setup",
+      "group": "start",
       "setup": true,
       "beats": [
         { "card": "The seven moves", "say": "Seven moves. Watch the list tick itself off." },
@@ -38,9 +40,10 @@
       ]
     },
     {
-      "title": "Five annoying replies",
+      "title": "Annoying replies",
+      "group": "replies",
       "beats": [
-        { "card": "Five ways Black spoils it", "say": "Your opponent didn't read the script. Here are the five things they'll try, and you only need one answer to each." },
+        { "card": "Replies that spoil the routine", "say": "Your opponent didn't read the script. Here's what they'll try instead, and you only need one answer to each." },
         { "reset": "d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Be7 Bd3", "play": "c4", "circle": ["c4"], "arrows": [["c4", "d3"]], "say": "One. Black kicks your bishop with the c-pawn." },
         { "play": "Bc2", "arrows": [["c2", "h7"]], "circle": ["h7"], "say": "Drop back one square. Same diagonal, same target. That bishop only cares about h7." },
         { "reset": "d4 d5 Bf4 Nf6 e3 e6 Nf3", "play": "Bd6", "circle": ["d6"], "arrows": [["d6", "f4"]], "say": "Two. Black offers to trade your best bishop." },
@@ -59,10 +62,98 @@
       ]
     },
     {
-      "title": "The punch",
+      "title": "When Black pushes back",
+      "group": "replies",
+      "beats": [
+        { "card": "When Black pushes back", "say": "The routine gets you a playable game. These ideas cover what to do when Black gets in the way." },
+        { "reset": "d4 d5 Bf4 Nf6 e3 c5 c3 Qb6 Qb3", "play": "c4", "circle": ["c4"], "arrows": [["c4", "b3"]], "say": "One. You blocked Qb6 with Qb3, as before. Now Black pushes c4 to kick your queen." },
+        { "play": "Qc2", "arrows": [["c2", "h7"]], "say": "Step back to c2. The engine dislikes Qa4 check here. From c2 the queen still looks at h7." },
+        { "arrows": [["b2", "b3"], ["e3", "e4"]], "say": "Your plans from here: b3, to break up that c4 pawn, or e4 once your knight is on d2." },
+        { "reset": "d4 d5 Bf4 Nf6 e3 c5 c3 Qb6 Qb3 Qxb3 axb3 cxd4", "circle": ["d4"], "say": "Now the other version. Black swaps queens, then takes on d4. Which pawn takes back?" },
+        { "cross": ["c3"], "say": "Not the c-pawn. That leaves your two b-pawns with no neighbours, and the engine's edge drops to almost nothing." },
+        { "play": "exd4", "arrows": [["b3", "b4"], ["a1", "a7"]], "say": "Take with the e-pawn. The c-pawn stays beside the b-pawns, so they're a team, not a weakness. Then b4 and b5, with your rook on the a-file. About plus 0.8." },
+        { "reset": "d4 d5 Bf4 Nf6 e3 e6 Nf3", "play": "Nh5", "arrows": [["h5", "f4"]], "say": "Two. Black chases your bishop with Nh5, hoping to swap it off." },
+        { "play": "Bg5", "arrows": [["g5", "d8"]], "say": "If g5 is free, go there. The bishop hits the queen, so Black has no time to chase it again. Be5 is just as good." },
+        { "reset": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Be7", "circle": ["g5"], "arrows": [["e7", "g5"]], "say": "But here the bishop on e7 guards g5. After Nh5, g5 is no longer a safe square." },
+        { "play": "h3", "shade": ["h2"], "arrows": [["f4", "h2"]], "word": ["h3", "room"], "say": "So play h3 first. It makes room on h2. The rule of thumb: play h3 when g5 is covered, not before." },
+        { "play": "Nh5 Bh2", "circle": ["h2"], "say": "Now the knight jumps, and your bishop just steps back, still on its diagonal. The engine likes White here." },
+        { "reset": "d4 d5 Bf4 Nc6 e3 Nf6", "circle": ["c6"], "say": "Three. Black puts the knight on c6, in front of its c-pawn. That pawn can't reach c5 now, so you don't need c3." },
+        { "play": "c4", "arrows": [["c4", "d5"]], "say": "Play c4 instead, with the knight to c3 next. Together they hold the centre better than c3 and d2 do." },
+        { "play": "e6 Nc3", "arrows": [["c3", "d5"], ["c4", "d5"]], "say": "Knight to c3. Now d5 is under real pressure." },
+        { "play": "Nb4", "circle": ["c2"], "arrows": [["b4", "c2"]], "say": "This is the jump people fear. A knight on c2 would fork your king and rook. Right now your queen guards c2." },
+        { "play": "a3", "arrows": [["a3", "b4"]], "say": "Just kick it with a3. Stockfish likes this more than Qa4 check or Rc1: about plus 1.3. Black has spent two moves for nothing." },
+        { "play": "Nc6", "shade": ["c7"], "say": "The knight goes home. Later, a rook on c1 can press the c7 pawn, which no other pawn can ever defend." },
+        { "reset": "d4 d5 Bf4 Bf5 e3 e6", "circle": ["b7"], "arrows": [["f5", "b1"]], "say": "Four. Earlier you met Bf5 calmly with Bd3. Here's the sharper way: go after the pawn that bishop left behind, on b7." },
+        { "play": "c4 c6 Nc3 Nf6 Qb3", "arrows": [["b3", "b7"]], "circle": ["b7"], "say": "c4, knight to c3, then queen to b3. Black must find a way to guard b7." },
+        { "play": "Qb6", "arrows": [["b6", "b3"]], "say": "Qb6 is the natural answer, and the engine dislikes it." },
+        { "play": "c5", "circle": ["b6"], "arrows": [["c5", "b6"]], "say": "Push c5. It hits the queen and grabs space. The engine jumps to about plus 1." },
+        { "shade": ["e5"], "arrows": [["f4", "e5"], ["d4", "e5"]], "say": "The rule: c5 is good when Black can't break with e5. Your bishop on f4 watches e5, so in the London it usually holds." },
+        { "play": "Qxb3 axb3", "arrows": [["a1", "a7"], ["b3", "b4"]], "say": "Doubled pawns again, and again they're fine, with the c-pawn beside them. Push b4 and b5, and use the a-file." }
+      ]
+    },
+    {
+      "title": "An early ...Nc6",
+      "group": "replies",
+      "beats": [
+        { "card": "When the knight comes to c6", "reset": "d4 d5 Bf4 Nc6 Nf3 Nf6 e3 e6 Bd3 Bd6 Nbd2 O-O c3", "arrows": [["d6", "f4"]], "say": "Black's knight came to c6 early, and the bishop offers the trade on d6. This time, do nothing. Let them take." },
+        { "play": "Bxf4 exf4", "shade": ["e5"], "arrows": [["f4", "e5"], ["d4", "e5"]], "say": "The e-pawn takes back, and now it grips e5 with the d-pawn. Call it the drunk pawn: it zigzags forward. About plus 0.6." },
+        { "play": "Re8 Ne5", "circle": ["e5"], "say": "Re8 is a common reply. Land the knight on e5. Stockfish now gives about plus 1.4." },
+        { "play": "Nxe5 fxe5", "arrows": [["e5", "f6"]], "word": ["f6", "move!"], "say": "If Black takes, the pawn zigzags again, to e5, and hits the f6 knight." },
+        { "play": "Nd7 Qh5", "circle": ["h7"], "arrows": [["h5", "h7"], ["d3", "h7"]], "say": "The knight leaves, so queen to h5 threatens mate on h7. About plus 1.8." },
+        { "play": "g6 Qh6", "arrows": [["h2", "h4"]], "say": "Black blocks with g6. Queen to h6, then push the h-pawn to open the h-file. About plus 2.7." },
+        { "reset": "d4 d5 Bf4 Nc6 Nf3 Bg4", "circle": ["f3"], "arrows": [["g4", "d1"]], "say": "The other try: Black pins your knight with Bg4." },
+        { "play": "e3 e6 Bb5", "arrows": [["b5", "e8"]], "say": "Return the favour. Bishop to b5 pins the c6 knight to the king." },
+        { "play": "Nf6 h3", "arrows": [["h3", "g4"]], "say": "Then kick the bishop with h3." },
+        { "play": "Bxf3 Qxf3", "say": "If it takes, take back with the queen. The pin is gone, and the engine likes White a little." },
+        { "reset": "d4 d5 Bf4 Nc6 Nf3 Bg4 e3 e6 Bb5 Nf6 h3", "play": "Bf5", "say": "If the bishop drops back to f5 instead..." },
+        { "play": "Ne5", "circle": ["c6"], "arrows": [["e5", "c6"], ["b5", "c6"]], "say": "Knight to e5. Now the pinned knight on c6 is hit twice. About plus 1, and many players fall apart here." }
+      ]
+    },
+    {
+      "title": "Move-order tricks",
+      "group": "replies",
+      "beats": [
+        { "card": "Small move-order tricks", "reset": "d4 d5 Bf4 Nf6 Nf3 c5 e3 Nc6 c3 Qb6 Qb3 c4", "arrows": [["c4", "b3"]], "say": "Play e3 and Nd2 before Nf3. Here's why. With Nf3 out, Black hits b2 with Qb6, then kicks your queen with c4." },
+        { "play": "Qc2", "drill": false, "say": "The usual retreat to c2." },
+        { "play": "Bf5", "arrows": [["f5", "c2"]], "say": "Bf5! A bishop offer that hits your queen again." },
+        { "cross": ["f5"], "circle": ["a1"], "say": "Don't take. After Qxf5 Qxb2, your rook on a1 is trapped behind the b1 knight, and Black wins it. Retreat with Qc1 and Black is a little better." },
+        { "reset": "d4 d5 Bf4 Nf6 e3 c5 Nd2 Nc6 c3 Qb6 Qb3 c4", "say": "Now the same position, but with Nd2 played instead of Nf3." },
+        { "play": "Qc2 Bf5", "arrows": [["f5", "c2"]], "say": "Qc2 again, and Black tries the same Bf5." },
+        { "play": "Qxf5", "say": "This time just take it. The b1 square is empty, so your rook isn't trapped." },
+        { "play": "Qxb2 Qb1", "arrows": [["b1", "b2"]], "say": "After Qxb2, offer the queen trade with Qb1. When you're a piece up, trade. About plus 2." },
+        { "reset": "d4 d5 Bf4 Bf5", "circle": ["f5"], "say": "Symmetric Bf5 again. The sharp answer is c4 at once, aiming at the queenside Black's bishop left behind." },
+        { "play": "c4 dxc4 e3 b5", "say": "If Black grabs the pawn and holds on to it with b5..." },
+        { "play": "Qf3", "arrows": [["f3", "a8"]], "circle": ["a8"], "say": "Queen to f3 hits the rook on a8 down the open diagonal. About plus 2.6." },
+        { "reset": "d4 d5 Bf4 Bf5 c4 e6 Qb3 b6 Nc3 Nf6", "say": "More often Black plays e6, and after Qb3 guards b7 with b6. That leaves holes on the queenside." },
+        { "play": "Nb5", "circle": ["c7"], "arrows": [["b5", "c7"]], "say": "Knight to b5. The threat is Nxc7 check, forking king and rook. It's the engine's top move, about plus 0.7." },
+        { "play": "Bd6 Bxd6 cxd6", "say": "Black's best is Bd6, swapping off the bishop that guards c7. After Bxd6 cxd6, Black's pawns are a mess. About plus 0.8, and easy to play." }
+      ]
+    },
+    {
+      "title": "Against ...g6: switch to Nc3",
+      "group": "replies",
+      "beats": [
+        { "card": "The Jobava ideas", "reset": "d4 Nf6 Bf4 g6", "say": "Against a King's Indian setup the London is a bit tame: once Black plays d6, your knight never gets e5. So switch to Nc3 and e4." },
+        { "play": "Nc3 Bg7 e4 d6", "shade": ["d4", "e4"], "say": "Knight to c3, then e4. You've grabbed the whole centre." },
+        { "play": "Qd2", "arrows": [["d2", "h6"]], "say": "The engine's choice: Qd2, castle long, then Bh6 to swap off Black's best bishop. About plus 0.7." },
+        { "reset": "d4 Nf6 Bf4 g6 Nc3 Bg7 e4 d6", "play": "e5", "drill": false, "say": "A blitz weapon is e5 at once. Be careful: Stockfish says Nh5, hitting your bishop, leaves Black slightly better." },
+        { "play": "dxe5 dxe5 Qxd1+ Rxd1", "arrows": [["e5", "f6"]], "say": "But most players trade: dxe5, dxe5, queens off. Your rook has the open file, and the f6 knight is attacked." },
+        { "play": "Nfd7", "say": "A natural retreat, and it loses." },
+        { "play": "Nd5", "circle": ["c7"], "arrows": [["d5", "c7"]], "say": "Nd5 threatens Nxc7, forking king and rook, and nothing covers c7. About plus 5.6." },
+        { "reset": "d4 d5 Nc3 Nf6 Bf4 c5 e3", "say": "Last one. With your knight on c3, Black plays c5, the move they always play against the London." },
+        { "play": "Nc6", "say": "Then Nc6, also on autopilot. It's a blunder." },
+        { "play": "Nb5", "circle": ["c7"], "arrows": [["b5", "c7"]], "say": "Nb5, and Nc7 check is coming. With the knight on b8, Black could cover from a6. From c6 it can't. About plus 2." },
+        { "play": "e5 dxe5 Ne4", "say": "Black gives a pawn with e5. After dxe5 the f6 knight must move, and Ne4 looks active." },
+        { "play": "Qxd5", "circle": ["d5"], "say": "Queen takes d5! If Black takes the queen, Nc7 check forks king and queen." },
+        { "play": "Qxd5 Nc7+", "arrows": [["c7", "e8"], ["c7", "d5"]], "say": "And you win the queen straight back, two pawns up. About plus 5." }
+      ]
+    },
+    {
+      "title": "Ne5, then queen to h5",
+      "group": "attack",
       "from": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Be7 Nbd2 O-O c3 c5 Bd3 Nc6",
       "beats": [
-        { "card": "The one punch", "say": "Back to the finished setup. Your pieces have been staring at e5 for a reason." },
+        { "card": "Knight to e5", "say": "Back to the finished setup. Your pieces have been staring at e5 for a reason." },
         { "play": "Ne5", "circle": ["e5"], "arrows": [["d4", "e5"], ["f4", "e5"]], "say": "The knight jumps in, guarded by the pawn and the bishop." },
         { "play": "Nxe5", "say": "Taking feels natural, but it's a small mistake. The engine goes from about plus 0.2 to about plus 0.8." },
         { "play": "dxe5", "circle": ["f6"], "arrows": [["e5", "f6"]], "word": ["f6", "move!"], "say": "Take back with the pawn, and now that pawn is hitting the knight on f6." },
@@ -73,7 +164,77 @@
       ]
     },
     {
-      "title": "Game one: the mating net",
+      "title": "Own e5, then hit h7",
+      "group": "attack",
+      "beats": [
+        { "card": "Own e5, then hit h7", "reset": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Be7 Nbd2 O-O Bd3 c5 c3 Nbd7 O-O b6", "shade": ["e5"], "arrows": [["d7", "e5"]], "say": "This time Black's knight went to d7, not c6. It's backing up e5, the push that frees Black's game." },
+        { "play": "Ne5", "circle": ["e5"], "say": "Get there first. Knight to e5, and that push is off. It's the engine's top choice, about plus 0.8." },
+        { "play": "Nxe5 dxe5", "arrows": [["e5", "f6"]], "word": ["f6", "move!"], "say": "If they take, take back with the pawn. It kicks the f6 knight and gains space on the kingside." },
+        { "play": "Nd7", "arrows": [["d1", "g4"], ["d2", "f3"], ["f3", "d4"]], "say": "The knight leaves. Your queen can head for g4 or h5, and your other knight can come to f3 and on to d4." },
+        { "reset": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Bd6 Bg3 Bxg3 hxg3 O-O Bd3 c5 c3 Nc6 Nbd2", "circle": ["h7"], "arrows": [["h1", "h7"], ["d3", "h7"]], "say": "Now sacrifices on h7. You took back on g3, so your rook has the h-file. Bishop and rook both hit h7, and only the f6 knight guards it." },
+        { "play": "Nd7", "cross": ["f6"], "say": "Black plays Nd7, a normal-looking regroup. It's a blunder: the last guard of h7 just walked away." },
+        { "play": "Bxh7+", "circle": ["h7"], "say": "Bishop takes, with check. The king can't take back, because your rook guards h7." },
+        { "play": "Kh8", "arrows": [["h1", "h8"]], "say": "Kh8. Now the king faces your rook down the h-file, with your bishop in between. Every bishop move will be a discovered check." },
+        { "play": "Ne5 Nf6", "circle": ["e5"], "say": "Bring the knight in first. Black's knight runs back to f6 to attack your bishop." },
+        { "play": "Bg6+ Kg8", "arrows": [["h1", "h8"]], "say": "Discovered check. The king goes back." },
+        { "play": "Bxf7+ Rxf7", "circle": ["f7"], "say": "Take on f7, with check. The rook has to take." },
+        { "play": "Rh8+ Kxh8", "word": ["h8", "bye rook"], "say": "Give up the rook to drag the king into the corner." },
+        { "play": "Nxf7+ Kg8 Nxd8", "circle": ["d8"], "say": "The knight takes with check and forks king and queen. Stockfish says about plus 8. Watch for this every time the h-file is open." }
+      ]
+    },
+    {
+      "title": "The Greek gift",
+      "group": "attack",
+      "beats": [
+        { "card": "The Greek gift", "reset": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Be7 Nbd2 O-O Bd3 c5 c3 Nc6 Ne5 Nxe5 dxe5 Nd7 Nf3 b6", "arrows": [["d3", "h7"]], "circle": ["h7"], "say": "Bishop takes h7 with check, knight to g5, queen to h5. Before you throw the bishop, run four checks." },
+        { "arrows": [["d3", "h7"], ["f3", "g5"], ["d1", "h5"]], "say": "One, your bishop sees h7. Two, your knight can jump to g5. Three, your queen can reach h5." },
+        { "arrows": [["e5", "f6"]], "circle": ["f6"], "say": "Four, no black knight on f6. Your e5 pawn chased it away. All four hold here." },
+        { "arrows": [["e7", "g5"]], "cross": ["g5"], "say": "But look at e7. Black's bishop guards g5, the square your knight needs." },
+        { "play": "Bxh7+ Kxh7 Ng5+ Bxg5", "cross": ["g5"], "drill": false, "say": "Sac now, and after the king takes and the knight checks, the bishop simply takes the knight. About minus seven. Don't." },
+        { "reset": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Be7 Nbd2 O-O Bd3 c5 c3 Nc6 Ne5 Nxe5 dxe5 Nd7 Nf3 b6", "play": "h4", "arrows": [["h4", "g5"]], "shade": ["g5"], "say": "The fix is one pawn. h4 guards g5. If a bishop ever takes on g5, the pawn takes back and your rook gets the h-file. About plus two." },
+        { "play": "Bb7", "say": "Black carries on as if nothing happened. Now every check passes." },
+        { "play": "Bxh7+", "circle": ["h7"], "say": "Bishop takes h7, check. The engine says about plus eight." },
+        { "play": "Kxh7 Ng5+", "arrows": [["h4", "g5"]], "say": "King takes. Knight to g5, check, guarded by the h-pawn." },
+        { "play": "Kg8 Qh5", "arrows": [["h5", "h7"], ["g5", "h7"]], "circle": ["h7"], "say": "Back to g8, and queen to h5. Mate on h7 is coming, and taking the knight only opens the h-file for your rook." },
+        { "reset": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Be7 Nbd2 O-O Bd3 c5 c3 Nc6 Ne5 Nxe5 dxe5 Nd7 Nf3 b6 h4 Bb7 Bxh7+ Kxh7 Ng5+", "play": "Kg6 h5+ Kh6 Nxf7+", "arrows": [["f7", "d8"]], "say": "If the king steps up to g6 instead, h5 is check, and the knight takes f7 with a fork of the queen. Still about plus nine." },
+        { "say": "The rule: run the four checks every time. If a piece guards g5, play h4 first." }
+      ]
+    },
+    {
+      "title": "The h-pawn storm",
+      "group": "attack",
+      "beats": [
+        { "card": "The h-pawn storm", "reset": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Be7 Nbd2 O-O Bd3 c5 c3 Nc6 Ne5 Nxe5 dxe5 Nd7 Nf3 b6", "arrows": [["h2", "h4"]], "say": "When Black's king has castled and the centre is locked, your h-pawn is a battering ram. It guards g5 first, then it marches." },
+        { "play": "h4 h6", "circle": ["h6"], "say": "h4. The Greek gift is now a threat, so Black stops Ng5 with h6." },
+        { "play": "g4", "arrows": [["g4", "g5"], ["g5", "h6"]], "say": "Fine. Now the pawn has a target. g4, and g5 next, pawn against pawn. About plus two." },
+        { "play": "Bb7 g5", "arrows": [["h1", "h6"]], "say": "g5. If Black takes, the h-pawn takes back, and your rook looks straight up the h-file." },
+        { "reset": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Be7 Nbd2 O-O Bd3 c5 c3 Nc6 Ne5 Nxe5 dxe5 Nd7 Nf3 b6 h4", "play": "f5", "circle": ["f5"], "say": "Black's other try is f5, to shut your bishop out of h7." },
+        { "play": "g4", "arrows": [["g4", "f5"]], "say": "Break it anyway with g4. Open lines matter more than one pawn. About plus two." },
+        { "play": "fxg4 Ng5", "arrows": [["d3", "h7"], ["g5", "h7"]], "circle": ["h7"], "say": "If Black takes, knight to g5. Now the Greek gift is back on, and the h-file is about to open. Above plus three." },
+        { "say": "The rule: pawns first, then pieces. Push the h-pawn when the centre is shut and the king has castled." }
+      ]
+    },
+    {
+      "title": "The e4 break",
+      "group": "attack",
+      "beats": [
+        { "card": "Break with e4", "reset": "d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3 c4", "arrows": [["c4", "d3"]], "circle": ["c4"], "say": "Your d4 and e3 pawns hold the centre. Once your pieces are out, e4 is the break that opens it. One: Black kicks your bishop with c4." },
+        { "play": "Bc2", "arrows": [["c2", "h7"]], "say": "Back to c2. Same diagonal, still aimed at h7." },
+        { "play": "b5", "arrows": [["b5", "b4"]], "say": "Black wants b5 and b4, a pawn race on the queenside. Don't sit and wait for it." },
+        { "play": "e4", "arrows": [["e4", "d5"]], "say": "e4. It hits d5, and once the centre opens, your bishop sees h7 again. The engine calls it level, and it's your kind of game." },
+        { "play": "Nxe4 Nxe4 dxe4 Bxe4", "arrows": [["e4", "h7"], ["d4", "d5"]], "say": "After the trades your bishop lands on e4, still aiming at h7, and d5 is coming for the c6 knight." },
+        { "reset": "d4 d5 Bf4 Nf6 e3 c5 c3 Nc6 Nd2 e6 Ngf3 Bd6 Bg3 Qc7 Bd3 e5", "shade": ["c5", "d5", "e5"], "say": "Two. Black builds a wall: pawns on c5, d5 and e5, with the king still in the middle." },
+        { "say": "dxe5 and dxc5 are about equal. What the engine dislikes is Bxe5: the trades that follow throw your edge away." },
+        { "play": "dxc5", "arrows": [["d4", "c5"]], "say": "Take on c5. Black's d and e pawns are left out in front, and the king is still in the middle." },
+        { "play": "Bxc5 O-O Bd6", "say": "Black takes back. You castle, and the bishop drops back to d6." },
+        { "play": "e4", "arrows": [["e4", "d5"]], "circle": ["e4"], "say": "Now strike with e4. Break the centre open while the king is still on e8." },
+        { "play": "dxe4 Bxe4", "circle": ["e5"], "say": "Bishop takes back. Your pieces are active, and e5 is a target. About plus 0.5, and easier to play as White." },
+        { "say": "The rule: play e4 when Black locks the queenside with c4, or when Black's king is stuck in the middle." }
+      ]
+    },
+    {
+      "title": "The mating net",
+      "group": "games",
       "setup": true,
       "beats": [
         { "card": "Game one: it goes to plan", "say": "This game is made up by us and checked by Stockfish. Black's moves are all natural ones." },
@@ -102,7 +263,8 @@
       ]
     },
     {
-      "title": "Game two: the h-file",
+      "title": "The h-file",
+      "group": "games",
       "setup": true,
       "beats": [
         { "card": "Game two: a different start", "say": "Also ours, also engine-checked. This time Black opens with e6. Doesn't matter. Play the routine." },
@@ -128,72 +290,31 @@
       ]
     },
     {
-      "title": "More ideas: Black pushes back",
+      "title": "Black grabs b2",
+      "group": "traps",
       "beats": [
-        { "card": "Nine more ideas", "say": "The routine gets you a playable game. These ideas, from Coach Kestony's London video, cover what to do when Black gets in the way." },
-        { "reset": "d4 d5 Bf4 Nf6 e3 c5 c3 Qb6 Qb3", "play": "c4", "circle": ["c4"], "arrows": [["c4", "b3"]], "say": "One. You blocked Qb6 with Qb3, as before. Now Black pushes c4 to kick your queen." },
-        { "play": "Qc2", "arrows": [["c2", "h7"]], "say": "Step back to c2. The engine dislikes Qa4 check here. From c2 the queen still looks at h7." },
-        { "arrows": [["b2", "b3"], ["e3", "e4"]], "say": "Your plans from here: b3, to break up that c4 pawn, or e4 once your knight is on d2." },
-        { "reset": "d4 d5 Bf4 Nf6 e3 c5 c3 Qb6 Qb3 Qxb3 axb3 cxd4", "circle": ["d4"], "say": "Now the other version. Black swaps queens, then takes on d4. Which pawn takes back?" },
-        { "cross": ["c3"], "say": "Not the c-pawn. That leaves your two b-pawns with no neighbours, and the engine's edge drops to almost nothing." },
-        { "play": "exd4", "arrows": [["b3", "b4"], ["a1", "a7"]], "say": "Take with the e-pawn. The c-pawn stays beside the b-pawns, so they're a team, not a weakness. Then b4 and b5, with your rook on the a-file. About plus 0.8." },
-        { "reset": "d4 d5 Bf4 Nf6 e3 e6 Nf3", "play": "Nh5", "arrows": [["h5", "f4"]], "say": "Two. Black chases your bishop with Nh5, hoping to swap it off." },
-        { "play": "Bg5", "arrows": [["g5", "d8"]], "say": "If g5 is free, go there. The bishop hits the queen, so Black has no time to chase it again. Be5 is just as good." },
-        { "reset": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Be7", "circle": ["g5"], "arrows": [["e7", "g5"]], "say": "But here the bishop on e7 guards g5. After Nh5, g5 is no longer a safe square." },
-        { "play": "h3", "shade": ["h2"], "arrows": [["f4", "h2"]], "word": ["h3", "room"], "say": "So play h3 first. It makes room on h2. The rule of thumb: play h3 when g5 is covered, not before." },
-        { "play": "Nh5 Bh2", "circle": ["h2"], "say": "Now the knight jumps, and your bishop just steps back, still on its diagonal. The engine likes White here." },
-        { "reset": "d4 d5 Bf4 Nc6 e3 Nf6", "circle": ["c6"], "say": "Three. Black puts the knight on c6, in front of its c-pawn. That pawn can't reach c5 now, so you don't need c3." },
-        { "play": "c4", "arrows": [["c4", "d5"]], "say": "Play c4 instead, with the knight to c3 next. Together they hold the centre better than c3 and d2 do." },
-        { "play": "e6 Nc3", "arrows": [["c3", "d5"], ["c4", "d5"]], "say": "Knight to c3. Now d5 is under real pressure." },
-        { "play": "Nb4", "circle": ["c2"], "arrows": [["b4", "c2"]], "say": "This is the jump people fear. A knight on c2 would fork your king and rook. Right now your queen guards c2." },
-        { "play": "a3", "arrows": [["a3", "b4"]], "say": "Just kick it with a3. Stockfish likes this more than Qa4 check or Rc1: about plus 1.3. Black has spent two moves for nothing." },
-        { "play": "Nc6", "shade": ["c7"], "say": "The knight goes home. Later, a rook on c1 can press the c7 pawn, which no other pawn can ever defend." },
-        { "reset": "d4 d5 Bf4 Bf5 e3 e6", "circle": ["b7"], "arrows": [["f5", "b1"]], "say": "Four. Earlier you met Bf5 calmly with Bd3. Here's the sharper way: go after the pawn that bishop left behind, on b7." },
-        { "play": "c4 c6 Nc3 Nf6 Qb3", "arrows": [["b3", "b7"]], "circle": ["b7"], "say": "c4, knight to c3, then queen to b3. Black must find a way to guard b7." },
-        { "play": "Qb6", "arrows": [["b6", "b3"]], "say": "Qb6 is the natural answer, and the engine dislikes it." },
-        { "play": "c5", "circle": ["b6"], "arrows": [["c5", "b6"]], "say": "Push c5. It hits the queen and grabs space. The engine jumps to about plus 1." },
-        { "shade": ["e5"], "arrows": [["f4", "e5"], ["d4", "e5"]], "say": "The rule: c5 is good when Black can't break with e5. Your bishop on f4 watches e5, so in the London it usually holds." },
-        { "play": "Qxb3 axb3", "arrows": [["a1", "a7"], ["b3", "b4"]], "say": "Doubled pawns again, and again they're fine, with the c-pawn beside them. Push b4 and b5, and use the a-file." }
+        { "card": "The poisoned b-pawn", "reset": "d4 d5 Bf4 c5 e3 Qb6", "circle": ["b2"], "arrows": [["b6", "b2"]], "say": "Your b2 pawn has no defender, so Black's queen often goes straight for it." },
+        { "play": "Nc3", "arrows": [["c3", "d5"]], "say": "Don't defend it with Qc1. Play knight to c3 and let them take." },
+        { "play": "Qxb2", "say": "Over 900 players have taken it here." },
+        { "play": "Nxd5", "circle": ["c7"], "arrows": [["d5", "c7"]], "say": "Knight takes d5, and now it eyes c7: check to the king and the rook in the corner at once." },
+        { "play": "Nf6 Rb1", "arrows": [["b1", "b2"]], "say": "Black has no good way to cover c7. Rook to b1 hits the queen first." },
+        { "play": "Qxa2 Nc7+", "arrows": [["c7", "e8"], ["c7", "a8"]], "say": "Then Nc7 check, and the rook on a8 falls. About plus 7." },
+        { "reset": "d4 d5 Bf4 Nf6 e3 c5 Nf3 Qb6 Nc3 Qxb2", "circle": ["d5"], "arrows": [["f6", "d5"]], "say": "Same grab, but now the knight on f6 guards d5, so Nxd5 is off." },
+        { "play": "Nb5", "circle": ["c7"], "arrows": [["b5", "c7"]], "say": "Go to b5 instead. Same target: Nc7 check, forking king and rook." },
+        { "play": "Na6", "arrows": [["a6", "c7"]], "say": "Black covers c7 with Na6 and thinks it's over." },
+        { "play": "a3", "cross": ["a3"], "arrows": [["a1", "b1"]], "say": "Stockfish's move is a3. It takes a3 from the queen, and Rb1 comes next. The Rb1 dance is good too; this is stronger, about plus 4.5." },
+        { "reset": "d4 Nf6 Bf4 e6 Nf3 c5 e3 Nc6 Nc3 Qb6", "arrows": [["b6", "b2"]], "say": "The rarest one, but it makes you smile. Black hits b2 again, with your knight on c3." },
+        { "play": "a3", "arrows": [["a1", "a3"]], "say": "a3. It looks like you just gave the pawn away. Stockfish calls it level." },
+        { "play": "Qxb2", "say": "They take." },
+        { "play": "Na4", "circle": ["b2"], "arrows": [["a4", "b2"], ["a1", "a3"]], "say": "Knight to a4 hits the queen, and every square is covered, a3 by your rook. The queen is trapped. About plus 7." }
       ]
     },
     {
-      "title": "More ideas: e5 and h7",
+      "title": "Ne5 against ...Bd6",
+      "group": "traps",
       "beats": [
-        { "card": "Own e5, then hit h7", "reset": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Be7 Nbd2 O-O Bd3 c5 c3 Nbd7 O-O b6", "shade": ["e5"], "arrows": [["d7", "e5"]], "say": "Five. This time Black's knight went to d7, not c6. It's backing up e5, the push that frees Black's game." },
-        { "play": "Ne5", "circle": ["e5"], "say": "Get there first. Knight to e5, and that push is off. It's the engine's top choice, about plus 0.8." },
-        { "play": "Nxe5 dxe5", "arrows": [["e5", "f6"]], "word": ["f6", "move!"], "say": "Six. If they take, take back with the pawn. It kicks the f6 knight and gains space on the kingside." },
-        { "play": "Nd7", "arrows": [["d1", "g4"], ["d2", "f3"], ["f3", "d4"]], "say": "The knight leaves. Your queen can head for g4 or h5, and your other knight can come to f3 and on to d4." },
-        { "reset": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Bd6 Bg3 Bxg3 hxg3 O-O Bd3 c5 c3 Nc6 Nbd2", "circle": ["h7"], "arrows": [["h1", "h7"], ["d3", "h7"]], "say": "Seven. Sacrifices on h7. You took back on g3, so your rook has the h-file. Bishop and rook both hit h7, and only the f6 knight guards it." },
-        { "play": "Nd7", "cross": ["f6"], "say": "Black plays Nd7, a normal-looking regroup. It's a blunder: the last guard of h7 just walked away." },
-        { "play": "Bxh7+", "circle": ["h7"], "say": "Bishop takes, with check. The king can't take back, because your rook guards h7." },
-        { "play": "Kh8", "arrows": [["h1", "h8"]], "say": "Kh8. Now the king faces your rook down the h-file, with your bishop in between. Every bishop move will be a discovered check." },
-        { "play": "Ne5 Nf6", "circle": ["e5"], "say": "Bring the knight in first. Black's knight runs back to f6 to attack your bishop." },
-        { "play": "Bg6+ Kg8", "arrows": [["h1", "h8"]], "say": "Discovered check. The king goes back." },
-        { "play": "Bxf7+ Rxf7", "circle": ["f7"], "say": "Take on f7, with check. The rook has to take." },
-        { "play": "Rh8+ Kxh8", "word": ["h8", "bye rook"], "say": "Give up the rook to drag the king into the corner." },
-        { "play": "Nxf7+ Kg8 Nxd8", "circle": ["d8"], "say": "The knight takes with check and forks king and queen. Stockfish says about plus 8. Watch for this every time the h-file is open." }
-      ]
-    },
-    {
-      "title": "More ideas: think, don't recite",
-      "beats": [
-        { "card": "Look before you play the list", "reset": "d4 d5 Bf4 Nc6 e3 Nf6 c4 e6 Nc3 Be7 c5 O-O", "circle": ["c6"], "shade": ["e5"], "say": "Eight. You pushed c5 for space, and Black's knight sits in front of its c-pawn. On autopilot you'd play Bd3. Look first." },
-        { "cross": ["d3"], "say": "Bd3 lets Black hit back with b6, and the engine even prefers Black." },
-        { "play": "Bb5", "arrows": [["b5", "c6"]], "say": "Bishop to b5 instead. It leans on the knight that guards e5, and it's the engine's top move." },
-        { "play": "a6 Bxc6 bxc6", "circle": ["c6"], "arrows": [["d1", "a4"]], "say": "Black asks the question with a6. Take. Now c6 is a weak pawn you can hit with Qa4 and a rook. About plus 0.9." },
-        { "reset": "d4 d5 Bf4 Nf6 e3 c5 c3 Nc6 Nd2 e6 Ngf3 Bd6 Bg3 Qc7 Bd3 e5", "shade": ["c5", "d5", "e5"], "say": "Nine. Black builds a wall: pawns on c5, d5 and e5, with the king still in the middle." },
-        { "say": "The video calls dxe5 a mistake. Stockfish rates dxe5 and dxc5 about the same. What it does dislike is Bxe5: the trades that follow throw your edge away." },
-        { "play": "dxc5", "arrows": [["d4", "c5"]], "say": "Take on c5. Black's d and e pawns are left out in front, and you aim your pieces at them while the king is still in the middle." },
-        { "play": "Bxc5 O-O Bd6", "say": "Black takes back. You castle, and the bishop drops back to d6." },
-        { "play": "e4", "circle": ["e4"], "arrows": [["e4", "d5"]], "say": "Now strike with e4. Break the centre open while the king is still on e8." },
-        { "play": "dxe4 Bxe4", "circle": ["e5"], "say": "Bishop takes back. Your pieces are active, and e5 is a target. About plus 0.5, and easier to play as White." }
-      ]
-    },
-    {
-      "title": "Sharper: the knight on e5",
-      "beats": [
-        { "card": "GM Smirnov's sharper London", "reset": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Bd6", "arrows": [["d6", "f4"]], "say": "Now ideas from GM Igor Smirnov's London crash course. First, the Bd6 trade offer again. Bg3 is fine, but if Black just castles, nothing happens." },
-        { "play": "Ne5", "circle": ["e5"], "arrows": [["e5", "d7"], ["e5", "c6"]], "say": "Smirnov's choice: knight to e5 at once. It blocks the bishop, keeps pieces on, and watches d7 and c6. Stockfish calls it about level, like Bg3." },
+        { "card": "Knight to e5 at once", "reset": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Bd6", "arrows": [["d6", "f4"]], "say": "The Bd6 trade offer again. Bg3 is fine, but if Black just castles, nothing happens." },
+        { "play": "Ne5", "circle": ["e5"], "arrows": [["e5", "d7"], ["e5", "c6"]], "say": "The sharp choice: knight to e5 at once. It blocks the bishop, keeps pieces on, and watches d7 and c6. Stockfish calls it about level, like Bg3." },
         { "play": "c5", "say": "A normal move, c5. Not a blunder yet, but it allows a check." },
         { "play": "Bb5+", "arrows": [["b5", "e8"]], "say": "Bishop check. Your knight covers d7 and c6, so Black's usual blocks are awkward. Ke7 is Black's best, and that already feels wrong." },
         { "play": "Bd7", "say": "The natural block, Bd7. It loses a piece." },
@@ -214,80 +335,8 @@
       ]
     },
     {
-      "title": "Sharper: against an early Nc6",
-      "beats": [
-        { "card": "When the knight comes to c6", "reset": "d4 d5 Bf4 Nc6 Nf3 Nf6 e3 e6 Bd3 Bd6 Nbd2 O-O c3", "arrows": [["d6", "f4"]], "say": "Black's knight came to c6 early, and the bishop offers the trade on d6. This time, do nothing. Let them take." },
-        { "play": "Bxf4 exf4", "shade": ["e5"], "arrows": [["f4", "e5"], ["d4", "e5"]], "say": "The e-pawn takes back, and now it grips e5 with the d-pawn. Smirnov calls it the drunk pawn: it zigzags forward. About plus 0.6." },
-        { "play": "Re8 Ne5", "circle": ["e5"], "say": "Re8 is a common reply. Land the knight on e5. Stockfish now gives about plus 1.4." },
-        { "play": "Nxe5 fxe5", "arrows": [["e5", "f6"]], "word": ["f6", "move!"], "say": "If Black takes, the pawn zigzags again, to e5, and hits the f6 knight." },
-        { "play": "Nd7 Qh5", "circle": ["h7"], "arrows": [["h5", "h7"], ["d3", "h7"]], "say": "The knight leaves, so queen to h5 threatens mate on h7. About plus 1.8." },
-        { "play": "g6 Qh6", "arrows": [["h2", "h4"]], "say": "Black blocks with g6. Queen to h6, then push the h-pawn to open the h-file. About plus 2.7." },
-        { "reset": "d4 d5 Bf4 Nc6 Nf3 Bg4", "circle": ["f3"], "arrows": [["g4", "d1"]], "say": "The other try: Black pins your knight with Bg4." },
-        { "play": "e3 e6 Bb5", "arrows": [["b5", "e8"]], "say": "Return the favour. Bishop to b5 pins the c6 knight to the king." },
-        { "play": "Nf6 h3", "arrows": [["h3", "g4"]], "say": "Then kick the bishop with h3." },
-        { "play": "Bxf3 Qxf3", "say": "If it takes, take back with the queen. The pin is gone, and the engine likes White a little." },
-        { "reset": "d4 d5 Bf4 Nc6 Nf3 Bg4 e3 e6 Bb5 Nf6 h3", "play": "Bf5", "say": "If the bishop drops back to f5 instead..." },
-        { "play": "Ne5", "circle": ["c6"], "arrows": [["e5", "c6"], ["b5", "c6"]], "say": "Knight to e5. Now the pinned knight on c6 is hit twice. About plus 1, and many players fall apart here." }
-      ]
-    },
-    {
-      "title": "Sharper: move-order tricks",
-      "beats": [
-        { "card": "Small move-order tricks", "reset": "d4 d5 Bf4 Nf6 Nf3 c5 e3 Nc6 c3 Qb6 Qb3 c4", "arrows": [["c4", "b3"]], "say": "Smirnov plays e3 and Nd2 before Nf3. Here's why. With Nf3 out, Black hits b2 with Qb6, then kicks your queen with c4." },
-        { "play": "Qc2", "drill": false, "say": "The usual retreat to c2." },
-        { "play": "Bf5", "arrows": [["f5", "c2"]], "say": "Bf5! A bishop offer that hits your queen again." },
-        { "cross": ["f5"], "circle": ["a1"], "say": "Don't take. After Qxf5 Qxb2, your rook on a1 is trapped behind the b1 knight, and Black wins it. Retreat with Qc1 and Black is a little better." },
-        { "reset": "d4 d5 Bf4 Nf6 e3 c5 Nd2 Nc6 c3 Qb6 Qb3 c4", "say": "Now the same position, but with Nd2 played instead of Nf3." },
-        { "play": "Qc2 Bf5", "arrows": [["f5", "c2"]], "say": "Qc2 again, and Black tries the same Bf5." },
-        { "play": "Qxf5", "say": "This time just take it. The b1 square is empty, so your rook isn't trapped." },
-        { "play": "Qxb2 Qb1", "arrows": [["b1", "b2"]], "say": "After Qxb2, offer the queen trade with Qb1. When you're a piece up, trade. About plus 2." },
-        { "reset": "d4 d5 Bf4 Bf5", "circle": ["f5"], "say": "Symmetric Bf5 again. Smirnov plays c4 at once, aiming at the queenside Black's bishop left behind." },
-        { "play": "c4 dxc4 e3 b5", "say": "If Black grabs the pawn and holds on to it with b5..." },
-        { "play": "Qf3", "arrows": [["f3", "a8"]], "circle": ["a8"], "say": "Queen to f3 hits the rook on a8 down the open diagonal. About plus 2.6." },
-        { "reset": "d4 d5 Bf4 Bf5 c4 e6 Qb3 b6 Nc3 Nf6", "say": "More often Black plays e6, and after Qb3 guards b7 with b6. That leaves holes on the queenside." },
-        { "play": "Nb5", "circle": ["c7"], "arrows": [["b5", "c7"]], "say": "Knight to b5. The threat is Nxc7 check, forking king and rook. It's the engine's top move, about plus 0.7." },
-        { "play": "Bd6 Bxd6 cxd6", "say": "Black's best is Bd6, swapping off the bishop that guards c7. After Bxd6 cxd6, Black's pawns are a mess. About plus 0.8, and easy to play." }
-      ]
-    },
-    {
-      "title": "Sharper: knight to c3",
-      "beats": [
-        { "card": "The Jobava ideas", "reset": "d4 Nf6 Bf4 g6", "say": "Against a King's Indian setup the London is a bit tame: once Black plays d6, your knight never gets e5. Smirnov switches to Nc3 and e4." },
-        { "play": "Nc3 Bg7 e4 d6", "shade": ["d4", "e4"], "say": "Knight to c3, then e4. You've grabbed the whole centre." },
-        { "play": "Qd2", "arrows": [["d2", "h6"]], "say": "The engine's choice: Qd2, castle long, then Bh6 to swap off Black's best bishop. About plus 0.7." },
-        { "reset": "d4 Nf6 Bf4 g6 Nc3 Bg7 e4 d6", "play": "e5", "drill": false, "say": "Smirnov's blitz weapon is e5 at once. Be careful: Stockfish says Nh5, hitting your bishop, leaves Black slightly better." },
-        { "play": "dxe5 dxe5 Qxd1+ Rxd1", "arrows": [["e5", "f6"]], "say": "But most players trade: dxe5, dxe5, queens off. Your rook has the open file, and the f6 knight is attacked." },
-        { "play": "Nfd7", "say": "A natural retreat, and it loses." },
-        { "play": "Nd5", "circle": ["c7"], "arrows": [["d5", "c7"]], "say": "Nd5 threatens Nxc7, forking king and rook, and nothing covers c7. About plus 5.6." },
-        { "reset": "d4 d5 Nc3 Nf6 Bf4 c5 e3", "say": "Last one. With your knight on c3, Black plays c5, the move they always play against the London." },
-        { "play": "Nc6", "say": "Then Nc6, also on autopilot. It's a blunder." },
-        { "play": "Nb5", "circle": ["c7"], "arrows": [["b5", "c7"]], "say": "Nb5, and Nc7 check is coming. With the knight on b8, Black could cover from a6. From c6 it can't. About plus 2." },
-        { "play": "e5 dxe5 Ne4", "say": "Black gives a pawn with e5. After dxe5 the f6 knight must move, and Ne4 looks active." },
-        { "play": "Qxd5", "circle": ["d5"], "say": "Queen takes d5! If Black takes the queen, Nc7 check forks king and queen." },
-        { "play": "Qxd5 Nc7+", "arrows": [["c7", "e8"], ["c7", "d5"]], "say": "And you win the queen straight back, two pawns up. About plus 5." }
-      ]
-    },
-    {
-      "title": "Traps: when Black grabs b2",
-      "beats": [
-        { "card": "The poisoned b-pawn", "reset": "d4 d5 Bf4 c5 e3 Qb6", "circle": ["b2"], "arrows": [["b6", "b2"]], "say": "Trap ideas now from Chess Vibes' video of the 17 best London traps. Your b2 pawn has no defender, so Black's queen often goes straight for it." },
-        { "play": "Nc3", "arrows": [["c3", "d5"]], "say": "Don't defend it with Qc1. Play knight to c3 and let them take." },
-        { "play": "Qxb2", "say": "Over 900 players have taken it here." },
-        { "play": "Nxd5", "circle": ["c7"], "arrows": [["d5", "c7"]], "say": "Knight takes d5, and now it eyes c7: check to the king and the rook in the corner at once." },
-        { "play": "Nf6 Rb1", "arrows": [["b1", "b2"]], "say": "Black has no good way to cover c7. Rook to b1 hits the queen first." },
-        { "play": "Qxa2 Nc7+", "arrows": [["c7", "e8"], ["c7", "a8"]], "say": "Then Nc7 check, and the rook on a8 falls. About plus 7." },
-        { "reset": "d4 d5 Bf4 Nf6 e3 c5 Nf3 Qb6 Nc3 Qxb2", "circle": ["d5"], "arrows": [["f6", "d5"]], "say": "Same grab, but now the knight on f6 guards d5, so Nxd5 is off." },
-        { "play": "Nb5", "circle": ["c7"], "arrows": [["b5", "c7"]], "say": "Go to b5 instead. Same target: Nc7 check, forking king and rook." },
-        { "play": "Na6", "arrows": [["a6", "c7"]], "say": "Black covers c7 with Na6 and thinks it's over." },
-        { "play": "a3", "cross": ["a3"], "arrows": [["a1", "b1"]], "say": "Stockfish's move is a3. It takes a3 from the queen, and Rb1 comes next. The video's Rb1 dance is good too; this is stronger, about plus 4.5." },
-        { "reset": "d4 Nf6 Bf4 e6 Nf3 c5 e3 Nc6 Nc3 Qb6", "arrows": [["b6", "b2"]], "say": "The rarest one, but it makes you smile. Black hits b2 again, with your knight on c3." },
-        { "play": "a3", "arrows": [["a1", "a3"]], "say": "a3. It looks like you just gave the pawn away. Stockfish calls it level." },
-        { "play": "Qxb2", "say": "They take." },
-        { "play": "Na4", "circle": ["b2"], "arrows": [["a4", "b2"], ["a1", "a3"]], "say": "Knight to a4 hits the queen, and every square is covered, a3 by your rook. The queen is trapped. About plus 7." }
-      ]
-    },
-    {
-      "title": "Traps: forks and pins",
+      "title": "Forks and pins",
+      "group": "traps",
       "beats": [
         { "card": "Knights to b5, bishops to a6", "reset": "d4 Nf6 Bf4 e6 Nf3 c5 e3 b6 Nc3 Bb7", "say": "Against the e6 and b6 setup, your knight has a target. Watch c7 and d6." },
         { "play": "Nb5", "arrows": [["b5", "c7"], ["b5", "d6"]], "circle": ["c7", "d6"], "say": "Knight to b5. It threatens Nc7 check and Nd6 check. About plus 1." },
@@ -310,7 +359,8 @@
       ]
     },
     {
-      "title": "Traps: f7 and h7",
+      "title": "f7 and h7",
+      "group": "traps",
       "beats": [
         { "card": "Loose bishops and the Greek gift", "reset": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Bd6 Bg3 O-O Bd3 Re8 Nbd2 Nbd7 Ne5", "arrows": [["c7", "d6"]], "say": "Your knight sits on e5. Black's bishop on d6 is guarded only by the c7 pawn, because the d7 knight blocks the queen." },
         { "play": "c5", "cross": ["c7"], "say": "c5, the most natural move in the world. Now the bishop is loose." },
@@ -334,7 +384,8 @@
       ]
     },
     {
-      "title": "Traps: Black's turn to trick you",
+      "title": "Traps set for you",
+      "group": "traps",
       "beats": [
         { "card": "Three traps set for you", "reset": "d4 d5 Bf4 h5", "say": "Three traps Black sets against the London. First, h5. It looks silly. It has a point." },
         { "play": "e3", "drill": false, "say": "Your usual e3. Over 14,000 Londoners played it and got trapped." },
@@ -354,16 +405,27 @@
       ]
     },
     {
+      "title": "Think, don't recite",
+      "group": "plan",
+      "beats": [
+        { "card": "Look before you play the list", "reset": "d4 d5 Bf4 Nc6 e3 Nf6 c4 e6 Nc3 Be7 c5 O-O", "circle": ["c6"], "shade": ["e5"], "say": "You pushed c5 for space, and Black's knight sits in front of its c-pawn. On autopilot you'd play Bd3. Look first." },
+        { "cross": ["d3"], "say": "Bd3 lets Black hit back with b6, and the engine even prefers Black." },
+        { "play": "Bb5", "arrows": [["b5", "c6"]], "say": "Bishop to b5 instead. It leans on the knight that guards e5, and it's the engine's top move." },
+        { "play": "a6 Bxc6 bxc6", "circle": ["c6"], "arrows": [["d1", "a4"]], "say": "Black asks the question with a6. Take. Now c6 is a weak pawn you can hit with Qa4 and a rook. About plus 0.9." }
+      ]
+    },
+    {
       "title": "Your game plan",
+      "group": "plan",
       "from": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Be7 Nbd2 O-O c3 c5 Bd3 Nc6",
       "setup": true,
       "beats": [
         { "card": "So how do you win with this?", "say": "The opening is the easy part. Here's the whole plan in three lines." },
-        { "shade": ["c3", "d4", "e3"], "say": "One. Play the seven moves, and meet the five annoying replies with the answers you just saw." },
+        { "shade": ["c3", "d4", "e3"], "say": "One. Play the seven moves, and meet the annoying replies with the answers you just saw." },
         { "arrows": [["f3", "e5"]], "circle": ["e5"], "say": "Two. When the setup is done, jump to e5." },
         { "arrows": [["d1", "h5"], ["d3", "h7"]], "circle": ["h7"], "say": "Three. If they take, take back with the pawn, then bring the queen to h5. With your rook on the h-file, look at taking on h7 as well." },
         { "say": "That's a good way to win quick games. It isn't a middlegame plan. A careful opponent answers with f6 or knight to d7, the attack fizzles, and then you have to think." },
-        { "say": "So do two things next. Play the setup from memory until your hands know it, then read the London plan for what to do when the punch doesn't land." }
+        { "say": "So do two things next. Play the setup from memory until your hands know it, then read the London plan for what to do when the attack doesn't land." }
       ]
     }
   ],
@@ -452,6 +514,16 @@
     { "name": "CV black: Bxg5 Qa5+ about -4.5", "moves": "d4 Nf6 Bf4 c6 e3 g5 Bxg5 Qa5+", "max": -3.5 },
     { "name": "CV black: g5 Bg3 fine", "moves": "d4 Nf6 Bf4 c6 e3 g5 Bg3", "min": 0.2 },
     { "name": "CV black: Rxb1 Bb4+ Ke2 about level", "moves": "d4 d5 Bf4 Bf5 e3 e6 c4 Bxb1 Rxb1 Bb4+ Ke2", "eval": -0.05 },
-    { "name": "CV black: Qa4+ about level", "moves": "d4 d5 Bf4 Bf5 e3 e6 c4 Bxb1 Qa4+", "eval": 0.2 }
+    { "name": "CV black: Qa4+ about level", "moves": "d4 d5 Bf4 Bf5 e3 e6 c4 Bxb1 Qa4+", "eval": 0.2 },
+    { "name": "GG: early sac loses to Bxg5", "moves": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Be7 Nbd2 O-O Bd3 c5 c3 Nc6 Ne5 Nxe5 dxe5 Nd7 Nf3 b6 Bxh7+ Kxh7 Ng5+ Bxg5", "max": -5 },
+    { "name": "GG: h4 about +2", "moves": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Be7 Nbd2 O-O Bd3 c5 c3 Nc6 Ne5 Nxe5 dxe5 Nd7 Nf3 b6 h4", "min": 1.4, "max": 2.8 },
+    { "name": "GG: Bxh7+ after h4 Bb7 above +8", "moves": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Be7 Nbd2 O-O Bd3 c5 c3 Nc6 Ne5 Nxe5 dxe5 Nd7 Nf3 b6 h4 Bb7 Bxh7+", "min": 7 },
+    { "name": "GG: Kg8 Qh5 winning", "moves": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Be7 Nbd2 O-O Bd3 c5 c3 Nc6 Ne5 Nxe5 dxe5 Nd7 Nf3 b6 h4 Bb7 Bxh7+ Kxh7 Ng5+ Kg8 Qh5", "min": 10 },
+    { "name": "GG: Kg6 line about +9", "moves": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Be7 Nbd2 O-O Bd3 c5 c3 Nc6 Ne5 Nxe5 dxe5 Nd7 Nf3 b6 h4 Bb7 Bxh7+ Kxh7 Ng5+ Kg6 h5+ Kh6 Nxf7+", "min": 7 },
+    { "name": "h-pawn: g4 vs h6 about +2", "moves": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Be7 Nbd2 O-O Bd3 c5 c3 Nc6 Ne5 Nxe5 dxe5 Nd7 Nf3 b6 h4 h6 g4", "min": 1.7 },
+    { "name": "h-pawn: g5 vs h6", "moves": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Be7 Nbd2 O-O Bd3 c5 c3 Nc6 Ne5 Nxe5 dxe5 Nd7 Nf3 b6 h4 h6 g4 Bb7 g5", "min": 1.7 },
+    { "name": "h-pawn: g4 vs f5 about +2", "moves": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Be7 Nbd2 O-O Bd3 c5 c3 Nc6 Ne5 Nxe5 dxe5 Nd7 Nf3 b6 h4 f5 g4", "min": 1.6 },
+    { "name": "h-pawn: Ng5 after fxg4 about +4", "moves": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Be7 Nbd2 O-O Bd3 c5 c3 Nc6 Ne5 Nxe5 dxe5 Nd7 Nf3 b6 h4 f5 g4 fxg4 Ng5", "min": 3.2 },
+    { "name": "e4 break level", "moves": "d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3 c4 Bc2 b5 e4", "eval": 0.2 }
   ]
 }

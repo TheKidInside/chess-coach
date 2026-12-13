@@ -14,16 +14,18 @@
   ],
   "chapters": [
     {
-      "title": "Why this opening",
+      "title": "Why the Scotch",
+      "group": "start",
       "beats": [
         { "card": "Open the centre on move three", "say": "After e4 e5, a lot of openings spend several moves getting ready to play d4. The Scotch skips the preparation and plays it right now." },
         { "say": "Think of it as knocking on the door instead of sending a letter first. Black has to answer on move three, before most of their pieces have left home." },
         { "say": "It's not a trick, either. Kasparov brought it back to the top level against Karpov in 1990. And the same few ideas come up in nearly every line." },
-        { "say": "We'll build the setup, deal with the five ways Black tries to spoil it, learn the one punch, then watch it land in two games." }
+        { "say": "We'll build the setup, deal with the replies that try to spoil it, learn three attacking themes, watch them land in two games, then the traps." }
       ]
     },
     {
       "title": "The setup",
+      "group": "start",
       "setup": true,
       "beats": [
         { "card": "Four moves, three jobs", "say": "Four fixed moves, then three jobs in whatever order the position allows. Watch the list tick itself off." },
@@ -41,9 +43,10 @@
       ]
     },
     {
-      "title": "Five annoying replies",
+      "title": "Annoying replies",
+      "group": "replies",
       "beats": [
-        { "card": "Five ways Black spoils it", "say": "Your opponent didn't read the script. Here are the five things they'll try, and you only need one answer to each." },
+        { "card": "Replies that spoil the routine", "say": "Your opponent didn't read the script. Here's what they'll try instead, and you only need one answer to each." },
         { "reset": "e4 e5 Nf3 Nc6 d4", "play": "d6", "circle": ["d6"], "arrows": [["d6", "e5"]], "say": "One. Black won't take, and holds e5 with the d-pawn instead." },
         { "play": "d5", "circle": ["c6"], "arrows": [["d5", "c6"]], "say": "Push straight past it. The knight has to move, and every square it can go to is worse." },
         { "play": "Nce7", "circle": ["e7"], "say": "It goes backward and blocks its own bishop. The engine says about plus 0.9, and you haven't given up a thing." },
@@ -74,10 +77,11 @@
       ]
     },
     {
-      "title": "The punch",
+      "title": "The e5 kick",
+      "group": "attack",
       "from": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4",
       "beats": [
-        { "card": "The one punch", "say": "Back to your knight on d4. One reply is left, and it's the one good players choose." },
+        { "card": "The e5 kick", "say": "Back to your knight on d4. One reply is left, and it's the one good players choose." },
         { "play": "Nf6", "arrows": [["f6", "e4"]], "say": "Knight to f6, hitting your e-pawn. It's natural development, and there's nothing wrong with it." },
         { "play": "Nxc6 bxc6", "shade": ["a7", "c7", "c6"], "say": "Trade first, same as always. Black's pawns get split up again." },
         { "play": "e5", "circle": ["e5"], "arrows": [["e5", "f6"]], "word": ["f6", "move!"], "say": "Now the punch. The pawn Black just attacked steps forward and kicks the knight." },
@@ -91,7 +95,34 @@
       ]
     },
     {
-      "title": "Game one: the e5 pawn",
+      "title": "The dark-square net",
+      "group": "attack",
+      "beats": [
+        { "card": "The dark-square net", "reset": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5 Nd5 c4 Nb6 Nc3 Bb4 Bd3 O-O O-O Bxc3 bxc3 d6 Bf4 Be6", "shade": ["f6", "g7", "h6"], "say": "When Black gives up the dark-squared bishop, the squares around its king have no guard. Your queen and bishop move in." },
+        { "play": "Qh5 g6", "arrows": [["h5", "h7"], ["d3", "h7"]], "say": "Queen to h5 threatens mate on h7. Black blocks with g6, and now f6 and h6 are holes." },
+        { "play": "Qh6", "circle": ["g7"], "say": "Queen to h6. She sits on the dark squares, one step from g7." },
+        { "arrows": [["h6", "g7"], ["f4", "g5"], ["g5", "f6"]], "say": "The mating picture: something on f6 to guard g7, then queen to g7. Your e5 pawn or your bishop can be that something." },
+        { "play": "Re8", "say": "Black plays a natural rook move, Re8." },
+        { "play": "Bg5", "arrows": [["g5", "d8"], ["g5", "f6"]], "say": "Bishop to g5. It hits the queen, and next it lands on f6. About plus seven." },
+        { "say": "Black's only real defence was to hit back in the centre at once. The rule: no dark bishop, so go for the dark squares." }
+      ]
+    },
+    {
+      "title": "The e5 spike",
+      "group": "attack",
+      "beats": [
+        { "card": "The e5 spike", "reset": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6", "say": "A pawn on e5 is a spike in Black's position. It takes f6 and d6 from every black piece." },
+        { "play": "e5 Ng8", "arrows": [["e5", "f6"], ["e5", "d6"]], "say": "e5. The knight has no good square, so it goes home." },
+        { "play": "Nc3", "circle": ["g8"], "say": "Knight to c3. Black has spent three moves on one knight. About plus three." },
+        { "play": "Ne7", "say": "Black tries to bring it round with Ne7." },
+        { "play": "Bf4", "arrows": [["f4", "e5"]], "say": "Bishop to f4 guards the spike. Then castle long, and the pawn never falls. About plus three." },
+        { "arrows": [["c3", "e4"], ["e4", "d6"]], "shade": ["d6"], "say": "Later, a knight on e4 eyes d6. With the pawn guarding it, Nd6 check is a fork waiting to happen." },
+        { "say": "The rule: when e5 is safe, push it, then guard it with every piece you can." }
+      ]
+    },
+    {
+      "title": "The e5 pawn",
+      "group": "games",
       "setup": true,
       "beats": [
         { "card": "Game one: it goes to plan", "say": "This game is made up by us and checked by Stockfish. Black's moves are all natural ones." },
@@ -117,7 +148,8 @@
       ]
     },
     {
-      "title": "Game two: the king walk",
+      "title": "The king walk",
+      "group": "games",
       "setup": true,
       "beats": [
         { "card": "Game two: the common reply", "say": "Also ours, also engine-checked. This time Black plays the most common move of all." },
@@ -139,7 +171,22 @@
       ]
     },
     {
+      "title": "Traps you set",
+      "group": "traps",
+      "beats": [
+        { "card": "Three traps you set", "reset": "e4 e5 Nf3 Nc6 d4 d6 d5", "say": "Three traps you set. Each one is a natural black move that loses material." },
+        { "play": "Nd4", "circle": ["d4"], "say": "One. Against d6 you pushed d5. The knight jumps forward to d4. It looks active." },
+        { "play": "Nxd4 exd4 Qxd4", "circle": ["d4"], "say": "Trade it, and take the pawn that recaptures. You're a clean pawn up. About plus 2.4." },
+        { "reset": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6 Nc3", "play": "Be7", "say": "Two. After the queen recapture, Black develops with Nf6 and Be7. Natural, and a mistake." },
+        { "play": "e5 Ng8", "arrows": [["e5", "f6"]], "say": "e5! The knight has only g8, and you get a huge lead in development. About plus five." },
+        { "reset": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6 e5 Ng8 Nc3", "say": "Three. Same start, but the knight goes home first." },
+        { "play": "Bc5", "arrows": [["c5", "d4"]], "say": "Bishop to c5 hits your queen. It looks like a gain of time." },
+        { "play": "Qxc5", "circle": ["c5"], "say": "But nothing guards it. Queen takes c5. About plus eight." }
+      ]
+    },
+    {
       "title": "Your game plan",
+      "group": "plan",
       "from": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4",
       "beats": [
         { "card": "So how do you win with this?", "say": "The opening is the easy part. Here's the whole plan in three lines." },
@@ -147,7 +194,7 @@
         { "play": "Nf6 Nxc6 bxc6 e5", "circle": ["e5"], "arrows": [["e5", "f6"]], "say": "Two. When a knight lands on f6 and e5 is safe, push and kick it. A black pawn on d6 means it isn't safe yet." },
         { "play": "Nd5 c4 Nb6", "shade": ["f6", "d6"], "arrows": [["d1", "h5"], ["f1", "d3"]], "say": "Three. Keep that pawn alive, because it takes f6 and d6 from Black. Then bring everything towards the king: bishop to d3, queen to h5." },
         { "say": "That's a good way to win quick games. It isn't a middlegame plan. A careful opponent plays queen to e7, it's level, and then you have to think." },
-        { "say": "So do two things next. Drill these lines until your hands know them, then read the Scotch plan for what to do when the punch doesn't land." }
+        { "say": "So do two things next. Drill these lines until your hands know them, then read the Scotch plan for what to do when the attack doesn't land." }
       ]
     }
   ],
@@ -171,6 +218,12 @@
     { "name": "Game one ends in mate", "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5 Nd5 c4 Nb6 Nc3 Bb4 Bd3 O-O O-O Bxc3 bxc3 d6 Bf4 Be6 Qh5 g6 Qh6 Qd7 Bg5 Bxc4 Bf6 Bxd3 Qg7#", "mate": true },
     { "name": "Game two e5 about +2", "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6 e5", "min": 1.5, "max": 3 },
     { "name": "Game two Bxd6 still well ahead", "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6 e5 Ng8 Nc3 c6 Ne4 Qb6 Nd6+ Bxd6", "min": 1.5 },
-    { "name": "Game two ends in mate", "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6 e5 Ng8 Nc3 c6 Ne4 Qb6 Nd6+ Ke7 Bg5+ Ke6 Bc4#", "mate": true }
+    { "name": "Game two ends in mate", "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6 e5 Ng8 Nc3 c6 Ne4 Qb6 Nd6+ Ke7 Bg5+ Ke6 Bc4#", "mate": true },
+    { "name": "net: Bg5 after Re8 about +7", "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5 Nd5 c4 Nb6 Nc3 Bb4 Bd3 O-O O-O Bxc3 bxc3 d6 Bf4 Be6 Qh5 g6 Qh6 Re8 Bg5", "min": 5.5 },
+    { "name": "spike: Nc3 about +3", "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6 e5 Ng8 Nc3", "min": 2.4 },
+    { "name": "spike: Bf4 about +3", "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6 e5 Ng8 Nc3 Ne7 Bf4", "min": 2.4 },
+    { "name": "trap: Nd4 wins a pawn", "moves": "e4 e5 Nf3 Nc6 d4 d6 d5 Nd4 Nxd4 exd4 Qxd4", "min": 1.8 },
+    { "name": "trap: Be7 e5 about +5", "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6 Nc3 Be7 e5 Ng8", "min": 3.8 },
+    { "name": "trap: Qxc5 about +8", "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6 e5 Ng8 Nc3 Bc5 Qxc5", "min": 6.5 }
   ]
 }

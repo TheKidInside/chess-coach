@@ -16,31 +16,19 @@ const CATALOG = [
   { id: 'slav', name: 'Slav Defence', side: 'b', role: 'Black against 1.d4' },
   { id: 'danya-king', group: 'danya', name: 'The king in endgames', side: 'w', role: 'King first, then opposition, then triangulation' },
   { id: 'danya-loose', group: 'danya', name: 'Loose pieces', side: 'w', role: 'Spot them, count them, overload the guard' },
-  { id: 'danya-pawns', group: 'danya', name: 'Pawn structures', side: 'w', role: 'Open or closed, where the chain points, passed pawns, breakthroughs',
-    credit: `Topics and principles come from GM Daniel Naroditsky's YouTube lessons ("How To Handle Closed Chess Positions", "Mastering Positional Chess", and "Understanding Passed Pawns" and "Pawn Breakthroughs" from his endgame series), paraphrased, with the video moments linked at the end of each level. The script, the coach and the positions are ours, not by or from him. Lines checked with Stockfish 19. To watch next: GothamChess's <a href="https://www.youtube.com/watch?v=yAnNQY2Ac6w" target="_blank" rel="noopener">"Top 5 Pawn Structures You Should Know"</a>, Mayhem Chess's <a href="https://www.youtube.com/watch?v=PAM-BhPF3bI" target="_blank" rel="noopener">"This Video Will Make You A Pawn GENIUS"</a>, and Hanging Pawns' <a href="https://www.youtube.com/watch?v=sVWwCGrPDDM" target="_blank" rel="noopener">"Understanding Pawn Structures"</a> course.` },
+  { id: 'danya-pawns', group: 'danya', name: 'Pawn structures', side: 'w', role: 'Open or closed, where the chain points, passed pawns, breakthroughs' },
   { id: 'structures', group: 'structures', name: 'Pawn structures in depth', side: 'w', role: 'Lone wolf, tram, twins, python, hedgehog and more' },
-  { id: 'walk-london', group: 'walk', walk: 'london', drill: 'london', name: 'London System', side: 'w', role: 'The setup, the punch, then ideas and traps from three coaches, about 40 minutes',
-    credit: `Presentation borrowed from ChessPage1's <a href="https://www.youtube.com/watch?v=dksvHyyI_Vo" target="_blank" rel="noopener">"London System: One Opening against anything"</a>. The "More ideas" chapters retell Coach Kestony's <a href="https://www.youtube.com/watch?v=X0OperXCJMY" target="_blank" rel="noopener">"Top 10 Key Concepts in the London System"</a>, and the "Sharper" chapters GM Igor Smirnov's <a href="https://www.youtube.com/watch?v=dMNnjwT0RPE" target="_blank" rel="noopener">"London System Every Single Line Explained"</a> (Remote Chess Academy), and the "Traps" chapters Chess Vibes' <a href="https://www.youtube.com/watch?v=bMMNRqYNZ8E" target="_blank" rel="noopener">"The 17 BEST Traps In The London System"</a>, in our own words, some with our own example positions. These are original scripts, not by or from any of these channels. The example games are made up. Every line checked with Stockfish 19; where the engine disagrees with a video (Qa4+ and Rc1 against Nb4, dxe5 against the pawn wall, e5 at once against the King's Indian, a3 before the Rb1 queen hunt), the script says so.` },
-  { id: 'walk-scotch', group: 'walk', walk: 'scotch', name: 'Scotch Game', side: 'w', role: 'Watch it start to finish, about 10 minutes' },
-  { id: 'walk-qgd', group: 'walk', walk: 'qgd', name: "Queen's Gambit", side: 'w', role: 'Watch it start to finish, about 10 minutes' },
-  { id: 'walk-najdorf', group: 'walk', walk: 'najdorf', name: 'Sicilian Najdorf', side: 'b', role: 'Watch it start to finish, about 10 minutes' },
-  { id: 'walk-dragon', group: 'walk', walk: 'dragon', name: 'Sicilian Dragon', side: 'b', role: 'Watch it start to finish, about 10 minutes' },
-  { id: 'walk-kid', group: 'walk', walk: 'kid', name: "King's Indian Defence", side: 'b', role: 'The house, the one rule, four opponents, a model attack, traps and the one mistake, about 20 minutes',
-    credit: `Taught in the order of HighChess's <a href="https://www.youtube.com/watch?v=9QQ5qDpscYY" target="_blank" rel="noopener">"Give Me 9 Minutes and I'll Teach You the London System"</a>: the house, the one rule, a plan for each kind of opponent, then traps and the one mistake. An original script, not by or from HighChess. The model game is made up. Every line checked with Stockfish 19; how often each move is played comes from a sample of Lichess games (Sept 2026) by players under 1400 and under 1800.` },
-  { id: 'walk-bishops', group: 'walk', walk: 'bishops', name: "Bishop's Opening", side: 'w', role: 'Two plans and two gambits, about 15 minutes',
-    credit: `Lines and traps from GM Igor Smirnov's <a href="https://www.youtube.com/watch?v=s4466dzeDms" target="_blank" rel="noopener">"They Will QUIT Chess After You Play This Opening"</a> (Remote Chess Academy), retold in our own words: the script is ours, not by or from GM Smirnov. Presentation borrowed from ChessPage1's London video. Every line checked with Stockfish 19; where the engine is less sure than the video (the h4 bait), the script says so.` },
-  { id: 'walk-scholars', group: 'walk', walk: 'scholars', name: "Beating the Scholar's Mate", side: 'b', role: 'Stop the early queen, then punish it, about 15 minutes',
-    credit: `Lines and traps from Yellow Rook's <a href="https://www.youtube.com/watch?v=yusczVFpEGo" target="_blank" rel="noopener">"I Feared the Scholar's Mate, Now I Love When They Try It"</a>, retold in our own words: the script is ours, not by or from Yellow Rook. Presentation borrowed from ChessPage1's London video. Every line checked with Stockfish 19; where the engine disagrees with the video (the Ne5 trap, Bg4 vs Nb4), the script says so.` },
-  { id: 'walk-friedliver', group: 'walk', walk: 'friedliver', name: 'Fried Liver Attack', side: 'w', role: 'The attack, its mates and every refutation, about 15 minutes',
-    credit: `An original script, not taken from a video. Presentation borrowed from ChessPage1's <a href="https://www.youtube.com/watch?v=dksvHyyI_Vo" target="_blank" rel="noopener">"London System: One Opening against anything"</a>. Every line checked with Stockfish 19; how often each move is played comes from a sample of Lichess games by players under 1800 (Sept 2026).` },
+  { id: 'walk-london', group: 'walk', walk: 'london', drill: 'london', name: 'London System', side: 'w', role: 'Annoying replies, five attacking themes, two model games and the traps, about 50 minutes' },
+  { id: 'walk-scotch', group: 'walk', walk: 'scotch', name: 'Scotch Game', side: 'w', role: 'Annoying replies, three attacking themes, two model games, traps, about 15 minutes' },
+  { id: 'walk-qgd', group: 'walk', walk: 'qgd', name: "Queen's Gambit", side: 'w', role: 'Annoying replies, three attacking themes, two model games, traps, about 15 minutes' },
+  { id: 'walk-najdorf', group: 'walk', walk: 'najdorf', name: 'Sicilian Najdorf', side: 'b', role: 'Annoying replies, three attacking themes, two model games, traps, about 15 minutes' },
+  { id: 'walk-dragon', group: 'walk', walk: 'dragon', name: 'Sicilian Dragon', side: 'b', role: 'Annoying replies, three attacking themes, two model games, traps, about 15 minutes' },
+  { id: 'walk-kid', group: 'walk', walk: 'kid', name: "King's Indian Defence", side: 'b', role: 'The house, annoying replies, four opponents, three attacking themes, traps, about 25 minutes' },
+  { id: 'walk-bishops', group: 'walk', walk: 'bishops', name: "Bishop's Opening", side: 'w', role: 'Annoying replies, three attacking themes, two gambit traps, about 15 minutes' },
+  { id: 'walk-scholars', group: 'walk', walk: 'scholars', name: "Beating the Scholar's Mate", side: 'b', role: 'Stop the early queen, three ways to punish it, about 15 minutes' },
+  { id: 'walk-friedliver', group: 'walk', walk: 'friedliver', name: 'Fried Liver Attack', side: 'w', role: 'Three refutations, three attacking themes, traps, about 15 minutes' },
 ].map((c) => ({ group: 'openings', ...c }));
 const GROUPS = [['openings', 'Openings'], ['danya', "Danya's lessons"], ['structures', 'Pawn structures'], ['walk', 'Walkthroughs'], ['middle', 'Middlegames']];
-const CREDITS = {
-  openings: `Format borrowed from Team Liquid's <a href="https://www.youtube.com/watch?v=baJ848UCB-0" target="_blank" rel="noopener">"Magnus Teaches the London System (to every Elo)"</a>. These are original lessons, not by or from Magnus Carlsen. Lines checked with Stockfish 19. Frequencies come from a sample of 812,516 Lichess rated games (Sept 2026), and some cells are small.`,
-  danya: `Topics and principles come from GM Daniel Naroditsky's YouTube lessons, paraphrased, with the video moments linked at the end of each level. He did not teach these as four levels: the script, the coach and the choice of positions are ours, including classic studies and games. Lines checked with Stockfish 19.`,
-  structures: `Ideas gathered from the websites linked at the end of each level, retold in our own words. The nicknames and the four levels are ours; two examples are real 1972 Fischer-Spassky games. Lines checked with Stockfish 19.`,
-  walk: `Presentation borrowed from ChessPage1's <a href="https://www.youtube.com/watch?v=dksvHyyI_Vo" target="_blank" rel="noopener">"London System: One Opening against anything"</a>. These are original scripts, not by or from ChessPage1. The example games are made up, not real games. Lines checked with Stockfish 19.`,
-};
 const STORE_KEY = 'chess-coach-elo-v1';
 const SVGNS = 'http://www.w3.org/2000/svg';
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -745,7 +733,6 @@ function showMg(on) {
 function renderPicker() {
   markGroups();
   const group = groupOf(E.id);
-  $('credit').innerHTML = CATALOG.find((c) => c.id === E.id)?.credit || CREDITS[group];
   const box = $('picker');
   box.textContent = '';
   CATALOG.filter((c) => c.group === group).forEach((c) => {
@@ -792,7 +779,6 @@ function build(root) {
         <div class="el-scroll" data-el="scroll"></div>
       </section>
     </div>
-    <footer class="el-credit" data-el="credit"></footer>
     <div class="mg-view hidden" data-el="mg"></div>`;
   E.arrows = userArrows($('board').parentElement);   // right-drag to draw your own arrows
   GROUPS.forEach(([g, label]) => {

@@ -12,16 +12,18 @@
   ],
   "chapters": [
     {
-      "title": "Why this attack",
+      "title": "Why the Fried Liver",
+      "group": "start",
       "beats": [
         { "card": "Two pieces, one square", "say": "The Fried Liver is the most famous trap in the Italian Game. Your bishop and knight gang up on f7, and if Black takes back the wrong way, the black king gets dragged into the middle." },
         { "say": "It's popular for a reason. Under 1800 in our Lichess sample, about a third of White players go knight to g5 here. After d5, Black takes back the wrong way almost half the time." },
-        { "say": "But Black has good answers too. We'll learn the attack, its mating patterns, then each refutation and what you do against it." },
+        { "say": "But Black has good answers too. We'll meet the annoying replies first, then three attacking themes, then the traps where the king goes wrong." },
         { "say": "The script is our own, checked move by move with Stockfish. You're White." }
       ]
     },
     {
       "title": "The setup",
+      "group": "start",
       "setup": true,
       "beats": [
         { "card": "Five moves to the fork in the road", "say": "Five moves. Watch the list tick itself off." },
@@ -34,27 +36,103 @@
       ]
     },
     {
-      "title": "The Fried Liver",
+      "title": "Knight to a5",
+      "group": "replies",
+      "flip": true,
       "from": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5",
       "beats": [
-        { "card": "Knight takes d5: the mistake", "say": "The natural recapture is knight takes d5. It looks fine. It loses the right to castle." },
+        { "card": "Knight to a5", "say": "The best players don't take on d5. About a third of the time under 1800, Black plays knight to a5." },
+        { "play": "Na5", "arrows": [["a5", "c4"]], "say": "Knight to a5 hits your bishop. Black gives up a pawn for quick development." },
+        { "play": "Bb5+", "arrows": [["b5", "e8"]], "say": "Bishop to b5, check. Keep the bishop alive." },
+        { "play": "c6 dxc6 bxc6", "say": "Black blocks, you take, Black takes back." },
+        { "play": "Be2", "circle": ["e2"], "say": "Bishop to e2. You're a pawn up, but your pieces are tangled." },
+        { "play": "h6", "arrows": [["h6", "g5"]], "say": "h6 kicks your knight." },
+        { "play": "Nf3 e4", "arrows": [["e4", "f3"]], "say": "It goes back to f3, and e4 kicks it again." },
+        { "play": "Ne5", "circle": ["e5"], "say": "Knight to e5, the best square. Stockfish calls it dead level." },
+        { "say": "So this is the honest truth: against knight to a5, the Fried Liver is over. You keep a pawn, Black keeps the activity. Play solid moves and castle." }
+      ]
+    },
+    {
+      "title": "b5 and Nd4",
+      "group": "replies",
+      "flip": true,
+      "from": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5",
+      "beats": [
+        { "card": "b5 and Nd4", "say": "Two rarer tries hit your bishop with a pawn or a knight. One move handles both." },
+        { "play": "b5", "arrows": [["b5", "c4"]], "say": "Pawn to b5 attacks the bishop." },
+        { "play": "Bxb5", "drill": false, "say": "Taking it looks greedy and good." },
+        { "play": "Qxd5", "arrows": [["d5", "g2"], ["d5", "b5"]], "say": "But the queen takes d5 and hits your bishop on b5 and the pawn on g2. Black is fine." },
+        { "reset": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 b5", "play": "Bf1", "circle": ["f1"], "say": "Instead, bishop all the way back to f1. It looks silly, but d5 stays defended and b5 is weak. About plus 0.5." },
+        { "reset": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5", "play": "Nd4", "arrows": [["d4", "c2"]], "say": "Knight to d4, about one in eight, threatens a fork on c2." },
+        { "play": "c3", "arrows": [["c3", "d4"]], "say": "Kick it with c3." },
+        { "play": "b5 Bf1", "circle": ["f1"], "say": "Black chases the bishop, and it goes back to f1 again." },
+        { "play": "Nxd5 cxd4 Qxg5", "say": "Black takes on d5, you take the knight, the queen takes yours." },
+        { "play": "Bxb5+ Kd8", "say": "Bishop takes b5 with check. The black king loses castling." },
+        { "play": "O-O", "circle": ["g1"], "say": "Castle. You're a pawn up, about plus 0.6." }
+      ]
+    },
+    {
+      "title": "The Traxler",
+      "group": "replies",
+      "flip": true,
+      "from": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5",
+      "beats": [
+        { "card": "The Traxler", "say": "The wildest answer ignores f7 completely. About one in eight under 1800." },
+        { "play": "Bc5", "arrows": [["c5", "f2"]], "say": "Bishop to c5. Black lets you take f7 and goes after your f2." },
+        { "play": "Bxf7+", "arrows": [["c4", "f7"]], "say": "Take with the bishop, with check. Stockfish: about plus 1.2, your best result against a sound defence." },
+        { "play": "Ke7", "circle": ["e7"], "say": "The king moves." },
+        { "play": "Bb3", "circle": ["b3"], "say": "Bishop back to b3. You're a pawn up and Black's king can't castle. Keep it simple from here." },
+        { "reset": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5", "play": "Nxf7", "drill": false, "arrows": [["f7", "d8"], ["f7", "h8"]], "say": "Two in three players take with the knight instead, forking queen and rook." },
+        { "play": "Bxf2+", "circle": ["f2"], "say": "Black ignores it: bishop takes f2, check. Now one slip and you're mated." },
+        { "play": "Ke2", "drill": false, "say": "King to e2?" },
+        { "play": "Nd4+", "arrows": [["d4", "e2"]], "say": "Knight to d4, check, and the black pieces swarm. Stockfish says Black is winning." },
+        { "reset": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5 Nxf7 Bxf2+", "play": "Kxf2 Nxe4+", "drill": false, "say": "Even the best line, king takes f2, is a fight. The knight comes in with check." },
+        { "play": "Kg1 Qh4", "drill": false, "arrows": [["h4", "f2"]], "say": "King to g1, queen to h4. The engine says it's level, if you find a string of only-moves." },
+        { "play": "Nxh8", "drill": false, "say": "Greed: knight takes the rook?" },
+        { "play": "Qf2#", "circle": ["g1"], "say": "Queen to f2 is mate, guarded by the knight on e4. That's why you take on f7 with the bishop." }
+      ]
+    },
+    {
+      "title": "Knight takes f7",
+      "group": "attack",
+      "from": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5",
+      "beats": [
+        { "card": "Knight takes f7", "say": "The natural recapture is knight takes d5. It looks fine. It loses the right to castle." },
         { "play": "Nxd5", "circle": ["d5"], "say": "Knight takes d5. Its bishop on c4 is now blocked, and f7 is guarded only by the king." },
         { "play": "Nxf7", "circle": ["f7"], "say": "Knight takes f7! It forks the queen and the rook. Stockfish: about plus 0.9." },
         { "play": "Kxf7", "say": "The king has to take, or Black just loses the rook." },
         { "play": "Qf3+", "arrows": [["f3", "f7"], ["f3", "d5"]], "say": "Queen to f3, check. It also hits the d5 knight a second time." },
-        { "play": "Ke6", "circle": ["e6"], "say": "Ke6 is Black's best. The king steps forward to guard d5 and walks into the middle." },
-        { "play": "Nc3", "arrows": [["c3", "d5"]], "say": "Knight to c3. Now three pieces hit d5, and the knight there can't move: it's pinned to the king." },
+        { "play": "Ke6", "circle": ["e6"], "say": "Ke6 is Black's best. The king steps forward to guard d5 and walks into the middle." }
+      ]
+    },
+    {
+      "title": "Pile on the pin",
+      "group": "attack",
+      "beats": [
+        { "card": "Pile on the pin", "reset": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6", "play": "Nc3", "arrows": [["c3", "d5"], ["c4", "d5"], ["f3", "d5"]], "say": "The king walked to e6 to guard d5. Now pile on that knight. Knight to c3: three pieces hit d5, and it is pinned to the king." },
         { "play": "Ncb4", "arrows": [["b4", "d5"], ["b4", "c2"]], "say": "Black's best is knight to b4, guarding d5 and eyeing c2." },
         { "play": "O-O", "circle": ["g1"], "say": "Castle. Your king is safe, theirs is in the middle." },
         { "play": "c6", "circle": ["d5"], "say": "c6 props up d5 one more time." },
         { "play": "d4", "arrows": [["d4", "e5"], ["c1", "g5"]], "say": "d4 opens lines to the king on e6. Stockfish: about plus 0.7. You're a piece down, with the better position." },
-        { "reset": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3 Ncb4", "play": "a3", "drill": false, "arrows": [["a3", "b4"]], "say": "Old books play a3, kicking the knight. It's a mistake." },
-        { "play": "Nxc2+", "arrows": [["c2", "e1"], ["c2", "a1"]], "say": "The knight takes c2 with check and forks the rook. Stockfish now prefers Black. Queen to e4 is no better. Castle." },
-        { "reset": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5", "play": "d4", "arrows": [["d4", "e5"]], "say": "One more option: d4 at once, the Lolli Attack. Stockfish rates it about plus 0.7, close to the Fried Liver. Pick one and know it." }
+        { "reset": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3 Ncb4", "play": "a3", "drill": false, "arrows": [["a3", "b4"]], "say": "A warning: kicking the knight with a3 is a mistake." },
+        { "play": "Nxc2+", "arrows": [["c2", "e1"], ["c2", "a1"]], "say": "The knight takes c2 with check and forks the rook. Stockfish now prefers Black. Queen to e4 is no better. Castle." }
       ]
     },
     {
-      "title": "Mating patterns",
+      "title": "Open the centre",
+      "group": "attack",
+      "beats": [
+        { "card": "Open the centre", "reset": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3 Ncb4 O-O c6", "circle": ["e6"], "say": "The black king is stuck in the middle. Open lines towards it, even at the cost of a pawn." },
+        { "play": "d4", "arrows": [["d4", "e5"], ["c1", "g5"]], "say": "d4. The pawn offers itself to open the e-file and the c1 bishop. About plus 0.7." },
+        { "reset": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3 Ncb4 O-O c6 d4", "play": "exd4", "say": "If Black grabs the d4 pawn..." },
+        { "play": "Re1+", "arrows": [["e1", "e6"]], "say": "...the rook joins with check down the open file. Stockfish: about plus four, and more the deeper it looks. The king is out in the open with nowhere to hide." },
+        { "reset": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5", "play": "d4", "arrows": [["d4", "e5"]], "say": "The same idea works a move earlier: d4 at once, the Lolli Attack. About plus 0.7, close to the Fried Liver. Pick one and know it." },
+        { "say": "The rule: a king in the middle wants closed lines. Your job is to open them, with pawns if you have to." }
+      ]
+    },
+    {
+      "title": "Where the king goes wrong",
+      "group": "traps",
       "from": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+",
       "beats": [
         { "card": "Where the king goes wrong", "say": "Under 1800, Black finds king to e6 only about a third of the time. Here's how to punish the others." },
@@ -72,64 +150,25 @@
         { "reset": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+", "play": "Ke7", "circle": ["e7"], "say": "King to e7 leaves d5 with one defender." },
         { "play": "Bxd5", "say": "Bishop takes d5, back to even material." },
         { "play": "Nd4", "arrows": [["d4", "f3"]], "say": "The knight jumps at your queen." },
-        { "play": "Qf7+ Kd6", "circle": ["d6"], "say": "Queen to f7, check, and the king has to walk up to d6. Stockfish: about plus three, and the king has no shelter." },
-        { "reset": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3 Ncb4 O-O c6 d4", "play": "exd4", "say": "Back in the main line. If Black grabs the d4 pawn..." },
-        { "play": "Re1+", "arrows": [["e1", "e6"]], "say": "...the rook joins with check down the open file. Stockfish: about plus four, and more the deeper it looks. The king is out in the open with nowhere to hide." }
+        { "play": "Qf7+ Kd6", "circle": ["d6"], "say": "Queen to f7, check, and the king has to walk up to d6. Stockfish: about plus three, and the king has no shelter." }
       ]
     },
     {
-      "title": "Refutation one: Na5", "flip": true,
-      "from": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5",
+      "title": "When Black ignores f7",
+      "group": "traps",
       "beats": [
-        { "card": "The main line: knight to a5", "say": "The best players don't take on d5. About a third of the time under 1800, Black plays knight to a5." },
-        { "play": "Na5", "arrows": [["a5", "c4"]], "say": "Knight to a5 hits your bishop. Black gives up a pawn for quick development." },
-        { "play": "Bb5+", "arrows": [["b5", "e8"]], "say": "Bishop to b5, check. Keep the bishop alive." },
-        { "play": "c6 dxc6 bxc6", "say": "Black blocks, you take, Black takes back." },
-        { "play": "Be2", "circle": ["e2"], "say": "Bishop to e2. You're a pawn up, but your pieces are tangled." },
-        { "play": "h6", "arrows": [["h6", "g5"]], "say": "h6 kicks your knight." },
-        { "play": "Nf3 e4", "arrows": [["e4", "f3"]], "say": "It goes back to f3, and e4 kicks it again." },
-        { "play": "Ne5", "circle": ["e5"], "say": "Knight to e5, the best square. Stockfish calls it dead level." },
-        { "say": "So this is the honest truth: against knight to a5, the Fried Liver is over. You keep a pawn, Black keeps the activity. Play solid moves and castle." }
-      ]
-    },
-    {
-      "title": "Refutation two: b5 and Nd4", "flip": true,
-      "from": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5",
-      "beats": [
-        { "card": "Two side tricks, one answer", "say": "Two rarer tries hit your bishop with a pawn or a knight. One move handles both." },
-        { "play": "b5", "arrows": [["b5", "c4"]], "say": "Pawn to b5 attacks the bishop." },
-        { "play": "Bxb5", "drill": false, "say": "Taking it looks greedy and good." },
-        { "play": "Qxd5", "arrows": [["d5", "g2"], ["d5", "b5"]], "say": "But the queen takes d5 and hits your bishop on b5 and the pawn on g2. Black is fine." },
-        { "reset": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 b5", "play": "Bf1", "circle": ["f1"], "say": "Instead, bishop all the way back to f1. It looks silly, but d5 stays defended and b5 is weak. About plus 0.5." },
-        { "reset": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5", "play": "Nd4", "arrows": [["d4", "c2"]], "say": "Knight to d4, about one in eight, threatens a fork on c2." },
-        { "play": "c3", "arrows": [["c3", "d4"]], "say": "Kick it with c3." },
-        { "play": "b5 Bf1", "circle": ["f1"], "say": "Black chases the bishop, and it goes back to f1 again." },
-        { "play": "Nxd5 cxd4 Qxg5", "say": "Black takes on d5, you take the knight, the queen takes yours." },
-        { "play": "Bxb5+ Kd8", "say": "Bishop takes b5 with check. The black king loses castling." },
-        { "play": "O-O", "circle": ["g1"], "say": "Castle. You're a pawn up, about plus 0.6." }
-      ]
-    },
-    {
-      "title": "Refutation three: the Traxler", "flip": true,
-      "from": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5",
-      "beats": [
-        { "card": "Bishop to c5: Black counterattacks", "say": "The wildest answer ignores f7 completely. About one in eight under 1800." },
-        { "play": "Bc5", "arrows": [["c5", "f2"]], "say": "Bishop to c5. Black lets you take f7 and goes after your f2." },
-        { "play": "Bxf7+", "arrows": [["c4", "f7"]], "say": "Take with the bishop, with check. Stockfish: about plus 1.2, your best result against a sound defence." },
-        { "play": "Ke7", "circle": ["e7"], "say": "The king moves." },
-        { "play": "Bb3", "circle": ["b3"], "say": "Bishop back to b3. You're a pawn up and Black's king can't castle. Keep it simple from here." },
-        { "reset": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5", "play": "Nxf7", "drill": false, "arrows": [["f7", "d8"], ["f7", "h8"]], "say": "Two in three players take with the knight instead, forking queen and rook." },
-        { "play": "Bxf2+", "circle": ["f2"], "say": "Black ignores it: bishop takes f2, check. Now one slip and you're mated." },
-        { "play": "Ke2", "drill": false, "say": "King to e2?" },
-        { "play": "Nd4+", "arrows": [["d4", "e2"]], "say": "Knight to d4, check, and the black pieces swarm. Stockfish says Black is winning." },
-        { "reset": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5 Nxf7 Bxf2+", "play": "Kxf2 Nxe4+", "drill": false, "say": "Even the best line, king takes f2, is a fight. The knight comes in with check." },
-        { "play": "Kg1 Qh4", "drill": false, "arrows": [["h4", "f2"]], "say": "King to g1, queen to h4. The engine says it's level, if you find a string of only-moves." },
-        { "play": "Nxh8", "drill": false, "say": "Greed: knight takes the rook?" },
-        { "play": "Qf2#", "circle": ["g1"], "say": "Queen to f2 is mate, guarded by the knight on e4. That's why you take on f7 with the bishop." }
+        { "card": "When Black ignores f7", "reset": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5", "say": "Two tempting moves that ignore your threat on f7, and how to punish each." },
+        { "play": "Nxe4", "arrows": [["e4", "g5"]], "say": "One. Knight takes e4, hitting your knight on g5. It looks like a counterattack." },
+        { "play": "Bxf7+ Ke7", "circle": ["e7"], "say": "Bishop takes f7, check. The king has to step up to e7, and it can never castle." },
+        { "play": "d4", "arrows": [["d4", "e5"]], "say": "Then d4 opens the centre while the king stands in it. About plus three." },
+        { "reset": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5", "play": "Qe7", "circle": ["f7"], "say": "Two. Queen to e7 guards f7 a second time? Look again." },
+        { "play": "Bxf7+ Kd8", "arrows": [["g5", "f7"]], "say": "Bishop takes f7, check. The queen can't take back, the knight on g5 guards it. King to d8." },
+        { "play": "Bb3", "circle": ["d8"], "say": "Bishop back to b3. A clean pawn up, and Black's king has lost its castling. About plus 2.4." }
       ]
     },
     {
       "title": "Your game plan",
+      "group": "plan",
       "from": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5",
       "beats": [
         { "card": "Four rules", "say": "The whole thing in four lines." },
@@ -161,6 +200,9 @@
     { "name": "Traxler Bb3 about +1", "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5 Bxf7+ Ke7 Bb3", "eval": 1 },
     { "name": "Traxler Ke2 Nd4+ losing", "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5 Nxf7 Bxf2+ Ke2 Nd4+", "max": -2.5 },
     { "name": "Traxler Kg1 Qh4 level", "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5 Nxf7 Bxf2+ Kxf2 Nxe4+ Kg1 Qh4", "eval": 0 },
-    { "name": "Traxler Qf2 mate", "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5 Nxf7 Bxf2+ Kxf2 Nxe4+ Kg1 Qh4 Nxh8 Qf2#", "mate": true }
+    { "name": "Traxler Qf2 mate", "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5 Nxf7 Bxf2+ Kxf2 Nxe4+ Kg1 Qh4 Nxh8 Qf2#", "mate": true },
+    { "name": "ignore: Nxe4 Bxf7+ Ke7 d4 about +2", "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Nxe4 Bxf7+ Ke7 d4", "min": 1.4 },
+    { "name": "ignore: Qe7 Bxf7+ Kd8 Bb3 about +2.4", "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Qe7 Bxf7+ Kd8 Bb3", "min": 1.8 },
+    { "name": "open: d4 about +0.7", "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3 Ncb4 O-O c6 d4", "eval": 0.7 }
   ]
 }
