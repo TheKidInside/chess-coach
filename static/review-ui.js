@@ -8,6 +8,7 @@ import { moveSound } from './sound.js';
 import { parsePgnFile, gameFromPgn, analyseGame, classifyGame, summarise, trapIndex, findTraps, momentsOf, winWhite, moveNum, mateWords, BAD, LABEL, themeWords } from './review.js';
 import { commentFor, bookNotes, toSpeech, swapSides } from './review-words.js';
 import { pvGain, worth } from './why.js';
+import { findPatterns, patternsContext } from './patterns.js';
 
 export const MARK = { brilliant: '!!', great: '!', best: '★', excellent: '✓', good: '✓', book: '≡', forced: '→', inaccuracy: '?!', mistake: '?', miss: '✕', blunder: '??' };
 const KEY = new Set(['brilliant', 'great', 'inaccuracy', 'mistake', 'miss', 'blunder']);
@@ -41,7 +42,8 @@ export const legendHtml = (mode) => `
   <span class="eyebrow">Arrows</span>${ARROWS[mode].map(([k, t]) => `<span class="lg-item">${arrowKey(k)}${t}</span>`).join('')}
   <details class="lg-symbols"><summary>Symbols</summary><div class="lg-pop">${Object.keys(LABEL).map((k) => `<span class="rv-badge ${k}">${MARK[k]}</span><b>${LABEL[k]}</b><span class="muted">${MEANS[k]}</span>`).join('')}<span class="muted small lg-note">Percentages are winning chances, compared with the best move.</span></div></details>`;
 
-export function createReview({ S, $, esc, render, syncTools, runAnalysis, setView, drawArrows, updateEval, evalText, toast, api, switchTab, ecoReady, openings, showLines }) {
+export function createReview({ S, $, esc, render, syncTools, runAnalysis, setView, drawArrows, updateEval, evalText, toast, api, switchTab, ecoReady, openings, showLines, go }) {
+  let patRes = null, patKey = '';
   let view = 'home', running = null, pending = null, ask = null, declined = null, notes = null, traps = null, lastKey = -1, linesTimer = 0;
   const panel = () => $('#review');
   const settings = () => P.data.settings;
@@ -50,11 +52,12 @@ export function createReview({ S, $, esc, render, syncTools, runAnalysis, setVie
   function show(v = view) {
     view = S.review ? 'review' : v;
     syncTools();
-    $('#analyze-free').classList.toggle('hidden', !!S.review || view === 'running');
+    $('#analyze-free').classList.toggle('hidden', !!S.review || view === 'running' || view === 'patterns');
     if (view === 'review') renderReview();
     else if (view === 'running') renderRunning();
     else if (view === 'pick') renderPick();
     else if (view === 'ask' && ask) renderAsk();
+    else if (view === 'patterns') renderPatterns();
     else renderHome();
   }
 
@@ -78,6 +81,7 @@ export function createReview({ S, $, esc, render, syncTools, runAnalysis, setVie
         ${onBoard ? '<button id="rv-board">Review the game on the board</button>' : ''}
       </div>
       ${error ? `<div class="banner bad">${esc(error)}</div>` : ''}
+      ${reviews.length || unreviewedSaved().length ? `<button type="button" class="tapcard rv-pat-cta" id="rv-patterns"><span class="coach-av" aria-hidden="true"></span><span><b>My mistake patterns</b><small>${reviews.length ? `Your mistakes from ${reviews.length} reviewed game${reviews.length === 1 ? '' : 's'}, grouped, with a likely reason and a fix` : 'Review your saved games to see what keeps going wrong'}</small></span></button>` : ''}
       ${memoryHtml(m, reviews)}`;
     $('#rv-speed').value = settings().reviewSpeed || 'standard';
     $('#rv-speed').onchange = (e) => { settings().reviewSpeed = e.target.value; save(); };
@@ -89,6 +93,7 @@ export function createReview({ S, $, esc, render, syncTools, runAnalysis, setVie
     drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); readFiles(e.dataTransfer.files); };
     if (onBoard) $('#rv-board').onclick = () => (S.boardColor ? reviewGame(S.game.pgn(), S.boardColor) : takeText(S.game.pgn(), true));
     panel().querySelectorAll('[data-open]').forEach((b) => { b.onclick = () => openSaved(b.dataset.open, b.dataset.ply === undefined ? null : +b.dataset.ply); });
+    $('#rv-patterns')?.addEventListener('click', () => show('patterns'));
   }
 
   function memoryHtml(m, reviews) {
@@ -307,7 +312,7 @@ export function createReview({ S, $, esc, render, syncTools, runAnalysis, setVie
     }
   }
 
-  async function reviewAll(games) {
+  async function reviewAll(games, side = sideOf, back = 'home') {
     stopVoice();
     if (running) running.cancelled = true;
     const token = running = { batch: games.length, index: 0, label: '', done: 0, total: 1, cancelled: false };
@@ -318,14 +323,14 @@ export function createReview({ S, $, esc, render, syncTools, runAnalysis, setVie
       token.index++; token.label = title(game); token.done = 0;
       renderRunning();
       try {
-        const you = sideOf(game);
+        const you = side(game);
         const res = await analyseOne(game, you, true, (d, t) => { token.done = d; token.total = t; if (running === token) renderRunning(); }, () => token.cancelled);
         if (res) { remember(game, you, res); reviewed++; }
       } catch { failed++; }
     }
     if (running !== token) return;
-    running = null; pending = null; view = 'home';
-    show('home');
+    running = null; pending = null; view = back;
+    show(back);
     toast(`<b>${reviewed} game${reviewed === 1 ? '' : 's'} reviewed</b>${failed ? `${failed} failed` : 'Added to what I remember'}`);
   }
 
@@ -344,6 +349,88 @@ export function createReview({ S, $, esc, render, syncTools, runAnalysis, setVie
     $('#rv-label').textContent = (r.batch ? `Game ${r.index} of ${r.batch}: ` : '') + r.label;
     $('#rv-bar').style.width = `${pct}%`;
     $('#rv-count').textContent = `Stockfish is checking position ${Math.min(r.done + 1, r.total)} of ${r.total}.`;
+  }
+
+  // ------------------------------------------------------- my mistake patterns ---
+
+  // Finished games played in this app (or saved from a paste) that have no review yet.
+  function unreviewedSaved() {
+    const out = [];
+    for (const g of P.data.games || []) {
+      if (g.result === 'unfinished' || !g.pgn || g.fromFen || /\[FEN /.test(g.pgn) || !g.color) continue;
+      let game;
+      try { game = gameFromPgn(g.pgn); } catch { continue; }
+      if (game.moves.length >= 10 && !getReview(game.id)) out.push({ game, you: g.color });
+    }
+    return out;
+  }
+
+  async function buildPatterns() {
+    const reviews = P.data.reviews || [];
+    const key = reviews.map((r) => r.id).join('|');
+    if (patRes && patKey === key) return patRes;
+    const eco = await ecoReady();
+    const records = [];
+    for (const r of reviews) {
+      try {
+        if (r.evals) {
+          const game = gameFromPgn(r.pgn);
+          records.push({ id: r.id, date: r.date, game, you: r.you, evals: r.evals, plies: classifyGame(game, r.evals, { eco }) });
+        } else {   // older reviews keep only the moments
+          records.push({ id: r.id, date: r.date, you: r.you, plies: (r.moments || []).filter((m) => m.theme).map((m) => ({ ...m, color: r.you })) });
+        }
+      } catch { /* a game that no longer parses is skipped */ }
+    }
+    patRes = findPatterns(records); patKey = key;
+    return patRes;
+  }
+
+  async function renderPatterns() {
+    panel().innerHTML = '<div class="olist-head"><span class="eyebrow">My mistake patterns</span></div><p class="muted small">Reading your reviews…</p>';
+    const res = await buildPatterns();
+    if (view !== 'patterns' || S.review) return;
+    const todo = unreviewedSaved();
+    const say = (t) => `<div class="say"><span class="coach-av" aria-hidden="true"></span><div class="say-b">${t}</div></div>`;
+    const top = res.groups[0];
+    const intro = !res.groups.length
+      ? say(res.games ? 'No bad moves in your reviewed games. Review more games and the patterns will show here.' : 'No reviewed games yet. Review some games and I will group your mistakes here.')
+      : say(`<b class="say-t">Most of your lost chances: ${esc(top.name.toLowerCase())}</b>${res.moves} bad move${res.moves === 1 ? '' : 's'} in ${res.games} reviewed game${res.games === 1 ? '' : 's'}, grouped by what went wrong. ${res.games < 5 ? 'That is only a few games, so treat the reasons as early guesses.' : 'Start with the top group.'}`);
+    const SEV = { blunder: ['blunder', 'blunders'], mistake: ['mistake', 'mistakes'], miss: ['miss', 'misses'], inaccuracy: ['inaccuracy', 'inaccuracies'] };
+    const sevText = (g) => Object.entries(SEV).filter(([k]) => g.sev[k]).map(([k, w]) => `${g.sev[k]} ${w[g.sev[k] === 1 ? 0 : 1]}`).join(', ');
+    const row = (x) => `<button class="rv-moment" data-open="${esc(x.id)}" data-ply="${x.ply}"><span class="rv-badge ${esc(x.cls)}">${esc(MARK[x.cls] || '')}</span><span class="grow">${esc(x.label)}${x.bestSan ? ` <span class="muted">better ${esc(x.bestSan)}</span>` : ''}</span><span class="muted small">-${x.loss}% · ${esc(x.date)}</span></button>`;
+    panel().innerHTML = `
+      <div class="olist-head"><span class="eyebrow">My mistake patterns</span><button id="rv-pat-back">Back</button></div>
+      ${intro}
+      ${todo.length ? `<div class="banner warn rv-pat-todo"><span class="small"><b>${todo.length} saved game${todo.length === 1 ? ' is' : 's are'} not reviewed yet.</b> Review ${todo.length === 1 ? 'it' : 'them'} so the patterns cover more games (about 30 seconds a game).</span><button class="primary" id="rv-pat-review">Review ${todo.length === 1 ? 'it' : `all ${todo.length}`}</button></div>` : ''}
+      <div class="rv-pats">${res.groups.map((g, i) => `
+        <details class="rv-pat" ${i === 0 ? 'open' : ''}>
+          <summary><span class="n">${i + 1}</span><span class="grow"><span class="row"><b>${esc(g.name)}</b><span class="imp ${g.impact}">${g.impact === 'high' ? 'Costs most' : g.impact === 'medium' ? 'Medium' : 'Low'}</span></span>
+            <span class="diag-bar ${g.impact}"><span style="width:${Math.max(4, Math.round((g.loss / Math.max(1, res.groups[0].loss)) * 100))}%"></span></span>
+            <span class="muted small">${g.count} move${g.count === 1 ? '' : 's'} in ${g.games} game${g.games === 1 ? '' : 's'} · ${esc(sevText(g))}</span></span></summary>
+          <div class="rv-pat-body">
+            <p class="small muted">${esc(g.what)}</p>
+            <div class="rv-pat-why"><span class="eyebrow">Likely why${g.sure ? '' : ' · early guess'}</span><p>${esc(g.why)}</p>${g.evidence ? `<p class="muted small">${esc(g.evidence)}.</p>` : ''}</div>
+            <div class="rv-pat-fix"><span class="eyebrow">The fix</span><p>${esc(g.fix)}</p>
+              <div class="btnrow">${g.drills.map(([label], j) => `<button data-drill="${g.k}.${j}">${esc(label)}</button>`).join('')}<button class="linkish" data-pat-ask="${i}">Ask the coach why</button></div></div>
+            <details class="rv-group" ${g.count <= 4 ? 'open' : ''}><summary>Your moves <span class="muted small">${g.count}, worst first</span></summary>${g.examples.slice(0, 12).map(row).join('')}</details>
+          </div>
+        </details>`).join('')}</div>
+      ${res.groups.length ? '<p class="muted small">Groups come from Stockfish and the board, ranked by the winning chances they cost. The reasons are guesses from what the moves have in common; open a move to see it in the game.</p>' : ''}`;
+    $('#rv-pat-back').onclick = () => show('home');
+    $('#rv-pat-review')?.addEventListener('click', () => { const sides = new Map(todo.map((x) => [x.game.id, x.you])); reviewAll(todo.map((x) => x.game), (g) => sides.get(g.id), 'patterns'); });
+    panel().querySelectorAll('[data-open]').forEach((b) => { b.onclick = () => openSaved(b.dataset.open, +b.dataset.ply); });
+    panel().querySelectorAll('[data-drill]').forEach((b) => {
+      b.onclick = () => { const [k, j] = b.dataset.drill.split('.'); const g = res.groups.find((x) => x.k === k); if (g && go) go(g.drills[+j][1]); };
+    });
+    panel().querySelectorAll('[data-pat-ask]').forEach((b) => {
+      b.onclick = () => {
+        const g = res.groups[+b.dataset.patAsk], input = $('#ask-input'), form = $('#ask-form');
+        if (!input || !form) return;
+        input.value = `Why do I keep ${g.name.charAt(0).toLowerCase()}${g.name.slice(1)}, and what should I practise?`;
+        form.requestSubmit();
+        $('#coach')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
+    });
   }
 
   // ----------------------------------------------------------- the review view ---
@@ -835,7 +922,7 @@ export function createReview({ S, $, esc, render, syncTools, runAnalysis, setVie
 
   function context() {
     const r = S.review;
-    if (!r) return [];
+    if (!r) return view === 'patterns' && patRes ? patternsContext(patRes) : [];
     const k = curKey(), b = bubbleFor(k), m = reviewPatterns(r.game.id);
     return [
       `Mode: reviewing a finished game move by move. The student played ${r.you === 'w' ? 'White' : 'Black'} (${who(r.game.headers, 'White')} vs ${who(r.game.headers, 'Black')}).`,

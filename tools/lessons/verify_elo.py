@@ -56,10 +56,10 @@ for path in sorted((ROOT / 'static' / 'elo-lessons').glob('*.json')):
         continue
     print('\n#####', L['name'])
     side = chess.WHITE if L['side'] == 'w' else chess.BLACK
-    if len(L['tiers']) != 4:
+    if not L.get('byStructure') and len(L['tiers']) != 4:
         err('needs four tiers')
     for t in L['tiers']:
-        print('==', t['elo'], t['name'])
+        print('==', t.get('elo', t.get('num')), t['name'])
         for sc in t['scenes']:
             b = start(sc)
             push(b, sc.get('from', ''), sc['title'])

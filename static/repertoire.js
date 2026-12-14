@@ -458,6 +458,11 @@ export function createRepertoire(h) {
   });
 
   return {
+    select(id) {   // Learn's "Punish off-book": open one repertoire opening
+      if (!REPERTOIRE.some((o) => o.id === id)) return;
+      R.op = id; R.sec = null; R.pane = 'punish'; R.view = null; R.drill = null; R.queue = null; R.chat = [];
+      render();
+    },
     async open() {
       render();
       root.focus({ preventScroll: true });   // so the arrow keys step the board straight away

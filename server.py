@@ -11,6 +11,7 @@ Run:  py server.py        opens the app in its own window once the server is up
       py server.py --no-browser
 """
 import json
+import itertools
 import os
 import re
 import shutil
@@ -185,15 +186,27 @@ class Engine:
 
 ANALYSER = None   # full strength, multi-threaded
 OPPONENT = None   # strength-limited sparring partner
+AUX = []          # full strength, fewer threads: side searches (Show Stockfish's move) run on these,
+                  # beside the analyser and each other, so they never queue behind a move verdict
+
+
+_aux_turn = itertools.count()
+
+
+def aux_engine():
+    """Round robin: searches sent together land on different engines (a busy one queues on its lock)."""
+    return AUX[next(_aux_turn) % len(AUX)]
 
 
 def start_engines():
-    global ANALYSER, OPPONENT
+    global ANALYSER, OPPONENT, AUX
     if not Path(ENGINE_PATH).exists():
         sys.exit(f"Stockfish not found at {ENGINE_PATH}. Set STOCKFISH_PATH or re-download (see README).")
     threads = max(1, min(8, (os.cpu_count() or 2) // 2))
     ANALYSER = Engine(ENGINE_PATH, {"Threads": threads, "Hash": 256})
     OPPONENT = Engine(ENGINE_PATH, {"Threads": 1, "Hash": 64})
+    aux_threads = max(1, min(4, (os.cpu_count() or 2) // 8))
+    AUX = [Engine(ENGINE_PATH, {"Threads": aux_threads, "Hash": 64}) for _ in range(3)]
 
 
 # --------------------------------------------------------------------- LLMs ---
@@ -450,7 +463,8 @@ class Handler(SimpleHTTPRequestHandler):
                     return self._json(400, {"error": "bad FEN"})
                 movetime = max(50, min(10000, int(body.get("movetime", 800))))
                 multipv = max(1, min(5, int(body.get("multipv", 3))))
-                return self._json(200, ANALYSER.search(fen, movetime, multipv))
+                eng = aux_engine() if body.get("lane") == "aux" else ANALYSER
+                return self._json(200, eng.search(fen, movetime, multipv))
 
             if self.path == "/api/move":
                 fen = str(body.get("fen", ""))
@@ -525,7 +539,7 @@ def idle_watchdog():
         time.sleep(30)
         if time.monotonic() - LAST_PING > IDLE_SHUTDOWN:
             print("No app window for a while; shutting down.")
-            for eng in (ANALYSER, OPPONENT):
+            for eng in (ANALYSER, OPPONENT, *AUX):
                 try:
                     eng.proc.kill()
                 except Exception:

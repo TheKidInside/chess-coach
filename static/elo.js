@@ -18,6 +18,7 @@ const CATALOG = [
   { id: 'danya-loose', group: 'danya', name: 'Loose pieces', side: 'w', role: 'Spot them, count them, overload the guard' },
   { id: 'danya-pawns', group: 'danya', name: 'Pawn structures', side: 'w', role: 'Open or closed, where the chain points, passed pawns, breakthroughs' },
   { id: 'structures', group: 'structures', name: 'Pawn structures in depth', side: 'w', role: 'Lone wolf, tram, twins, python, hedgehog and more' },
+  { id: 'structures20', group: 'structures', name: "The 20 structures you'll meet", side: 'w', role: 'One scene each: what it looks like, the plan, one question. Your repertoire at 850 Elo' },
   { id: 'walk-london', group: 'walk', walk: 'london', drill: 'london', name: 'London System', side: 'w', role: 'Annoying replies, five attacking themes, two model games and the traps, about 50 minutes' },
   { id: 'walk-scotch', group: 'walk', walk: 'scotch', name: 'Scotch Game', side: 'w', role: 'Annoying replies, three attacking themes, two model games, traps, about 15 minutes' },
   { id: 'walk-qgd', group: 'walk', walk: 'qgd', name: "Queen's Gambit", side: 'w', role: 'Annoying replies, three attacking themes, two model games, traps, about 15 minutes' },
@@ -63,6 +64,9 @@ function save() {
 
 const tier = () => E.lesson.tiers[E.tier];
 const scene = () => tier().scenes[E.scene];
+// A lesson with byStructure has one tab per pawn structure instead of four Elo levels.
+const byStruct = () => !!E.lesson?.byStructure;
+const tierLabel = (t) => (byStruct() ? `${t.num}. ${t.name}` : `${t.elo} Elo`);
 const onWrap = () => E.scene === tier().scenes.length;
 const stepKey = (st = E.step, sc = E.scene, t = E.tier) => `${E.id}.${t}.${sc}.${st}`;
 const drillKey = (i) => `${E.id}.${E.tier}.${i}`;
@@ -289,7 +293,7 @@ function appendStep(box, st, idx, current) {
 }
 
 function renderTalk() {
-  $('eyebrow').textContent = `${tier().elo} Elo, ${tier().name}. ${tier().hook}`;
+  $('eyebrow').textContent = byStruct() ? `${tier().num} of ${E.lesson.tiers.length} · ${tier().family}` : `${tier().elo} Elo, ${tier().name}. ${tier().hook}`;
   $('title').textContent = scene().title;
   const box = $('scroll');
   box.textContent = '';
@@ -307,7 +311,7 @@ function renderChrome() {
 }
 
 function markTabs() {
-  [...$('tiers').children].forEach((t, i) => t.setAttribute('aria-selected', String(i === E.tier)));
+  if (!byStruct()) [...$('tiers').children].forEach((t, i) => t.setAttribute('aria-selected', String(i === E.tier)));
   [...$('picker').children].forEach((c) => c.setAttribute('aria-selected', String(c.dataset.id === E.id)));
 }
 
@@ -340,6 +344,7 @@ function back() {
 }
 
 function setTier(i) {
+  if (E.cards) showCards(false);
   if (E.busy) cancelAnim();
   stopAuto();
   E.tier = i; E.scene = 0; E.step = 0; E.drill = null; E.watch = null; E.misses = 0;
@@ -419,7 +424,7 @@ function renderWrap() {
   E.sel = null;
   drawBoard();
   drawArrows();
-  $('eyebrow').textContent = `${t.elo} Elo, ${t.name}`;
+  $('eyebrow').textContent = byStruct() ? tierLabel(t) : `${t.elo} Elo, ${t.name}`;
   $('title').textContent = 'What to keep, and how to practise it';
   const box = $('scroll');
   box.textContent = '';
@@ -442,7 +447,7 @@ function renderWrap() {
   const who = E.lesson.side === 'b' ? 'Black' : 'White';
   const them = E.lesson.side === 'b' ? 'White' : 'Black';
   card.append(
-    mk('h3', '', 'The one idea'), mk('p', '', t.takeaway),
+    mk('h3', '', byStruct() ? 'The plan' : 'The one idea'), mk('p', '', t.takeaway),
     mk('h3', '', 'See the whole line on the board'), games,
     mk('h3', '', 'Now play it from memory'),
     mk('p', '', `You play ${who}'s moves on the board. ${them} answers by itself. A wrong move gets another try, with no penalty.`),
@@ -463,7 +468,7 @@ function renderWrap() {
   renderChrome();
   const more = E.tier < E.lesson.tiers.length - 1;
   $('next').disabled = !more;
-  $('next').textContent = more ? `On to ${E.lesson.tiers[E.tier + 1].elo} Elo` : 'End of lesson';
+  $('next').textContent = more ? (byStruct() ? `Next: ${E.lesson.tiers[E.tier + 1].name}` : `On to ${E.lesson.tiers[E.tier + 1].elo} Elo`) : 'End of lesson';
   save();
 }
 
@@ -488,7 +493,7 @@ function renderDrill(animate) {
   drawBoard();
   drawArrows();
   if (animate) animateLast();
-  $('eyebrow').textContent = `${t.elo} Elo drill`;
+  $('eyebrow').textContent = `${tierLabel(t)} drill`;
   $('title').textContent = t.drills[dr.i].name;
   const box = $('scroll');
   box.textContent = '';
@@ -582,7 +587,7 @@ function renderWatch(animate) {
   drawBoard();
   drawArrows();
   if (animate) animateLast();
-  $('eyebrow').textContent = `${t.elo} Elo, watch`;
+  $('eyebrow').textContent = `${tierLabel(t)}, watch`;
   $('title').textContent = d.name;
   const box = $('scroll');
   box.textContent = '';
@@ -683,7 +688,14 @@ async function selectOpening(id) {
   renderPicker();
   const tabs = $('tiers');
   tabs.textContent = '';
-  E.lesson.tiers.forEach((t, i) => {
+  tabs.classList.toggle('by-struct', byStruct());
+  if (byStruct()) {
+    // One card per structure (the course page); inside a structure this row is the way back.
+    const all = mk('button', 'el-btn', `← All ${E.lesson.tiers.length} structures`);
+    all.type = 'button';
+    all.addEventListener('click', () => { stopAuto(); showCards(true); });
+    tabs.appendChild(all);
+  } else E.lesson.tiers.forEach((t, i) => {
     const b = mk('button', 'el-tier');
     b.type = 'button';
     b.setAttribute('role', 'tab');
@@ -691,13 +703,59 @@ async function selectOpening(id) {
     b.addEventListener('click', () => setTier(i));
     tabs.appendChild(b);
   });
-  const [t, sc, st] = E.places[id] || [Math.min(E.startTier, E.lesson.tiers.length - 1), 0, 0];   // a new lesson opens at your placement level
+  const [t, sc, st] = E.places[id] || [byStruct() ? 0 : Math.min(E.startTier, E.lesson.tiers.length - 1), 0, 0];   // a new lesson opens at your placement level
   const T = E.lesson.tiers[t];
   const validScene = T && sc <= T.scenes.length;
   E.tier = T ? t : 0;
   E.scene = validScene ? sc : 0;
   E.step = validScene && T.scenes[sc]?.steps[st] ? st : 0;
   sync(false);
+  showCards(byStruct());
+}
+
+/* ---------- structure cards (a byStructure lesson's course page) ---------- */
+function showCards(on) {
+  E.cards = on;
+  E.root.classList.toggle('cards-on', on);
+  $('cards').classList.toggle('hidden', !on);
+  if (on) renderCards();
+}
+
+function miniBoard(moves) {
+  const g = new Chess();
+  moveList(moves).forEach((m) => g.move(m));
+  const box = mk('span', 'mg-mini');
+  box.setAttribute('aria-hidden', 'true');
+  g.board().forEach((row, r) => row.forEach((p, f) => {
+    const sq = mk('i', (r + f) % 2 ? 'd' : 'l');
+    if (p) { const img = mk('img'); img.src = `pieces/${p.color}${p.type.toUpperCase()}.svg`; img.alt = ''; sq.appendChild(img); }
+    box.appendChild(sq);
+  }));
+  return box;
+}
+
+function renderCards() {
+  const box = $('cards');
+  box.textContent = '';
+  E.lesson.tiers.forEach((t, i) => {
+    const sc = t.scenes[0];
+    const steps = t.scenes.reduce((n, s) => n + s.steps.length, 0);
+    const challenges = t.scenes.reduce((n, s) => n + s.steps.filter((x) => x.quiz).length, 0) + t.drills.length;
+    const done = t.drills.every((d, k) => E.doneDrills[`${E.id}.${i}.${k}`]);
+    const card = mk('button', `el-card${done ? ' done' : ''}`);
+    card.type = 'button';
+    const pic = mk('span', 'el-card-pic');
+    const playIcon = mk('span', 'el-card-play');
+    playIcon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+    pic.append(miniBoard(sc.steps[0].play || ''), playIcon);
+    const text = mk('span', 'el-card-text');
+    const meta = mk('span', 'el-card-meta');
+    meta.innerHTML = `<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>${Math.max(2, Math.round(steps * 0.6))} min</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>${done ? 'Done' : `${challenges} Challenges`}</span>`;
+    text.append(mk('span', 'el-card-fam', `${t.num} · ${t.family}`), mk('h3', '', t.card || t.name), mk('p', '', `${sc.steps[0].say} ${t.takeaway}`), meta);
+    card.append(pic, text);
+    card.addEventListener('click', () => setTier(i));
+    box.appendChild(card);
+  });
 }
 
 function showWalk(on) {
@@ -757,6 +815,7 @@ function build(root) {
     <div class="seg el-groups" data-el="groups"></div>
     <div class="el-picker" role="tablist" aria-label="Lesson" data-el="picker"></div>
     <div class="el-tiers" role="tablist" aria-label="Level" data-el="tiers"></div>
+    <div class="el-cards hidden" data-el="cards"></div>
     <div class="el-walk hidden" data-el="walk"></div>
     <div class="el-stage" data-el="stage">
       <section class="el-left">
@@ -817,7 +876,10 @@ export async function openLessons(root, at) {
     load();
     build(root);
   }
-  if (at) {
+  if (at?.mg) {   // Learn's "Middlegame plans" topic
+    if (!E.mg) showMg(true);
+    if (first) await selectOpening(E.id);
+  } else if (at) {
     if (E.mg) showMg(false);
     await selectOpening(at.id);
     if (!E.walking && at.tier != null) setTier(at.tier);

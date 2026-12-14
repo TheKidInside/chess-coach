@@ -264,7 +264,7 @@ export function classifyGame(game, evals, { eco = null } = {}) {
 
       // Miss: not a move that throws something away, but a chance let go. Allowing mate is a blunder, whatever came before.
       const myMate = before.mate !== undefined && before.mate !== 0 && (me === 'w') === (before.mate > 0);
-      const stillMate = after.mate !== undefined && after.mate !== 0 && (me === 'w') === (after.mate > 0);
+      const stillMate = after.over === 'mate' || (after.mate !== undefined && after.mate !== 0 && (me === 'w') === (after.mate > 0));   // mating with another move is not a miss
       const chance = chanceIn(mv.before, before.pv, last);
       const opportunity = (myMate && Math.abs(before.mate) <= 5) || chance >= 2;
       const gift = prev && prev.loss >= 10;

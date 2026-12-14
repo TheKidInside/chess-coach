@@ -51,10 +51,19 @@ def structure(b):
             return 'caro'
         if has(b, W, ['e4']) and not wc:
             return 'slav'
+    wb, bb_, bg = file_pawns(b, W, 1), file_pawns(b, B, 1), file_pawns(b, B, 6)
+    if has(b, W, ['d5', 'e4']) and has(b, B, ['d6', 'e5']) and bg:
+        return 'kid'
+    if has(b, B, ['d6', 'g6']) and not bc and has(b, W, ['e4']) and not wd and wc:
+        return 'dragon'
+    if has(b, B, ['c5', 'd5']) and not bb_ and not be and not wc and not wd:
+        return 'hanging'
+    if has(b, W, ['c4', 'd4']) and not wb and not we and not bc and not bd:
+        return 'hanging'
     return None
 
 
-HINT = ('London System', 'Exchange', 'Caro-Kann', 'Slav', 'Tarrasch', 'Panov', "Queen's Gambit", 'Colle', 'Semi-Slav')
+HINT = ("King's Indian", 'Dragon', "Queen's Indian", 'Nimzo', 'London System', 'Exchange', 'Caro-Kann', 'Slav', 'Tarrasch', 'Panov', "Queen's Gambit", 'Colle', 'Semi-Slav')
 
 
 def quiet(b, last_was_capture):
@@ -74,9 +83,11 @@ def main():
     ap.add_argument('--per-class', type=int, default=3)
     ap.add_argument('--max-games', type=int, default=600000)
     ap.add_argument('--max-minutes', type=float, default=60, help='stop after this long; what was found is kept')
+    ap.add_argument('--only', default='', help='comma list of structures to scan; the others keep what eval_pool.json has')
     a = ap.parse_args()
     t0 = time.time()
-    names = ['london', 'carlsbad', 'caro', 'slav', 'isolani']
+    names = a.only.split(',') if a.only else ['london', 'carlsbad', 'caro', 'slav', 'isolani', 'kid', 'dragon', 'hanging']
+    old = json.load(open(OUT, encoding='utf-8')) if a.only and os.path.exists(OUT) else {}
     keep = {s: {'w': [], 'e': [], 'b': []} for s in names}
     full = lambda s: all(len(v) >= a.per_class for v in keep[s].values())
     eng = chess.engine.SimpleEngine.popen_uci(ENGINE)
@@ -110,7 +121,7 @@ def main():
                 if i + 1 < 16:
                     continue
                 s = structure(b)
-                if not s or full(s) or not quiet(b, cap):
+                if not s or s not in keep or full(s) or not quiet(b, cap):
                     continue
                 info = eng.analyse(b, chess.engine.Limit(depth=14))
                 sc = info['score'].white()
@@ -134,10 +145,10 @@ def main():
                                      'opening': h.get('Opening', ''), 'elo': (we + be) // 2,
                                      'site': h.get('Site', '')})
                 print(f'{seen:7} {s:9} {ans} {cp:+5} {h.get("Opening", "")}', flush=True)
-                json.dump(keep, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)   # saved as it goes
+                json.dump(old | keep, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)   # saved as it goes
                 break
     eng.quit()
-    json.dump(keep, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    json.dump(old | keep, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('games read', seen, 'kept', scored, {s: {k: len(v) for k, v in keep[s].items()} for s in names})
 
 

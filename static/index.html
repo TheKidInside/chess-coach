@@ -19,11 +19,9 @@
   <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Chess Coach</span></div>
 
   <nav class="tabs" role="tablist" aria-label="Sections">
-    <button class="tab active" data-tab="openings" role="tab" aria-selected="true">Openings<span id="due-badge" class="badge hidden"></span></button>
-    <button class="tab" data-tab="rep" role="tab">Repertoire</button>
-    <button class="tab" data-tab="elo" role="tab">Lessons</button>
+    <button class="tab active" data-tab="play" role="tab" aria-selected="true">Play</button>
+    <button class="tab" data-tab="learn" role="tab" aria-selected="false">Learn<span id="due-badge" class="badge hidden"></span></button>
     <button class="tab" data-tab="puzzles" role="tab">Puzzles</button>
-    <button class="tab" data-tab="play" role="tab">Play</button>
     <button class="tab" data-tab="games" role="tab">Games</button>
     <button class="tab" data-tab="analyze" role="tab">Analyse</button>
     <button class="tab" data-tab="progress" role="tab">Progress</button>
@@ -56,6 +54,7 @@
 
 <div class="el-view hidden" id="panel-elo"></div>
 <div class="rep-view hidden" id="panel-rep" tabindex="-1"></div>
+<div class="lr-view hidden" id="panel-learn" tabindex="-1"></div>
 
 <main class="layout">
   <!-- Openings library: the whole page while you choose, a sidebar (wide screens) or one
@@ -110,6 +109,9 @@
     </div>
   </aside>
 
+  <!-- Play: what to do (app.js renderRail) -->
+  <aside class="play-rail" id="play-rail" aria-label="What to do"></aside>
+
   <section class="board-col">
     <div class="board-head">
       <div id="opening-name" class="opening-name"></div>
@@ -143,6 +145,7 @@
       <span class="spacer"></span>
       <button class="tool" id="btn-undo" title="Take back your last move"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/></svg>Take back</button>
       <button class="tool" id="btn-flip" title="Flip the board (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4-4 4 4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/></svg>Flip</button>
+      <button class="tool resign-tool" id="btn-resign" title="Resign this game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V4"/><path d="M4 4h12l-2 4 2 4H4"/></svg>Resign</button>
       <button class="tool" id="btn-reset" title="Start this line, game, or board over"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Restart</button>
       <!-- Puzzles only: the puzzle's own actions take the toolbar -->
       <div class="pz-actions">
@@ -162,7 +165,7 @@
     <div class="panel-stack" id="panel-openings">
       <div class="panel lesson">
         <div class="lesson-head">
-          <button id="lesson-all" class="linkish lesson-all" type="button">← All openings</button>
+          <button id="lesson-all" class="linkish lesson-all" type="button">← Back to Learn</button>
           <div class="otitle"><b id="family-title"></b></div>
           <div id="family-moves" class="fam-moves"></div>
           <button id="mine-toggle" class="mine-toggle" type="button"></button>
@@ -204,6 +207,7 @@
           <div class="line-row"><div class="line-title"><b id="opening-title"></b></div><button class="linkish small" id="to-lines">Change line</button></div>
           <div id="opening-level" class="muted small"></div>
           <p id="opening-idea" class="idea"></p>
+          <div id="opening-trail" class="otrail"></div>
           <div class="train-ctl">
           <div class="seg" role="radiogroup" aria-label="Training mode">
             <button class="seg-btn active" data-omode="study" title="Step through the line with the reasoning for every move">Study<small>Read the ideas</small></button>
@@ -290,28 +294,25 @@
         <div id="sf-card" class="sf-card hidden" aria-live="polite"></div>
       </div>
       <details id="play-plan" class="mg play-plan hidden" open></details>
-      <div class="panel play-setup">
-        <div class="field"><span class="eyebrow">Next game</span>
-          <div class="seg" role="radiogroup" aria-label="Your colour">
-            <button class="seg-btn active" data-color="w">White</button>
-            <button class="seg-btn" data-color="b">Black</button>
-            <button class="seg-btn" data-color="r">Random</button>
-          </div>
+      <div class="panel play-setup" id="play-setup">
+        <div class="setup-head"><h2 id="setup-title" class="setup-title"></h2><p id="setup-sub" class="muted"></p></div>
+        <div class="seg" role="radiogroup" aria-label="Your colour">
+          <button class="seg-btn active" data-color="w">White</button>
+          <button class="seg-btn" data-color="b">Black</button>
+          <button class="seg-btn" data-color="r">Random</button>
         </div>
-        <label class="field">
+        <label class="field" id="setup-opening">
           <span class="field-row">Opening</span>
           <select id="play-opening" aria-describedby="play-opening-hint"></select>
           <span id="play-opening-hint" class="muted small">Stockfish plays the book replies and the coach shows and explains each book move. Once the line ends, it plays for real.</span>
         </label>
-        <label class="field">
+        <label class="field" id="setup-elo">
           <span class="field-row">Opponent <b id="elo-label"></b></span>
           <input id="play-elo" type="range" min="1320" max="3190" step="10" value="1500">
         </label>
+        <div class="bot-list" id="setup-bots" role="radiogroup" aria-label="Bots"></div>
         <label class="switch"><input id="coach-on" type="checkbox" checked><span class="track"></span>Coach stops me on mistakes and blunders</label>
-        <div class="play-btns">
-          <button id="btn-resign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V4"/><path d="M4 4h12l-2 4 2 4H4"/></svg>Resign</button>
-          <button id="btn-newgame" class="ink">New game</button>
-        </div>
+        <button id="btn-start" class="ink start-btn">Start</button>
       </div>
     </div>
 
@@ -340,7 +341,7 @@
     <div class="panel hidden" id="panel-progress"></div>
 
     <!-- Play: the coach's voice, first thing under the board -->
-    <div class="say play-say" id="play-say"><span class="coach-av" aria-hidden="true"></span><div class="say-b"><div id="play-book" class="say-book"></div><div id="play-note" class="note"></div></div></div>
+    <div class="say play-say" id="play-say"><span class="coach-av" aria-hidden="true"></span><div class="say-b"><label class="switch mini say-switch" title="Show or hide the coach's verdict on each of your moves"><input id="coach-comments" type="checkbox" checked><span class="track"></span>Comments</label><div id="play-book" class="say-book"></div><div id="play-note" class="note"></div></div></div>
     <div class="card moves-card" id="moves-card">
       <div class="card-head"><span class="eyebrow">Moves</span><span class="muted small" id="moves-hint">Left / Right arrows to step through</span></div>
       <div id="movelist" class="movelist"></div>
@@ -402,15 +403,13 @@
 
 <!-- Phones: the sections live in a bottom bar; More holds the rest plus the streak, goal, sound and theme -->
 <nav class="bottom-nav" aria-label="Sections">
-  <button class="tab active" data-tab="openings" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Openings</span><span id="due-badge-m" class="badge hidden"></span></button>
-  <button class="tab" data-tab="rep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>Repertoire</span></button>
+  <button class="tab active" aria-current="page" data-tab="play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg><span>Play</span></button>
+  <button class="tab" data-tab="learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Learn</span><span id="due-badge-m" class="badge hidden"></span></button>
   <button class="tab" data-tab="puzzles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg><span>Puzzles</span></button>
-  <button class="tab" data-tab="play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg><span>Play</span></button>
   <button class="more-btn" id="more-btn" aria-expanded="false" aria-controls="more-sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg><span>More</span></button>
 </nav>
 <div class="more-sheet" id="more-sheet" hidden>
   <div class="more-tabs">
-    <button class="tab" data-tab="elo">Lessons</button>
     <button class="tab" data-tab="analyze">Analyse</button>
     <button class="tab" data-tab="games">Games</button>
     <button class="tab" data-tab="progress">Progress</button>

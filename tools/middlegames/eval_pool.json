@@ -444,5 +444,217 @@
     "site": "https://lichess.org/kwZNNdRG"
    }
   ]
+ },
+ "kid": {
+  "w": [],
+  "e": [
+   {
+    "fen": "r1bqk1nr/ppp2ppp/1b1p2n1/3Pp3/1P2P3/P1N2N2/2PB1PPP/R2QKB1R w KQkq - 1 9",
+    "cp": 8,
+    "answer": "e",
+    "reasons": [
+     "Black's bishop on b6 is hemmed in by its own pawns on the same colour.",
+     "White's king has few pawns in front of it, and Black still has a queen to attack with.",
+     "Each side has something, and it evens out."
+    ],
+    "tricky": false,
+    "opening": "Van Geet Opening: Reversed Nimzowitsch",
+    "elo": 1830,
+    "site": "https://lichess.org/pbMOAbb3"
+   },
+   {
+    "fen": "r1bqkbnr/1pp1n2p/p2p4/3Pp1p1/4Pp2/P1NB1P2/1PP1N1PP/R1BQK2R w KQkq - 0 9",
+    "cp": 22,
+    "answer": "e",
+    "reasons": [
+     "Black's bishop on f8 is hemmed in by its own pawns on the same colour.",
+     "White's bishop on d3 is hemmed in by its own pawns on the same colour.",
+     "Each side has something, and it evens out."
+    ],
+    "tricky": false,
+    "opening": "Nimzowitsch Defense: Mikenas Variation",
+    "elo": 1634,
+    "site": "https://lichess.org/MXpNMTHz"
+   },
+   {
+    "fen": "r1bqnrk1/1pp2pbp/p1np2p1/3Pp3/4P3/P1NBBN1P/1PPQ1PP1/R3K2R b KQ - 0 10",
+    "cp": 1,
+    "answer": "e",
+    "reasons": [
+     "White's pieces have far more squares (39 moves to 23).",
+     "White's king has few pawns in front of it, and Black still has a queen to attack with.",
+     "Each side has something, and it evens out."
+    ],
+    "tricky": false,
+    "opening": "Nimzowitsch Defense: Declined Variation",
+    "elo": 1848,
+    "site": "https://lichess.org/Y1Mgjjlz"
+   }
+  ],
+  "b": []
+ },
+ "dragon": {
+  "w": [
+   {
+    "fen": "r1bqk1nr/pp2pp1p/2np2p1/8/4PB2/2N5/PPP2PPP/R2QKB1R w KQkq - 0 10",
+    "cp": 198,
+    "answer": "w",
+    "reasons": [
+     "White has the bishop pair.",
+     "White's pieces have far more squares (34 moves to 19).",
+     "Black's bishop on c8 is hemmed in by its own pawns on the same colour.",
+     "Black has something too. White's king has few pawns in front of it, and Black still has a queen to attack with."
+    ],
+    "tricky": false,
+    "opening": "Sicilian Defense: Accelerated Dragon, Modern Variation",
+    "elo": 1827,
+    "site": "https://lichess.org/uUSFVQSR"
+   }
+  ],
+  "e": [
+   {
+    "fen": "r1bq1rk1/pp2ppbp/2np1np1/8/2BNPP2/2N5/PPP3PP/R1BQ1RK1 w - - 1 9",
+    "cp": -23,
+    "answer": "e",
+    "reasons": [
+     "Black's bishop on c8 is hemmed in by its own pawns on the same colour.",
+     "White's bishop on c4 is hemmed in by its own pawns on the same colour.",
+     "Each side has something, and it evens out."
+    ],
+    "tricky": false,
+    "opening": "Sicilian Defense: Dragon Variation",
+    "elo": 2031,
+    "site": "https://lichess.org/fozWSBHD"
+   },
+   {
+    "fen": "r1bq1rk1/pp2ppbp/2np1np1/6B1/2BNP3/2N5/PPP2PPP/R2Q1RK1 w - - 6 9",
+    "cp": 2,
+    "answer": "e",
+    "reasons": [
+     "White's pieces have far more squares (40 moves to 26).",
+     "White's bishop on c4 is hemmed in by its own pawns on the same colour.",
+     "Each side has something, and it evens out."
+    ],
+    "tricky": false,
+    "opening": "Sicilian Defense: Dragon Variation",
+    "elo": 2215,
+    "site": "https://lichess.org/wtHEy50r"
+   },
+   {
+    "fen": "r1bq1rk1/pp2ppbp/2np1np1/8/2PBP3/2N2P2/PP1Q2PP/R3KBNR w KQ - 1 9",
+    "cp": -19,
+    "answer": "e",
+    "reasons": [
+     "Black's bishop on c8 is hemmed in by its own pawns on the same colour.",
+     "White's king has few pawns in front of it, and Black still has a queen to attack with.",
+     "Each side has something, and it evens out."
+    ],
+    "tricky": false,
+    "opening": "King's Indian Defense: Sämisch Variation, Sämisch Gambit",
+    "elo": 2085,
+    "site": "https://lichess.org/eC1dRRzI"
+   }
+  ],
+  "b": []
+ },
+ "hanging": {
+  "w": [
+   {
+    "fen": "2rqk1r1/p3bpBp/2n5/2pp4/4n3/PP2PN2/4BPPP/R2Q1RK1 w - - 1 15",
+    "cp": 306,
+    "answer": "w",
+    "reasons": [
+     "White is ahead in material (about 1 pawn).",
+     "Black's king has few pawns in front of it, and White still has a queen to attack with.",
+     "Black has the weaker pawns (3 isolated, 0 doubled).",
+     "Black has something too. White's bishop on g7 is hemmed in by its own pawns on the same colour."
+    ],
+    "tricky": false,
+    "opening": "Queen's Pawn Game: Colle System",
+    "elo": 1806,
+    "site": "https://lichess.org/ZR8CgtYs"
+   }
+  ],
+  "e": [
+   {
+    "fen": "r1r3k1/1pq1nppp/4p3/p3N3/2PP4/3Q3P/P4PP1/2R2RK1 w - - 1 22",
+    "cp": 27,
+    "answer": "e",
+    "reasons": [
+     "Material is level and neither side has a clear plus on the board."
+    ],
+    "tricky": false,
+    "opening": "Caro-Kann Defense: Exchange Variation",
+    "elo": 1954,
+    "site": "https://lichess.org/iX2ChyxG"
+   },
+   {
+    "fen": "2rq1rk1/pb3ppp/1pnbpn2/8/2PP4/2N2N1P/PB2BPP1/R2Q1RK1 w - - 1 13",
+    "cp": -6,
+    "answer": "e",
+    "reasons": [
+     "White's bishop on e2 is hemmed in by its own pawns on the same colour.",
+     "That alone is not enough for a real edge."
+    ],
+    "tricky": false,
+    "opening": "Nimzo-Larsen Attack: Classical Variation",
+    "elo": 1901,
+    "site": "https://lichess.org/fC6iZJEF"
+   },
+   {
+    "fen": "3q1rk1/5pbp/Qn2bnp1/2pp4/4PP2/2N3PP/P3N1BK/2B2R2 w - - 0 22",
+    "cp": 0,
+    "answer": "e",
+    "reasons": [
+     "Black's bishop on e6 is hemmed in by its own pawns on the same colour.",
+     "That alone is not enough for a real edge."
+    ],
+    "tricky": false,
+    "opening": "King's Indian Defense: Normal Variation, Deferred Fianchetto",
+    "elo": 1893,
+    "site": "https://lichess.org/FPAvwB5U"
+   }
+  ],
+  "b": [
+   {
+    "fen": "r5k1/pbqn1p1p/4rnp1/2pp4/8/P1BB1PN1/1P4PP/2RQ1RK1 b - - 1 18",
+    "cp": -433,
+    "answer": "b",
+    "reasons": [
+     "Black is ahead in material (about 1 pawn).",
+     "Black has a rook on the open e-file.",
+     "White has something too. White has the bishop pair."
+    ],
+    "tricky": false,
+    "opening": "Nimzo-Indian Defense",
+    "elo": 2021,
+    "site": "https://lichess.org/uyiiVqf2"
+   },
+   {
+    "fen": "r4rk1/p2b1ppp/3q2n1/2pp2B1/8/3Q4/PP2NPPP/R2R2K1 b - - 1 17",
+    "cp": -367,
+    "answer": "b",
+    "reasons": [
+     "Black is ahead in material (about 1 pawn)."
+    ],
+    "tricky": false,
+    "opening": "Caro-Kann Defense: Advance Variation, Botvinnik-Carls Defense",
+    "elo": 1879,
+    "site": "https://lichess.org/5CxXrR3O"
+   },
+   {
+    "fen": "r4rk1/p4pp1/q3b2p/2pp4/8/4P3/2B2PPP/R2Q1RK1 b - - 1 22",
+    "cp": -316,
+    "answer": "b",
+    "reasons": [
+     "Black is ahead in material (about 2 pawns).",
+     "Black has 2 passed pawns, the furthest on c5."
+    ],
+    "tricky": false,
+    "opening": "Queen's Gambit Declined: Orthodox Defense, Botvinnik Variation",
+    "elo": 1819,
+    "site": "https://lichess.org/XaB6R2ls"
+   }
+  ]
  }
 }

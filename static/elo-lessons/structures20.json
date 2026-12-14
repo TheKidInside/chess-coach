@@ -1,0 +1,1601 @@
+{
+ "id": "structures20",
+ "name": "The 20 structures you'll meet",
+ "side": "w",
+ "byStructure": true,
+ "tiers": [
+  {
+   "num": 1,
+   "name": "Carlsbad",
+   "family": "Queen's Gambit family (d4 against d5)",
+   "hook": "Queen's Gambit family (d4 against d5)",
+   "takeaway": "White's famous plan is the minority attack: two queenside pawns (a and b) charge three, to leave Black a weak c-pawn.",
+   "sources": [
+    {
+     "title": "Wikipedia: Pawn structure",
+     "url": "https://en.wikipedia.org/wiki/Pawn_structure",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "The Carlsbad",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Queen's Gambit Exchange: your c-file is half open, Black's e-file is half open.",
+       "play": "d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 c6 e3 Be7 Bd3 Nbd7 Qc2 O-O Nf3 Re8 O-O Nf8",
+       "marks": [
+        "d4",
+        "e3",
+        "c6",
+        "d5"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "White's famous plan is the minority attack: two queenside pawns (a and b) charge three, to leave Black a weak c-pawn.",
+       "arrows": [
+        [
+         "b2",
+         "b4",
+         "good"
+        ],
+        [
+         "b4",
+         "b5",
+         "good"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Start the minority attack the right way.",
+       "quiz": {
+        "kind": "move",
+        "answer": "Rab1",
+        "hint": "Put a rook behind the pawn that will charge.",
+        "hit": "Right. The rook supports b4 and b5, and when the b-file opens it is already there."
+       }
+      },
+      {
+       "who": "coach",
+       "say": "Black's answer is on the other wing: knights to g6 and e4 and play on the kingside."
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Reach the structure",
+     "moves": "d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 c6 e3 Be7 Bd3 Nbd7 Qc2 O-O Nf3 Re8 O-O Nf8 Rab1"
+    }
+   ],
+   "card": "Learn the Carlsbad"
+  },
+  {
+   "num": 2,
+   "name": "Isolani",
+   "family": "Queen's Gambit family (d4 against d5)",
+   "hook": "Queen's Gambit family (d4 against d5)",
+   "takeaway": "With the isolani: attack. Knight to e5, bishop on the b1-h7 diagonal, and the d4-d5 break. Against it: blockade the square in front (d5) and trade pieces.",
+   "sources": [
+    {
+     "title": "Wikipedia: Pawn structure",
+     "url": "https://en.wikipedia.org/wiki/Pawn_structure",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "The isolani",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Caro-Kann Panov: White's d4 pawn has no pawn on the c- or e-file beside it.",
+       "play": "e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3 e6 Nf3 Be7 cxd5 Nxd5 Bd3 Nc6 O-O O-O",
+       "marks": [
+        "d4"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "With the isolani: attack. Knight to e5, bishop on the b1-h7 diagonal, and the d4-d5 break. Against it: blockade the square in front (d5) and trade pieces.",
+       "arrows": [
+        [
+         "f3",
+         "e5",
+         "good"
+        ],
+        [
+         "d4",
+         "d5",
+         "good"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Which square is the key for the side playing against the isolani?",
+       "quiz": {
+        "kind": "square",
+        "answer": "d5",
+        "hint": "The square right in front of the pawn.",
+        "hit": "d5. A piece there blocks the pawn and no pawn can ever chase it away."
+       }
+      },
+      {
+       "who": "coach",
+       "say": "Middlegame: the isolani is a strength. Endgame: it is a weakness. So the defender wants trades."
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Reach the structure",
+     "moves": "e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3 e6 Nf3 Be7 cxd5 Nxd5 Bd3 Nc6 O-O O-O"
+    }
+   ],
+   "card": "Learn the isolani"
+  },
+  {
+   "num": 3,
+   "name": "Hanging pawns",
+   "family": "Queen's Gambit family (d4 against d5)",
+   "hook": "Queen's Gambit family (d4 against d5)",
+   "takeaway": "Strong while they can move, weak once they are stopped. Against them: blockade, trade their defenders, then break with e4 or b4.",
+   "sources": [
+    {
+     "title": "Wikipedia: Pawn structure",
+     "url": "https://en.wikipedia.org/wiki/Pawn_structure",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "Hanging pawns",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Queen's Gambit Tartakower: Black's c5 and d5 stand side by side, with no pawn on the b- or e-file next to them.",
+       "play": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6 cxd5 Nxd5 Bxe7 Qxe7 Nxd5 exd5 Rc1 Be6 Qa4 c5 Qa3 Rc8 Bb5 a6 dxc5 bxc5 O-O Ra7 Be2 Nd7",
+       "marks": [
+        "c5",
+        "d5"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Strong while they can move, weak once they are stopped. Against them: blockade, trade their defenders, then break with e4 or b4.",
+       "arrows": [
+        [
+         "f3",
+         "d4",
+         "good"
+        ],
+        [
+         "e3",
+         "e4",
+         "alt"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Play against the hanging pawns.",
+       "quiz": {
+        "kind": "move",
+        "answer": "Nd4",
+        "hint": "The blockade square, which also hits a defender.",
+        "hit": "Right. The knight blocks d4 and hits e6. Nxe6 then e4 is the plan, and Stockfish rates it about equal."
+       }
+      },
+      {
+       "who": "coach",
+       "say": "With the hanging pawns: push one only when it wins something or opens lines."
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Reach the structure",
+     "moves": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6 cxd5 Nxd5 Bxe7 Qxe7 Nxd5 exd5 Rc1 Be6 Qa4 c5 Qa3 Rc8 Bb5 a6 dxc5 bxc5 O-O Ra7 Be2 Nd7 Nd4"
+    }
+   ],
+   "card": "Learn hanging pawns"
+  },
+  {
+   "num": 4,
+   "name": "London triangle",
+   "family": "Queen's Gambit family (d4 against d5)",
+   "hook": "Queen's Gambit family (d4 against d5)",
+   "takeaway": "Two plans from the same house: break with e4 when Black is loose, or put a knight on e5 and turn to the kingside.",
+   "sources": [
+    {
+     "title": "Wikipedia: Pawn structure",
+     "url": "https://en.wikipedia.org/wiki/Pawn_structure",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "The London triangle",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Your London: c3, d4 and e3 against ...d5 and ...e6. The bishop on g3 got out before the wall went up.",
+       "play": "d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3",
+       "marks": [
+        "c3",
+        "d4",
+        "e3"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Two plans from the same house: break with e4 when Black is loose, or put a knight on e5 and turn to the kingside.",
+       "arrows": [
+        [
+         "e3",
+         "e4",
+         "good"
+        ],
+        [
+         "f3",
+         "e5",
+         "good"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Black plays ...Bd6 to trade your dark bishop. Why do you keep it with Bg3?",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "The g3 bishop matters because...",
+        "options": [
+         {
+          "t": "It is your good bishop: the one outside the pawn chain",
+          "ok": true,
+          "why": "Right. Your pawns sit on dark squares, so the light-squared bishop is the one stuck behind them. Keep the free one."
+         },
+         {
+          "t": "It defends the king",
+          "ok": false,
+          "why": "Not mainly. It matters because it is your active piece."
+         },
+         {
+          "t": "It attacks h7",
+          "ok": false,
+          "why": "That is the d3 bishop's job."
+         }
+        ]
+       }
+      },
+      {
+       "who": "coach",
+       "say": "The Slav and the Colle use the same triangle, so this plan carries over."
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Reach the structure",
+     "moves": "d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3"
+    }
+   ],
+   "card": "Learn the London triangle"
+  },
+  {
+   "num": 5,
+   "name": "Stonewall",
+   "family": "Queen's Gambit family (d4 against d5)",
+   "hook": "Queen's Gambit family (d4 against d5)",
+   "takeaway": "The wall gives one great square (e4 for Black, e5 for White) and one big hole on the other colour. The bad bishop is the one inside the wall.",
+   "sources": [
+    {
+     "title": "Wikipedia: Pawn structure",
+     "url": "https://en.wikipedia.org/wiki/Pawn_structure",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "The Stonewall",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Dutch Stonewall: Black's pawns on c6, d5, e6 and f5. The London with f4 is the same wall from White's side.",
+       "play": "d4 f5 g3 Nf6 Bg2 e6 Nf3 d5 O-O Bd6 c4 c6",
+       "marks": [
+        "c6",
+        "d5",
+        "e6",
+        "f5"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "The wall gives one great square (e4 for Black, e5 for White) and one big hole on the other colour. The bad bishop is the one inside the wall.",
+       "arrows": [
+        [
+         "f6",
+         "e4",
+         "good"
+        ],
+        [
+         "f3",
+         "e5",
+         "alt"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Which square can no Black pawn ever guard now?",
+       "quiz": {
+        "kind": "square",
+        "answer": "e5",
+        "hint": "Look in front of the wall, on a dark square.",
+        "hit": "e5. A white knight there can never be chased by a pawn. That is the Stonewall's price."
+       }
+      },
+      {
+       "who": "coach",
+       "say": "White's plan against it: trade the dark-squared bishops, then plant a knight on e5."
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Reach the structure",
+     "moves": "d4 f5 g3 Nf6 Bg2 e6 Nf3 d5 O-O Bd6 c4 c6"
+    }
+   ],
+   "card": "Learn the Stonewall"
+  },
+  {
+   "num": 6,
+   "name": "QGA structure",
+   "family": "Queen's Gambit family (d4 against d5)",
+   "hook": "Queen's Gambit family (d4 against d5)",
+   "takeaway": "White uses the central pawn: e4 and d5, or an isolani after dxc5. Black has a queenside majority for the long run.",
+   "sources": [
+    {
+     "title": "Wikipedia: Pawn structure",
+     "url": "https://en.wikipedia.org/wiki/Pawn_structure",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "The QGA structure",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Queen's Gambit Accepted: White's d4 against Black's e6. The c-pawns are about to go.",
+       "play": "d4 d5 c4 dxc4 Nf3 Nf6 e3 e6 Bxc4 c5 O-O a6",
+       "marks": [
+        "d4",
+        "e6",
+        "c5"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "White uses the central pawn: e4 and d5, or an isolani after dxc5. Black has a queenside majority for the long run.",
+       "arrows": [
+        [
+         "e3",
+         "e4",
+         "good"
+        ],
+        [
+         "d4",
+         "d5",
+         "good"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "What is Black's long-term trump?",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "Black's trump is...",
+        "options": [
+         {
+          "t": "The queenside majority",
+          "ok": true,
+          "why": "Right. In an endgame those queenside pawns make a passed pawn."
+         },
+         {
+          "t": "The centre",
+          "ok": false,
+          "why": "White has the central pawn, not Black."
+         },
+         {
+          "t": "The kingside attack",
+          "ok": false,
+          "why": "Not in this structure."
+         }
+        ]
+       }
+      },
+      {
+       "who": "coach",
+       "say": "The Catalan reaches the same pawns with a g2 bishop."
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Reach the structure",
+     "moves": "d4 d5 c4 dxc4 Nf3 Nf6 e3 e6 Bxc4 c5 O-O a6"
+    }
+   ],
+   "card": "Learn the QGA structure"
+  },
+  {
+   "num": 7,
+   "name": "Advance chain",
+   "family": "French and Caro-Kann",
+   "hook": "French and Caro-Kann",
+   "takeaway": "A chain is attacked at its base. Black hits d4 with ...c5, ...Nc6 and ...Qb6, and later e5 with ...f6. White uses the kingside space the chain gives.",
+   "sources": [
+    {
+     "title": "Wikipedia: Pawn structure",
+     "url": "https://en.wikipedia.org/wiki/Pawn_structure",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "The advance chain",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "French Advance: two pawn chains locked into each other.",
+       "play": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6",
+       "marks": [
+        "e5",
+        "d4",
+        "e6",
+        "d5"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "A chain is attacked at its base. Black hits d4 with ...c5, ...Nc6 and ...Qb6, and later e5 with ...f6. White uses the kingside space the chain gives.",
+       "arrows": [
+        [
+         "c5",
+         "d4",
+         "bad"
+        ],
+        [
+         "b6",
+         "d4",
+         "bad"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Which white pawn is the base of the chain?",
+       "quiz": {
+        "kind": "square",
+        "answer": "d4",
+        "hint": "The back pawn: the one that holds up the other.",
+        "hit": "d4. Knock it out and e5 is left hanging. That is why Black piles up on it."
+       }
+      },
+      {
+       "who": "coach",
+       "say": "The Caro-Kann Advance has the same chain, so the same idea works there."
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Reach the structure",
+     "moves": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6"
+    }
+   ],
+   "card": "Learn the advance chain"
+  },
+  {
+   "num": 8,
+   "name": "Small centre",
+   "family": "French and Caro-Kann",
+   "hook": "French and Caro-Kann",
+   "takeaway": "White has space and uses the h-pawn to cramp Black's kingside. Black is solid and frees the position with one break.",
+   "sources": [
+    {
+     "title": "Wikipedia: Pawn structure",
+     "url": "https://en.wikipedia.org/wiki/Pawn_structure",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "The small centre",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Caro-Kann Classical: White keeps a d4 pawn, Black has c6 and e6 behind it.",
+       "play": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7 h5 Bh7 Bd3 Bxd3 Qxd3 e6 Bd2 Ngf6 O-O-O",
+       "marks": [
+        "d4",
+        "c6",
+        "e6"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "White has space and uses the h-pawn to cramp Black's kingside. Black is solid and frees the position with one break.",
+       "arrows": [
+        [
+         "c6",
+         "c5",
+         "good"
+        ],
+        [
+         "h4",
+         "h5",
+         "alt"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "What is Black's freeing break?",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "Black frees the position with...",
+        "options": [
+         {
+          "t": "...c5, hitting d4",
+          "ok": true,
+          "why": "Right. ...c5 challenges White's only centre pawn and opens lines for Black's pieces."
+         },
+         {
+          "t": "...e5",
+          "ok": false,
+          "why": "Possible later, but d4 guards e5 and it usually costs a pawn."
+         },
+         {
+          "t": "...g5",
+          "ok": false,
+          "why": "That loosens Black's own kingside."
+         }
+        ]
+       }
+      },
+      {
+       "who": "coach",
+       "say": "The French Rubinstein has the same small centre."
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Reach the structure",
+     "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7 h5 Bh7 Bd3 Bxd3 Qxd3 e6 Bd2 Ngf6 O-O-O"
+    }
+   ],
+   "card": "Learn the small centre"
+  },
+  {
+   "num": 9,
+   "name": "King's Indian, locked",
+   "family": "King's Indian and Benoni",
+   "hook": "King's Indian and Benoni",
+   "takeaway": "A locked centre makes a race on the wings. Each side attacks where its chain points: White on the queenside with c5, Black on the kingside with ...f5, ...f4, ...g5 and ...g4.",
+   "sources": [
+    {
+     "title": "Wikipedia: Pawn structure",
+     "url": "https://en.wikipedia.org/wiki/Pawn_structure",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "The King's Indian, locked",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Your King's Indian as Black: White closes the centre with d5.",
+       "play": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7",
+       "marks": [
+        "d5",
+        "e4",
+        "d6",
+        "e5"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "A locked centre makes a race on the wings. Each side attacks where its chain points: White on the queenside with c5, Black on the kingside with ...f5, ...f4, ...g5 and ...g4.",
+       "arrows": [
+        [
+         "c4",
+         "c5",
+         "good"
+        ],
+        [
+         "f7",
+         "f5",
+         "alt"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Where does White attack?",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "White's chain d5-e4 points to...",
+        "options": [
+         {
+          "t": "The queenside: b4, c5 and c6",
+          "ok": true,
+          "why": "Right. Pawn chains point to where you attack. White breaks with c5; Black storms the other wing."
+         },
+         {
+          "t": "The kingside: g4 and h4",
+          "ok": false,
+          "why": "That wing is Black's. White's pawns would only weaken White's own king."
+         },
+         {
+          "t": "The centre: exd5",
+          "ok": false,
+          "why": "The centre is locked. Nothing there can open."
+         }
+        ]
+       }
+      },
+      {
+       "who": "coach",
+       "say": "As Black: knight to e7 and g6, ...f5, then ...f4 and the pawn storm. Never trade off your e5 pawn."
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Reach the structure",
+     "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7"
+    }
+   ],
+   "card": "Learn the locked King's Indian"
+  },
+  {
+   "num": 10,
+   "name": "Modern Benoni",
+   "family": "King's Indian and Benoni",
+   "hook": "King's Indian and Benoni",
+   "takeaway": "White pushes e5 to break through the middle. Black pushes ...b5 on the queenside and uses the g7 bishop.",
+   "sources": [
+    {
+     "title": "Wikipedia: Pawn structure",
+     "url": "https://en.wikipedia.org/wiki/Pawn_structure",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "The Modern Benoni",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Benoni: White has a central majority, Black has a queenside one.",
+       "play": "d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 e4 g6 Nf3 Bg7 Be2 O-O O-O Re8 Nd2",
+       "marks": [
+        "d5",
+        "e4",
+        "c5",
+        "d6"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "White pushes e5 to break through the middle. Black pushes ...b5 on the queenside and uses the g7 bishop.",
+       "arrows": [
+        [
+         "e4",
+         "e5",
+         "good"
+        ],
+        [
+         "b7",
+         "b5",
+         "alt"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "What is White's main break?",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "White breaks with...",
+        "options": [
+         {
+          "t": "e5",
+          "ok": true,
+          "why": "Right. The central majority is White's trump; e4-e5 opens it."
+         },
+         {
+          "t": "b4",
+          "ok": false,
+          "why": "It hits c5 but the queenside is Black's side."
+         },
+         {
+          "t": "h4",
+          "ok": false,
+          "why": "Not the structure's point."
+         }
+        ]
+       }
+      },
+      {
+       "who": "coach",
+       "say": "Your King's Indian can turn into this structure after ...c5 and d5."
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Reach the structure",
+     "moves": "d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 e4 g6 Nf3 Bg7 Be2 O-O O-O Re8 Nd2"
+    }
+   ],
+   "card": "Learn the Modern Benoni"
+  },
+  {
+   "num": 11,
+   "name": "Maroczy Bind",
+   "family": "King's Indian and Benoni",
+   "hook": "King's Indian and Benoni",
+   "takeaway": "White keeps the bind and does not let Black break out. Black trades pieces to get room and waits for ...b5 or ...d5.",
+   "sources": [
+    {
+     "title": "Wikipedia: Pawn structure",
+     "url": "https://en.wikipedia.org/wiki/Pawn_structure",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "The Maroczy Bind",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Accelerated Dragon: White's c4 and e4 squeeze d5.",
+       "play": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 c4 Bg7 Be3 Nf6 Nc3 O-O Be2 d6 O-O Bd7",
+       "marks": [
+        "c4",
+        "e4",
+        "d6"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "White keeps the bind and does not let Black break out. Black trades pieces to get room and waits for ...b5 or ...d5.",
+       "arrows": [
+        [
+         "c4",
+         "d5",
+         "good"
+        ],
+        [
+         "e4",
+         "d5",
+         "good"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Which break does White most want to stop?",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "White's bind is built to stop...",
+        "options": [
+         {
+          "t": "...d5",
+          "ok": true,
+          "why": "Right. c4 and e4 both hit d5. If Black gets ...d5 in safely, the bind is gone."
+         },
+         {
+          "t": "...e5",
+          "ok": false,
+          "why": "Black can play ...e5, but it leaves a hole on d5 for White."
+         },
+         {
+          "t": "...g5",
+          "ok": false,
+          "why": "That does nothing about the bind."
+         }
+        ]
+       }
+      },
+      {
+       "who": "coach",
+       "say": "The cramped side wants trades; the side with space wants to keep pieces on."
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Reach the structure",
+     "moves": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 c4 Bg7 Be3 Nf6 Nc3 O-O Be2 d6 O-O Bd7"
+    }
+   ],
+   "card": "Learn the Maroczy Bind"
+  },
+  {
+   "num": 12,
+   "name": "Hedgehog",
+   "family": "King's Indian and Benoni",
+   "hook": "King's Indian and Benoni",
+   "takeaway": "Black waits, then uncurls with ...b5 or ...d5 when White overreaches. White takes space but must not overextend.",
+   "sources": [
+    {
+     "title": "Wikipedia: Pawn structure",
+     "url": "https://en.wikipedia.org/wiki/Pawn_structure",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "The Hedgehog",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "English: Black's pawns on a6, b6, d6 and e6, curled up behind them.",
+       "play": "c4 c5 Nf3 Nf6 Nc3 e6 g3 b6 Bg2 Bb7 O-O Be7 d4 cxd4 Qxd4 d6 Rd1 a6 b3 Nbd7 e4 Qc7",
+       "marks": [
+        "a6",
+        "b6",
+        "d6",
+        "e6"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Black waits, then uncurls with ...b5 or ...d5 when White overreaches. White takes space but must not overextend.",
+       "arrows": [
+        [
+         "b6",
+         "b5",
+         "good"
+        ],
+        [
+         "d6",
+         "d5",
+         "good"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "How does the hedgehog strike?",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "Black's counterattack comes with...",
+        "options": [
+         {
+          "t": "...b5 or ...d5 at the right moment",
+          "ok": true,
+          "why": "Right. Until then Black's pieces sit on the second and third ranks, ready."
+         },
+         {
+          "t": "...f5",
+          "ok": false,
+          "why": "That loosens e6 and the king."
+         },
+         {
+          "t": "Moving the king to the queenside",
+          "ok": false,
+          "why": "The king stays home. The spines are the pawns."
+         }
+        ]
+       }
+      },
+      {
+       "who": "coach",
+       "say": "Patience is the plan. The break needs the pieces ready behind it."
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Reach the structure",
+     "moves": "c4 c5 Nf3 Nf6 Nc3 e6 g3 b6 Bg2 Bb7 O-O Be7 d4 cxd4 Qxd4 d6 Rd1 a6 b3 Nbd7 e4 Qc7"
+    }
+   ],
+   "card": "Learn the Hedgehog"
+  },
+  {
+   "num": 13,
+   "name": "Scheveningen",
+   "family": "Sicilian",
+   "hook": "Sicilian",
+   "takeaway": "White attacks on the kingside with g4-g5 or f5. Black hits back on the c-file and in the centre with ...d5 or ...e5.",
+   "sources": [
+    {
+     "title": "Wikipedia: Pawn structure",
+     "url": "https://en.wikipedia.org/wiki/Pawn_structure",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "The Scheveningen",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Open Sicilian: Black's small centre, d6 and e6, against White's e4.",
+       "play": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2 e6 O-O Be7 f4 O-O Be3 Nc6 Kh1 Qc7",
+       "marks": [
+        "d6",
+        "e6",
+        "e4"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "White attacks on the kingside with g4-g5 or f5. Black hits back on the c-file and in the centre with ...d5 or ...e5.",
+       "arrows": [
+        [
+         "g2",
+         "g4",
+         "good"
+        ],
+        [
+         "d6",
+         "d5",
+         "alt"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "What is Black's central break?",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "Black frees the position with...",
+        "options": [
+         {
+          "t": "...d5",
+          "ok": true,
+          "why": "Right. It opens the centre against White's kingside storm."
+         },
+         {
+          "t": "...f5",
+          "ok": false,
+          "why": "It loosens Black's own king."
+         },
+         {
+          "t": "...h6",
+          "ok": false,
+          "why": "That gives White's g-pawn a target."
+         }
+        ]
+       }
+      },
+      {
+       "who": "coach",
+       "say": "Same pawns in the Najdorf with ...e6 and the Taimanov."
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Reach the structure",
+     "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2 e6 O-O Be7 f4 O-O Be3 Nc6 Kh1 Qc7"
+    }
+   ],
+   "card": "Learn the Scheveningen"
+  },
+  {
+   "num": 14,
+   "name": "Dragon",
+   "family": "Sicilian",
+   "hook": "Sicilian",
+   "takeaway": "It is a race. White storms with g4, h4 and h5. Black uses the c-file, the g7 bishop and pawns on the queenside. Against 9.O-O-O, ...d5! opens the centre first.",
+   "sources": [
+    {
+     "title": "Wikipedia: Pawn structure",
+     "url": "https://en.wikipedia.org/wiki/Pawn_structure",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "The Dragon",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Your Dragon against the Yugoslav: kings on opposite wings, the c-file half open for Black.",
+       "play": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 O-O-O d5",
+       "marks": [
+        "d6",
+        "g6",
+        "e4"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "It is a race. White storms with g4, h4 and h5. Black uses the c-file, the g7 bishop and pawns on the queenside. Against 9.O-O-O, ...d5! opens the centre first.",
+       "arrows": [
+        [
+         "g7",
+         "b2",
+         "good"
+        ],
+        [
+         "h2",
+         "h4",
+         "bad"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Why play ...d5 right after White castles long?",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "9...d5 works because...",
+        "options": [
+         {
+          "t": "It opens the centre before White's attack is ready",
+          "ok": true,
+          "why": "Right. White's king sits on c1 and the g7 bishop wakes up. Stockfish rates it about equal; slower moves like ...a6 let g4 come first."
+         },
+         {
+          "t": "It wins a pawn",
+          "ok": false,
+          "why": "Not by force: White can take on d5 and the pieces come off evenly."
+         },
+         {
+          "t": "It stops White castling",
+          "ok": false,
+          "why": "White has already castled."
+         }
+        ]
+       }
+      },
+      {
+       "who": "coach",
+       "say": "The rule of every opposite-castling race: every tempo counts."
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Reach the structure",
+     "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 O-O-O d5"
+    }
+   ],
+   "card": "Learn the Dragon"
+  },
+  {
+   "num": 15,
+   "name": "The d5 hole",
+   "family": "Sicilian",
+   "hook": "Sicilian",
+   "takeaway": "The whole game turns on one square. White wants a piece on d5; Black wants to cover it or break with ...d5.",
+   "sources": [
+    {
+     "title": "Wikipedia: Pawn structure",
+     "url": "https://en.wikipedia.org/wiki/Pawn_structure",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "The d5 hole",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Najdorf with ...e5: Black gave up d5 for space and activity.",
+       "play": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2 e5 Nb3 Be7 O-O O-O Be3 Be6",
+       "marks": [
+        "d6",
+        "e5"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "The whole game turns on one square. White wants a piece on d5; Black wants to cover it or break with ...d5.",
+       "arrows": [
+        [
+         "c3",
+         "d5",
+         "good"
+        ],
+        [
+         "d6",
+         "d5",
+         "alt"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Which square decides this structure?",
+       "quiz": {
+        "kind": "square",
+        "answer": "d5",
+        "hint": "No black pawn can ever guard it.",
+        "hit": "d5. White plants a knight there; Black fights for it with ...Be6 and ...Nbd7-f6."
+       }
+      },
+      {
+       "who": "coach",
+       "say": "The same hole appears in the Sveshnikov and the Boleslavsky."
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Reach the structure",
+     "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2 e5 Nb3 Be7 O-O O-O Be3 Be6"
+    }
+   ],
+   "card": "Learn the d5 hole"
+  },
+  {
+   "num": 16,
+   "name": "Closed Sicilian",
+   "family": "Sicilian",
+   "hook": "Sicilian",
+   "takeaway": "White pushes f5 and goes for the king. Black expands on the queenside with ...Rb8, ...b5 and ...b4.",
+   "sources": [
+    {
+     "title": "Wikipedia: Pawn structure",
+     "url": "https://en.wikipedia.org/wiki/Pawn_structure",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "The Closed Sicilian",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "White keeps the centre closed and plays on the kingside.",
+       "play": "e4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7 d3 d6 f4 e6 Nf3 Nge7 O-O O-O",
+       "marks": [
+        "e4",
+        "d3",
+        "c5",
+        "d6"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "White pushes f5 and goes for the king. Black expands on the queenside with ...Rb8, ...b5 and ...b4.",
+       "arrows": [
+        [
+         "f4",
+         "f5",
+         "good"
+        ],
+        [
+         "b7",
+         "b5",
+         "alt"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Which wing is White's?",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "White plays on...",
+        "options": [
+         {
+          "t": "The kingside: f5, then Qe1-h4",
+          "ok": true,
+          "why": "Right. Black's king lives there, and the f-pawn leads."
+         },
+         {
+          "t": "The queenside",
+          "ok": false,
+          "why": "That is Black's side here."
+         },
+         {
+          "t": "Neither: White waits",
+          "ok": false,
+          "why": "Waiting lets ...b5-b4 arrive."
+         }
+        ]
+       }
+      },
+      {
+       "who": "coach",
+       "say": "The Botvinnik English (c4, d3, e4) has the same plans, mirrored."
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Reach the structure",
+     "moves": "e4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7 d3 d6 f4 e6 Nf3 Nge7 O-O O-O"
+    }
+   ],
+   "card": "Learn the Closed Sicilian"
+  },
+  {
+   "num": 17,
+   "name": "Spanish centre",
+   "family": "Open games and majorities",
+   "hook": "Open games and majorities",
+   "takeaway": "White brings the knight round, d2-f1-g3, and later chooses between d5 (closing) and dxe5 (opening). Black plays on the queenside.",
+   "sources": [
+    {
+     "title": "Wikipedia: Pawn structure",
+     "url": "https://en.wikipedia.org/wiki/Pawn_structure",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "The Spanish centre",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Closed Ruy Lopez: tension in the centre, nobody wants to release it first.",
+       "play": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Na5 Bc2 c5 d4 Qc7 Nbd2",
+       "marks": [
+        "e4",
+        "d4",
+        "e5",
+        "d6"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "White brings the knight round, d2-f1-g3, and later chooses between d5 (closing) and dxe5 (opening). Black plays on the queenside.",
+       "arrows": [
+        [
+         "d2",
+         "f1",
+         "good"
+        ],
+        [
+         "f1",
+         "g3",
+         "good"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Where does the d2 knight go?",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "White's knight tour is...",
+        "options": [
+         {
+          "t": "d2, f1, g3",
+          "ok": true,
+          "why": "Right. From g3 it eyes f5 and h5, the kingside. The rook on e1 still guards e4."
+         },
+         {
+          "t": "d2, b3",
+          "ok": false,
+          "why": "Usually it lands offside there."
+         },
+         {
+          "t": "d2, c4",
+          "ok": false,
+          "why": "b5 guards c4."
+         }
+        ]
+       }
+      },
+      {
+       "who": "coach",
+       "say": "Rule: keep the tension until a release helps you."
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Reach the structure",
+     "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Na5 Bc2 c5 d4 Qc7 Nbd2"
+    }
+   ],
+   "card": "Learn the Spanish centre"
+  },
+  {
+   "num": 18,
+   "name": "Open centre",
+   "family": "Open games and majorities",
+   "hook": "Open games and majorities",
+   "takeaway": "With nothing to attack in the pawns, the pieces decide. Rooks go to the open e-file, knights to e5 and e4.",
+   "sources": [
+    {
+     "title": "Wikipedia: Pawn structure",
+     "url": "https://en.wikipedia.org/wiki/Pawn_structure",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "The open centre",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "French Exchange: the pawns mirror each other and the e-file is open for both.",
+       "play": "e4 e6 d4 d5 exd5 exd5 Nf3 Nf6 Bd3 Bd6 O-O O-O",
+       "marks": [
+        "d4",
+        "d5"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "With nothing to attack in the pawns, the pieces decide. Rooks go to the open e-file, knights to e5 and e4.",
+       "arrows": [
+        [
+         "f1",
+         "e1",
+         "good"
+        ],
+        [
+         "f3",
+         "e5",
+         "good"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "So what wins these positions?",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "When the pawns are level, the game is decided by...",
+        "options": [
+         {
+          "t": "The more active pieces",
+          "ok": true,
+          "why": "Right. No pawn weakness to aim at, so the side whose pieces are better placed sets the agenda."
+         },
+         {
+          "t": "A pawn break",
+          "ok": false,
+          "why": "There is no break: both centres are locked onto the same files."
+         },
+         {
+          "t": "Castling first",
+          "ok": false,
+          "why": "Both sides castle easily here. Castling is the start, not the plan."
+         }
+        ]
+       }
+      },
+      {
+       "who": "coach",
+       "say": "Rule: in a symmetrical centre, take the open file first."
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Reach the structure",
+     "moves": "e4 e6 d4 d5 exd5 exd5 Nf3 Nf6 Bd3 Bd6 O-O O-O"
+    }
+   ],
+   "card": "Learn the open centre"
+  },
+  {
+   "num": 19,
+   "name": "Big centre",
+   "family": "Open games and majorities",
+   "hook": "Open games and majorities",
+   "takeaway": "White wants d5 and a kingside attack. Black hits d4 with ...c5, the g7 bishop and ...Nc6, and aims at the queenside majority for the endgame.",
+   "sources": [
+    {
+     "title": "Wikipedia: Pawn structure",
+     "url": "https://en.wikipedia.org/wiki/Pawn_structure",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "The big centre",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Grünfeld Exchange: White has the big centre, Black attacks it from a distance.",
+       "play": "d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Nf3 c5 Be3 Qa5 Qd2 O-O Rc1",
+       "marks": [
+        "c3",
+        "d4",
+        "e4"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "White wants d5 and a kingside attack. Black hits d4 with ...c5, the g7 bishop and ...Nc6, and aims at the queenside majority for the endgame.",
+       "arrows": [
+        [
+         "g7",
+         "d4",
+         "bad"
+        ],
+        [
+         "d4",
+         "d5",
+         "good"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "What is White's dream push?",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "White wants to play...",
+        "options": [
+         {
+          "t": "d5",
+          "ok": true,
+          "why": "Right. A passed d-pawn that cuts Black's position in two."
+         },
+         {
+          "t": "c4",
+          "ok": false,
+          "why": "The c-pawn guards d4. It stays."
+         },
+         {
+          "t": "a4",
+          "ok": false,
+          "why": "Not the point of the structure."
+         }
+        ]
+       }
+      },
+      {
+       "who": "coach",
+       "say": "If the centre holds, White wins. If it cracks, Black's queenside majority wins."
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Reach the structure",
+     "moves": "d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Nf3 c5 Be3 Qa5 Qd2 O-O Rc1"
+    }
+   ],
+   "card": "Learn the big centre"
+  },
+  {
+   "num": 20,
+   "name": "Majority against majority",
+   "family": "Open games and majorities",
+   "hook": "Open games and majorities",
+   "takeaway": "White heads for the endgame and makes a passed pawn on the kingside. Black has the two bishops and must use them before the endgame.",
+   "sources": [
+    {
+     "title": "Wikipedia: Pawn structure",
+     "url": "https://en.wikipedia.org/wiki/Pawn_structure",
+     "label": "read"
+    }
+   ],
+   "scenes": [
+    {
+     "title": "Majority against majority",
+     "steps": [
+      {
+       "who": "coach",
+       "say": "Exchange Ruy Lopez: White has four healthy kingside pawns against three. Black's queenside extra pawn is doubled.",
+       "play": "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 O-O f6 d4 exd4 Nxd4 c5 Nb3 Qxd1 Rxd1",
+       "marks": [
+        "e4",
+        "f2",
+        "g2",
+        "h2",
+        "c6",
+        "c5"
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "White heads for the endgame and makes a passed pawn on the kingside. Black has the two bishops and must use them before the endgame.",
+       "arrows": [
+        [
+         "e4",
+         "e5",
+         "good"
+        ],
+        [
+         "f2",
+         "f4",
+         "good"
+        ]
+       ]
+      },
+      {
+       "who": "coach",
+       "say": "Why can't Black make a passed pawn on the queenside?",
+       "quiz": {
+        "kind": "choice",
+        "prompt": "Black's queenside majority...",
+        "options": [
+         {
+          "t": "Is doubled, so it cannot create a passed pawn",
+          "ok": true,
+          "why": "Right. Four against three on the kingside makes a passer; doubled pawns on the queenside do not. Stockfish still calls it level, thanks to Black's bishops."
+         },
+         {
+          "t": "Is blocked by White's king",
+          "ok": false,
+          "why": "The kings are still far away."
+         },
+         {
+          "t": "Is too far advanced",
+          "ok": false,
+          "why": "It is not the distance, it is the doubling."
+         }
+        ]
+       }
+      },
+      {
+       "who": "coach",
+       "say": "Count majorities before you trade queens."
+      }
+     ]
+    }
+   ],
+   "drills": [
+    {
+     "name": "Reach the structure",
+     "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 O-O f6 d4 exd4 Nxd4 c5 Nb3 Qxd1 Rxd1"
+    }
+   ],
+   "card": "Learn majority against majority"
+  }
+ ],
+ "checks": [
+  {
+   "name": "Dragon 9...d5 about equal",
+   "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 O-O-O d5",
+   "eval": 0.5
+  },
+  {
+   "name": "Hanging pawns Nd4 about equal",
+   "moves": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6 cxd5 Nxd5 Bxe7 Qxe7 Nxd5 exd5 Rc1 Be6 Qa4 c5 Qa3 Rc8 Bb5 a6 dxc5 bxc5 O-O Ra7 Be2 Nd7 Nd4",
+   "eval": 0.1
+  },
+  {
+   "name": "Exchange Ruy endgame level",
+   "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 O-O f6 d4 exd4 Nxd4 c5 Nb3 Qxd1 Rxd1",
+   "eval": 0.0
+  }
+ ]
+}

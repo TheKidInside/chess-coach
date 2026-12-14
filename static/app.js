@@ -24,6 +24,9 @@ import { createDiagnosis } from './diagnosis.js';
 import { setStartTier } from './elo.js';
 import { createRepertoire } from './repertoire.js';
 import { configureMg } from './mg-training.js';
+import { BOTS, botById } from './bots.js';
+import { createLearn } from './learn.js';
+import { REPERTOIRE } from './repertoire-config.js';
 
 const $ = (s) => document.querySelector(s);
 const boardEl = $('#board');
@@ -35,6 +38,10 @@ const lichessUrl = (u) => (/^https:\/\/lichess\.org\/[\w/-]+$/.test(u || '') ? u
 
 const S = {
   pick: null,         // Play: the opening picked in Next game (family id); Stockfish plays its book replies
+  bot: null,          // Play Bots: the bot you are playing (bots.js); Stockfish at its Elo, opening from its book
+  playStage: 'setup', // Play: 'setup' (pick a mode and press Start; the board is still) or 'game'
+  verdicts: {},       // Play: ply -> judge() verdict of your move, for Show my worst / best move
+  comments: true,     // Play: show the coach's verdict on each move (the bubble's Comments switch)
   game: new Chess(),
   orient: 'w',
   tab: 'openings',
@@ -102,11 +109,11 @@ const mySide = (o = S.opening) => (S.flip ? other(o.side) : o.side);   // the co
 // browser (WASM Stockfish, Lichess, local Qwen) on static hosting like GitHub Pages.
 
 const cache = new Map();
-function analyse(fen, movetime = 700, multipv = 1) {
-  const key = `${fen}|${multipv}`;
+function analyse(fen, movetime = 700, multipv = 1, lane = 'main') {   // lane 'aux' = the server's second analyser
+  const key = `${fen}|${multipv}${lane === 'aux' ? '|aux' : ''}`;
   if (cache.has(key)) return cache.get(key);
   if (cache.size > 400) cache.clear();
-  const p = api('/api/analyse', { fen, movetime, multipv });
+  const p = api('/api/analyse', lane === 'aux' ? { fen, movetime, multipv, lane } : { fen, movetime, multipv });
   cache.set(key, p);
   p.catch(() => cache.delete(key));
   return p;
@@ -117,7 +124,7 @@ function analyse(fen, movetime = 700, multipv = 1) {
 const Review = createReview({
   S, $, esc, openings: OPENINGS, api, ecoReady: () => ecoReady,
   render: () => render(), syncTools: () => syncToolButtons(), runAnalysis: () => runAnalysis(), setView: (p) => setView(p), drawArrows: (l) => drawArrows(l), updateEval: (l) => updateEval(l), evalText: (l) => evalText(l),
-  toast: (h) => toast(h), switchTab: (t) => switchTab(t),
+  toast: (h) => toast(h), switchTab: (t) => switchTab(t), go: (a) => goTrain(a),
   showLines: (box, fen) => analyse(fen, 1200, 3).then((r) => { if (box.dataset.fen === fen) fillLines(box, fen, r); }).catch(() => { if (box.dataset.fen === fen) { delete box.dataset.fen; box.classList.remove('stale'); box.textContent = 'Stockfish is busy. Step to another move to try again.'; } }),
 });
 
@@ -199,7 +206,49 @@ const colorName = (c) => (c === 'w' ? 'White' : 'Black');
 // Lichess chess-openings dataset by tools/build_eco.mjs. Keying by position
 // means transpositions still get the right name.
 let ECO = null;
-const ecoReady = fetch('eco.json').then((r) => r.json()).then((j) => { ECO = j; render(); return j; }).catch(() => ({}));
+const ecoReady = fetch('eco.json').then((r) => r.json()).then((j) => { ECO = j; render(); if (S.tab === 'openings' && S.opening) renderTrail(S.opening); return j; }).catch(() => ({}));
+
+// Name each move that starts a new named variation, the way a repertoire video teaches:
+// 3.Bb5 is the Ruy Lopez, 3...a6 the Morphy Defense, 4...b5 the Caro Variation.
+// A name is "Family: Variation, Sub-variation"; `tail` is the part this move added.
+// Returning to a parent name (a transposition back up the tree) adds nothing, so it is skipped.
+const nameParts = (n) => n.split(/: |, /);
+function nameTrail(fens) {   // fens: the position after each ply (FEN, any number of fields)
+  if (!ECO) return [];
+  const out = [];
+  let prev = [];
+  fens.forEach((fen, ply) => {
+    const e = ECO[fen.split(' ').slice(0, 4).join(' ')];
+    if (!e) return;
+    const parts = nameParts(e[1]);
+    let k = 0;
+    while (k < parts.length && k < prev.length && parts[k] === prev[k]) k++;
+    if (k === parts.length) return;   // same name, or an ancestor of the current one
+    let cut = 0;   // where the shared parent name ends inside e[1]
+    for (let j = 0; j < k; j++) cut = e[1].indexOf(parts[j], cut) + parts[j].length;
+    const tail = e[1].slice(cut).replace(/^(: |, )/, '');
+    out.push({ ply, eco: e[0], name: e[1], head: e[1].slice(0, e[1].length - tail.length), tail, depth: Math.min(parts.length - 1, 3) });
+    prev = parts;
+  });
+  return out;
+}
+const sanLabel = (ply, san) => `${Math.floor(ply / 2) + 1}${ply % 2 ? '...' : '.'}${san}`;
+function lineTrail(o) {   // the trail of an opening line, from the start position
+  const g = new Chess(), fens = [];
+  for (const m of o.moves) { try { g.move(m); } catch { break; } fens.push(g.fen()); }
+  return nameTrail(fens);
+}
+function renderTrail(o) {   // the line card: the names this line passes through, from the opening's own name on
+  const el = $('#opening-trail');
+  if (!el) return;
+  const all = o ? lineTrail(o) : [];
+  const f = o && familyOf(o), from = f ? famPrefix(f).length - 1 : 0;   // the move that defines the opening
+  const trail = all.filter((t) => t.ply >= from);
+  const shown = trail.length ? trail : all.slice(-1);
+  el.innerHTML = shown.length ? '<span class="eyebrow">Names</span>' + shown.map((t) =>
+    `<span class="tr-step" title="${esc(t.eco + ' · ' + t.name)}"><span class="tr-mv">${esc(sanLabel(t.ply, o.moves[t.ply]))}</span>${esc(t.tail)}</span>`)
+    .join('<span class="tr-sep" aria-hidden="true">›</span>') : '';
+}
 
 // ------------------------------------------------------------ real games ---
 
@@ -224,8 +273,7 @@ const pct = (x, n) => (n ? Math.round((100 * x) / n) : 0);
 // your score from a [White, draw, Black] triple: wins plus half the draws
 const scoreFor = (side, t) => pct(side === 'w' ? t[0] + t[1] / 2 : t[2] + t[1] / 2, sum3(t));
 
-function bandTriple(v) {   // per-band [w, d, b, w, d, b, ...] -> [w, d, b] for the chosen band (summed for "all")
-  const b = statsBand();
+function bandTriple(v, b = statsBand()) {   // per-band [w, d, b, w, d, b, ...] -> [w, d, b] for the chosen band (summed for "all")
   return b < 0 ? [0, 1, 2].map((i) => v.filter((_, j) => j % 3 === i).reduce((a, x) => a + x, 0)) : v.slice(b * 3, b * 3 + 3);
 }
 
@@ -240,10 +288,10 @@ function posStats(fen) {   // [w, d, b] for the position in the chosen band, or 
 let EXPLORER = null;
 const explorerReady = fetch('explorer.json').then((r) => r.json()).then((j) => { EXPLORER = j; }).catch(() => { S.explorerFailed = true; });
 
-function explorerMoves(fen) {   // [{ san, t: [w, d, b], n, share }] in the chosen band, most played first
+function explorerMoves(fen, band = statsBand()) {   // [{ san, t: [w, d, b], n, share }] in the chosen band, most played first
   const rows = EXPLORER?.pos[posKey(fen)];
   if (!rows) return [];
-  const out = rows.map(([san, ...c]) => { const t = bandTriple(c); return { san, t, n: sum3(t) }; })
+  const out = rows.map(([san, ...c]) => { const t = bandTriple(c, band); return { san, t, n: sum3(t) }; })
     .filter((r) => r.n > 0).sort((a, b) => b.n - a.n);
   const total = out.reduce((a, r) => a + r.n, 0);
   for (const r of out) r.share = r.n / total;   // of the moves kept (each at least 1% of the games)
@@ -418,8 +466,10 @@ function renderBoardHead(info) {
       : '<span class="pz-side" aria-hidden="true"></span><b class="pz-title">Puzzles</b>';
     return;
   }
-  const opp = S.tab === 'play'
-    ? `<span class="opp-tag"><img src="pieces/${S.playColor === 'w' ? 'b' : 'w'}N.svg" alt=""><b>${esc(oppLabel())}</b></span>` : '';
+  const opp = S.tab !== 'play' ? ''
+    : S.playStage !== 'game' ? `<span class="opp-tag muted">Choose ${narrow.matches ? 'below' : 'on the right'}, then Start</span>`
+    : S.bot ? `<span class="opp-tag"><img class="bot-av" src="bots/${S.bot.id}.png" alt=""><b>${esc(oppLabel())}</b></span>`
+    : `<span class="opp-tag"><img src="pieces/${S.playColor === 'w' ? 'b' : 'w'}N.svg" alt=""><b>${esc(oppLabel())}</b></span>`;
   const sans = S.game.history();
   if (!info) {
     el.innerHTML = opp + (!sans.length ? '<span class="muted">Starting position</span>'
@@ -552,9 +602,11 @@ function drawArrows(live = S.viewPly === null) {
 
 const TAG_MARK = MARK;
 function renderMoves(book) {
-  const sans = S.game.history();
+  const verbose = S.game.history({ verbose: true });
+  const sans = verbose.map((m) => m.san);
   const cur = (S.viewPly ?? sans.length) - 1;
   const box = $('#movelist');
+  const named = new Map(nameTrail(verbose.map((m) => m.after)).map((t) => [t.ply, t]));
   let html = '';
   for (let i = 0; i < sans.length; i += 2) {
     html += `<span class="num">${i / 2 + 1}.</span>`;
@@ -564,6 +616,11 @@ function renderMoves(book) {
       const cls = ['mv', p === cur ? 'cur' : '', book.has(p) && !t ? 'book' : ''].filter(Boolean).join(' ');
       html += `<button class="${cls}" data-ply="${p + 1}"${book.has(p) && !t ? ' title="Book move (known opening theory)"' : ''}>${esc(sans[p])}` +
         (t ? `<span class="tag ${t}">${TAG_MARK[t]}</span>` : '') + '</button>';
+    }
+    for (const p of [i, i + 1]) {   // the variation this move pair entered, named under it
+      const n = named.get(p);
+      if (n) html += `<span class="vname" title="${esc(n.eco + ' · ' + n.name)}"><span class="tr-mv">${esc(sanLabel(p, sans[p]))}</span>` +
+        (n.head ? `<span class="muted">${esc(n.head)}</span>` : '') + `<b>${esc(n.tail)}</b></span>`;
     }
   }
   box.innerHTML = html;
@@ -630,7 +687,7 @@ function userColorCanMove(color) {
 function inputLocked() {
   if (S.viewPly !== null || studying() || S.tab === 'games' || (S.review && S.tab === 'analyze')) return true;
   if (S.tab === 'puzzles' && (S.pz.done || (!S.pz.p && !S.pz.mistake))) return true;
-  if (S.tab === 'play' && S.recorded) return true;
+  if (S.tab === 'play' && (S.recorded || S.playStage !== 'game')) return true;
   return S.busy || S.paused || S.game.isGameOver();
 }
 
@@ -1187,7 +1244,7 @@ $('#rep-toggle').addEventListener('click', () => {
   if (closed || S.opened) setRepOpen(closed);   // on a first visit there is no lesson to go back to yet
 });
 $('#lesson-review').addEventListener('click', () => startReview());
-$('#lesson-all').addEventListener('click', () => setRepOpen(true));   // the library column is hidden on wide screens: this is the way back
+$('#lesson-all').addEventListener('click', () => switchTab('learn'));   // the Openings screen is opened from Learn: this is the way back
 
 function selectFamily(f) {
   S.family = f;
@@ -1404,6 +1461,7 @@ function startOpening(atPly = 0) {
   $('#opening-level').textContent = `${o.eco} · ${LEVELS[o.level]} · ${Math.ceil(o.moves.length / 2)} moves` +
     (st ? ` · practised ${st.runs}×` : '') + (joins ? ` · transposes into ${joins.branch}` : '');
   $('#opening-idea').textContent = o.idea;
+  renderTrail(o);
   renderSideSeg();
   $('#study').classList.toggle('hidden', S.omode !== 'study');
   $('#opening-note').innerHTML = '';
@@ -1493,6 +1551,12 @@ function studyGo(n) {
   }
   hideBanner();
   studyShow();
+  const ll = S.learnLesson;
+  if (ll && ll.line === o.id && n === o.moves.length) {   // Learn's Lesson step: done once you've stepped to the end of the line
+    S.learnLesson = null;
+    Learn.mark(ll.key, 'lesson');
+    banner('ok', '<b>Lesson done.</b> The next step is the plan.', [['Back to the map', () => switchTab('learn'), true]]);
+  }
 }
 
 // Lines that part ways from this one right here: same first n moves, a different next move.
@@ -2118,7 +2182,8 @@ function continueOpeningInPlay() {
 
 // Start a Play game from the position reached by `sans`. `line` is the opening line it came
 // from: its middlegame plan is shown beside the game and handed to the coach.
-function startPlayFrom(sans, color, line) {
+function startPlayFrom(sans, color, line, resume = {}) {
+  S.learnPlay = null;   // Learn's Play it out sets it again after this
   const parked = S.saved.play;
   if (parked && !parked.recorded && parked.game.history().length && !parked.game.isGameOver()
     && !confirm('You have a game in progress in Play. Abandon it and play on from this opening?')) return;
@@ -2128,8 +2193,10 @@ function startPlayFrom(sans, color, line) {
   S.epoch++;
   S.game = new Chess();
   for (const san of sans) S.game.move(san);
-  S.pick = null;
+  S.pick = null; S.bot = resume.bot || null; S.elo = resume.elo ?? +$('#play-elo').value;
+  S.custom = !resume.bot;   // a set start: Rematch can't replay it, so it reads New game
   resetPlayState();
+  S.playStage = 'game'; syncStage();
   S.mg = line && planOf(familyOf(line)) ? { line: line.id, color } : null;
   renderPlayPlan();
   S.orient = S.playColor;
@@ -2155,17 +2222,19 @@ const Diag = createDiagnosis({
   dlg: $('#diag-dlg'), esc, P, ecoReady: () => ecoReady,
   search: (fen, movetime, multipv) => api('/api/analyse', { fen, movetime, multipv }),
   onDone: () => { if (S.tab === 'progress') paintProgressExtras(); },
-  go: (a) => {
-    if (a.puzzles || a.judge) {
-      S.pz.src = a.judge ? 'judge' : 'lichess';
-      if (a.puzzles) { $('#pz-theme').value = a.puzzles; S.pz.next = null; }
-      document.querySelectorAll('[data-psrc]').forEach((x) => x.classList.toggle('active', x.dataset.psrc === S.pz.src));
-      S.saved.puzzles = null; S.pz.p = null; S.pz.mistake = null; S.pz.judge = null;
-      if (S.tab === 'puzzles') loadPuzzle(); else switchTab('puzzles');
-    } else if (a.lesson) { S.eloAt = { id: a.lesson }; switchTab('elo'); }
-    else if (a.openings) switchTab('openings');
-  },
+  go: (a) => goTrain(a),
 });
+// A training action from the game scan or My mistake patterns: { puzzles: theme } | { judge } | { lesson: id } | { openings }
+function goTrain(a) {
+  if (a.puzzles || a.judge) {
+    S.pz.src = a.judge ? 'judge' : 'lichess';
+    if (a.puzzles) { $('#pz-theme').value = a.puzzles; S.pz.next = null; }
+    document.querySelectorAll('[data-psrc]').forEach((x) => x.classList.toggle('active', x.dataset.psrc === S.pz.src));
+    S.saved.puzzles = null; S.pz.p = null; S.pz.mistake = null; S.pz.judge = null;
+    if (S.tab === 'puzzles') loadPuzzle(); else switchTab('puzzles');
+  } else if (a.lesson) { S.eloAt = { id: a.lesson }; switchTab('elo'); }
+  else if (a.openings) switchTab('openings');
+}
 $('#btn-scan').addEventListener('click', () => Diag.open());
 
 // "Ask the coach" from a tab with its own board (Repertoire, Lessons › Middlegames): the tab's own
@@ -2199,7 +2268,7 @@ const Rep = createRepertoire({
     const parked = S.saved.play;
     const busy = parked && !parked.recorded && parked.game.history().length && !parked.game.isGameOver();
     if (busy && !confirm('You have a game in progress in Play. Start a new one with this opening? The old one stays in Games as unfinished.')) return switchTab('play');
-    P.data.settings.playOpening = f.id; P.data.settings.color = f.side; S.colorPref = f.side; save();
+    P.data.settings.playOpening = f.id; P.data.settings.playMode = 'opening'; P.data.settings.color = f.side; S.colorPref = f.side; save();
     document.querySelectorAll('[data-color]').forEach((x) => x.classList.toggle('active', x.dataset.color === f.side));
     S.saved.play = null;
     switchTab('play');
@@ -2208,6 +2277,83 @@ const Rep = createRepertoire({
 });
 // Lessons › Middlegames (mg-training.js): its exercises use the same coach and Play it out.
 configureMg({ ask: coachAsk, playFrom: (fen, color) => startPlayFromFen(fen, color), esc });
+
+// Learn tab (learn.js): home, one reply map per opening, and the Lines / Traps drills.
+// Lesson, Plan and Play it out reuse the Openings screen and the Play tab; these hooks open them.
+function playFamily(f) {
+  const parked = S.saved.play;
+  const busy = parked && !parked.recorded && parked.game.history().length && !parked.game.isGameOver();
+  if (busy && !confirm('You have a game in progress in Play. Start a new one with this opening? The old one stays in Games as unfinished.')) return switchTab('play');
+  P.data.settings.playOpening = f.id; P.data.settings.color = f.side; S.colorPref = f.side; save();
+  document.querySelectorAll('[data-color]').forEach((x) => x.classList.toggle('active', x.dataset.color === f.side));
+  S.saved.play = null;
+  switchTab('play');
+  newGame();
+}
+function openFromLearn(o, tabName, mode) {
+  S.flip = false;
+  S.learnLesson = null;
+  switchTab('openings', false);
+  setRepOpen(false);
+  S.omode = mode;
+  document.querySelectorAll('[data-omode]').forEach((b) => b.classList.toggle('active', b.dataset.omode === mode));
+  $('#omode-hint').textContent = OMODE_HINTS[mode];
+  selectLine(o);
+  if (tabName !== 'train') setOTab(tabName);
+  syncToolButtons();
+  refreshChips();
+}
+const Learn = createLearn({
+  root: $('#panel-learn'), esc, P, save, toast, LINE, FAMILY, FAMILIES, familyLines, mainOf, isMine, searchMatch, today,
+  stat: (id) => openingStat(id),
+  explorerMoves: (fen) => explorerMoves(fen), explorerMovesAll: (fen) => explorerMoves(fen, -1),
+  explorerLoaded: () => !!EXPLORER, explorerFailed: () => !!S.explorerFailed, band: statsBand,
+  bandName: () => (statsBand() >= 0 && EXPLORER ? EXPLORER.meta.bands[statsBand()] : ''),
+  analyse: (fen, movetime, multipv) => analyse(fen, movetime, multipv),
+  ask: coachAsk,
+  hasPlan: (o) => !!planOf(familyOf(o)),
+  dueCount: () => dueOpenings(OPENINGS).length,
+  repHas: (id) => REPERTOIRE.some((r) => r.id === id),
+  study: (o, key) => { openFromLearn(o, 'train', 'study'); S.learnLesson = { key, line: o.id }; },
+  plan: (o) => openFromLearn(o, 'plan', 'study'),
+  play: (o, key) => {
+    startPlayFrom(o.moves, o.side, o);
+    // startPlayFrom stops if you keep a game in progress: only a game that really starts from the line counts
+    if (S.tab === 'play' && !S.saved.play && S.game.history().join(' ') === o.moves.join(' ')) S.learnPlay = key;
+  },
+  playMoves: (moves, side) => startPlayFrom(moves, side, null),
+  playFamily,
+  allLines: (f) => { switchTab('openings', false); S.flip = false; selectFamily(f); setOTab('lines'); },
+  punish: (id) => { switchTab('rep'); Rep.select(id); },
+  lessons: (at = null) => { S.eloAt = at; if (S.tab === 'elo') switchTab('learn'); switchTab('elo'); },
+  editRep: () => $('#rep-build').click(),
+  startReview: () => { switchTab('openings', false); startReview(); },
+  toggleMine: (c) => {
+    const on = c.fams.some(isMine), ids = new Set(c.fams.map((f) => f.id));
+    P.data.settings.myRep = on ? myRep().filter((id) => !ids.has(id)) : [...myRep(), ...c.fams.map((f) => f.id).filter((id) => !myRep().includes(id))];
+    save(); fillOpeningList();
+    toast(on ? `<b>Removed from your repertoire</b>${esc(c.name)}` : `<b>Added to your repertoire</b>${esc(c.name)}`);
+  },
+  recordLine: (o, slips) => {
+    const before = openingStat(o.id), boxBefore = before ? before.box : 0;
+    const r = recordOpening(o.id, 'drill', slips);
+    let msg;
+    if (r.ok && r.moved) {
+      const days = INTERVALS[r.box];
+      msg = `It comes back for review in ${days} day${days > 1 ? 's' : ''}.`;
+      addXp(r.wasDue ? 35 : 20, r.wasDue ? 'Review complete' : 'First clean drill');
+      sfx('good');
+      if (r.box >= MASTERED_BOX && boxBefore < MASTERED_BOX) toast(`<b>Mastered</b>${esc(o.name)}`, true);
+    } else if (r.ok) {
+      msg = `It isn't due until ${r.due}, so this was practice: the review schedule doesn't change.`;
+      if (r.firstToday) addXp(5, 'Practice');
+      sfx('good');
+    } else msg = 'This line comes back tomorrow. Run it again to make it stick.';
+    fillOpeningList(); updateHud();
+    return { ok: r.ok, msg };
+  },
+});
+$('#builder-dlg')?.addEventListener('close', () => Learn.refresh());
 // Progress gets a card for both: where lessons start, and the last scan.
 // Progress tab: one card per repertoire family (this file owns FAMILY, familyLines, isDue, famStats).
 function repProgress() {
@@ -2222,7 +2368,7 @@ function repProgress() {
       score: fs && sum3(fs.res) >= MIN_GAMES ? scoreFor(f.side, fs.res) : null,
     };
   });
-  return { cards, onOpen: (id) => { const f = FAMILY.get(id); if (f) { switchTab('openings'); selectFamily(f); } } };
+  return { cards, onOpen: (id) => { if (FAMILY.get(id)) { switchTab('learn'); Learn.openCourse(id); } } };
 }
 
 function paintProgressExtras() {
@@ -2247,8 +2393,10 @@ function startPlayFromFen(fen, color) {
   S.saved.play = null;
   S.epoch++;
   S.game = new Chess(fen);
-  S.pick = null;
+  S.pick = null; S.bot = null; S.elo = +$('#play-elo').value;
+  S.custom = true;
   resetPlayState();
+  S.playStage = 'game'; syncStage();
   S.mg = null;
   renderPlayPlan();
   S.orient = S.playColor;
@@ -2748,9 +2896,9 @@ function pickLines() {
   return familyLines(f).filter((o) => o && pickable(o) && h.length <= o.moves.length && h.every((m, i) => o.moves[i] === m));
 }
 // Stockfish's book reply: main lines weigh 3, other lines 2, traps 1 (so you sometimes get to punish one).
-function pickBookReply() {
+function pickBookReply(lines = pickLines()) {
   const h = S.game.history(), w = new Map();
-  for (const o of pickLines()) {
+  for (const o of lines) {
     const m = o.moves[h.length];
     if (!m) continue;
     w.set(m, (w.get(m) || 0) + (o.kind === 'main' ? 3 : inSection(o, 'line') ? 2 : 1));
@@ -2759,6 +2907,14 @@ function pickBookReply() {
   let r = Math.random() * [...w.values()].reduce((a, b) => a + b, 0);
   for (const [m, n] of w) { r -= n; if (r < 0) return m; }
   return [...w.keys()][0];
+}
+// Play Bots: the bot opens with its favourite families for the colour it has, any that still match.
+function botBookReply() {
+  if (!S.bot || fromPosition(S.game)) return null;
+  const h = S.game.history();
+  const lines = (S.bot.book[other(S.playColor)] || []).map((id) => FAMILY.get(id)).filter(Boolean).flatMap(familyLines)
+    .filter((o) => o && pickable(o) && o.moves.length > h.length && h.every((m, i) => o.moves[i] === m));
+  return pickBookReply(lines);
 }
 function pickNoteFor(ply) {   // the book's explanation of the move at `ply`, from a line that reached it
   const h = S.game.history();
@@ -2777,19 +2933,14 @@ function fillPlayOpenings() {
   const fams = FAMILIES.filter((f) => pickFamily(f.id));
   const opt = (f) => `<option value="${esc(f.id)}">${esc(f.name)} (${colorName(f.side)})</option>`;
   const mine = fams.filter(isMine), rest = fams.filter((f) => !isMine(f));
-  sel.innerHTML = '<option value="">Free play (no opening)</option>' +
-    (mine.length ? `<optgroup label="My repertoire">${mine.map(opt).join('')}</optgroup>` : '') +
+  sel.innerHTML = (mine.length ? `<optgroup label="My repertoire">${mine.map(opt).join('')}</optgroup>` : '') +
     `<optgroup label="White openings">${rest.filter((f) => f.side === 'w').map(opt).join('')}</optgroup>` +
     `<optgroup label="Black openings">${rest.filter((f) => f.side === 'b').map(opt).join('')}</optgroup>`;
   const cur = P.data.settings.playOpening;
-  sel.value = pickFamily(cur) ? cur : '';
+  sel.value = pickFamily(cur) ? cur : (fams.find(isMine) || fams[0])?.id || '';
   $('#play-opening-hint').classList.toggle('hidden', !sel.value);
 }
 $('#play-opening').addEventListener('change', (e) => {
-  if (gameInProgress() && !confirm('Start a new game with this opening? This one stays in Games as unfinished.')) {
-    e.target.value = P.data.settings.playOpening || '';
-    return;
-  }
   const f = pickFamily(e.target.value);
   P.data.settings.playOpening = f ? f.id : '';
   // you play the opening's side; pick the other colour afterwards to face it instead
@@ -2799,8 +2950,98 @@ $('#play-opening').addEventListener('change', (e) => {
   }
   save();
   $('#play-opening-hint').classList.toggle('hidden', !f);
-  if (S.tab === 'play') newGame();
+  if (S.tab === 'play' && S.playStage === 'setup') toSetup();   // the board turns to your colour
 });
+
+// ------------------------------------------------- Play: what to do (rail), setup, then the game
+// The rail picks a mode; the right column shows its setup until Start. Fix mistakes opens the
+// mistake deck in Puzzles. A finished game offers Pick something else, which comes back here.
+const RAIL_ICONS = {
+  fix: '<path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+  opening: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+  stockfish: '<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9z"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+  bots: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/>',
+};
+const PLAY_MODES = [
+  { group: 'Practise', items: [{ id: 'fix', name: 'Fix mistakes', sub: 'From your games' }] },
+  { group: 'Play', items: [
+    { id: 'opening', name: 'Play from an opening', sub: 'Book replies, then real play' },
+    { id: 'stockfish', name: 'Play Stockfish', sub: 'Plain engine, any strength' },
+    { id: 'bots', name: 'Play Bots', sub: 'Named bots by Elo' },
+  ] },
+];
+const SETUP_TEXT = {
+  opening: ['Play from an opening', 'Pick an opening. Stockfish answers from its book, then plays for real once the line ends.'],
+  stockfish: ['Play Stockfish', 'The plain engine at the strength you choose.'],
+  bots: ['Play Bots', 'Stockfish at a set strength, with a face and favourite openings.'],
+};
+const playMode = () => (SETUP_TEXT[P.data.settings.playMode] ? P.data.settings.playMode : 'bots');
+const currentBot = () => botById(P.data.settings.playBot) || BOTS[1];
+function renderRail() {
+  const due = dueMistakes().length, mode = playMode();
+  $('#play-rail').innerHTML = '<div class="rail-eyebrow">What to do</div>' + PLAY_MODES.map((g) => `<div class="rail-group">${g.group}</div>` +
+    g.items.map((it) => {
+      const on = it.id === mode, badge = it.id === 'fix' && due ? `<span class="rail-badge">${due}</span>` : '';
+      return `<button type="button" class="rail-item${on ? ' on' : ''}" data-mode="${it.id}" title="${esc(it.name)}" aria-pressed="${on}">` +
+        `<span class="rail-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${RAIL_ICONS[it.id]}</svg></span>` +
+        `<span class="rail-txt"><b>${esc(it.name)}</b><small>${esc(it.sub)}</small></span>${badge}</button>`;
+    }).join('')).join('');
+}
+function syncSetup() {
+  const mode = playMode(), bot = currentBot();
+  [$('#setup-title').textContent, $('#setup-sub').textContent] = SETUP_TEXT[mode];
+  $('#setup-opening').classList.toggle('hidden', mode !== 'opening');
+  $('#setup-elo').classList.toggle('hidden', mode === 'bots');
+  $('#setup-bots').classList.toggle('hidden', mode !== 'bots');
+  $('#setup-bots').innerHTML = mode !== 'bots' ? '' : BOTS.map((b) =>
+    `<button type="button" class="bot" role="radio" aria-checked="${b === bot}" data-bot="${b.id}"><img src="bots/${b.id}.png" alt="">` +
+    `<span class="bot-txt"><span class="bot-name"><b>${esc(b.name)}</b><span>${b.elo ?? 'Full'}</span></span>` +
+    `<small>${esc(b.style)}</small><span class="plays">Plays: ${esc(b.plays)}</span></span></button>`).join('');
+  $('#btn-start').textContent = mode === 'bots' ? `Play ${bot.name}${bot.elo ? ` (${bot.elo})` : ''}` : 'Start';
+}
+function syncStage() {
+  document.body.dataset.stage = S.tab === 'play' ? (S.playStage === 'game' && S.recorded ? 'over' : S.playStage) : '';
+  renderRail();
+  if (S.playStage === 'setup') syncSetup();
+}
+function toSetup() {   // back to the mode's setup: a fresh board that waits for Start
+  S.saved.play = null;
+  S.epoch++;
+  S.game = new Chess();
+  S.pick = null; S.bot = null;
+  resetPlayState();
+  S.mg = null;
+  renderPlayPlan();
+  S.playStage = 'setup';
+  const pf = playMode() === 'opening' ? pickFamily($('#play-opening').value) : null;
+  S.playColor = S.colorPref === 'r' ? (pf ? pf.side : 'w') : S.colorPref;
+  S.orient = S.playColor;
+  hideBanner();
+  setPlayNote('');
+  updateEval(null);
+  syncStage();
+  render();
+  refreshChips();
+}
+function openMistakeDeck() {
+  S.pz.src = 'mistakes'; S.saved.puzzles = null;
+  document.querySelectorAll('[data-psrc]').forEach((x) => x.classList.toggle('active', x.dataset.psrc === 'mistakes'));
+  switchTab('puzzles');
+}
+function chooseMode(mode) {
+  if (mode === 'fix') return openMistakeDeck();
+  if (gameInProgress() && !confirm('Leave this game? It stays in Games as unfinished.')) return;
+  P.data.settings.playMode = mode; save();
+  toSetup();
+}
+$('#play-rail').addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (b) chooseMode(b.dataset.mode); });
+$('#setup-bots').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-bot]');
+  if (!b) return;
+  P.data.settings.playBot = b.dataset.bot; save();
+  syncSetup();
+});
+$('#btn-start').addEventListener('click', () => newGame());
 
 function repLinesNow() {
   const h = S.game.history();
@@ -2864,7 +3105,7 @@ $('#play-book').addEventListener('click', (e) => {
 });
 
 function resetPlayState() {
-  S.tags = {}; S.lossByPly = {}; S.recorded = false; S.takebacks = 0; S.peek = null; S.peeks = {};
+  S.tags = {}; S.lossByPly = {}; S.verdicts = {}; S.recorded = false; S.takebacks = 0; S.peek = null; S.peeks = {};
   S.paused = false; S.busy = false; S.arrows = []; S.lastVerdict = null; S.viewPly = null;
   S.book = { name: null, start: false, ply: 0, shown: false, fen: null, next: [], line: null };
   S.gameId = S.resumeId;   // null for a new game
@@ -2875,7 +3116,7 @@ function resetPlayState() {
 function logLiveGame() {
   if (S.recorded || !S.game.history().length) return;
   S.gameId ||= newGameId();
-  recordGame({ id: S.gameId, result: 'unfinished', resigned: false, color: S.playColor, elo: S.elo, oppLabel: oppLabel(), acc: null,
+  recordGame({ id: S.gameId, result: 'unfinished', resigned: false, color: S.playColor, elo: S.elo, bot: S.bot?.id, oppLabel: oppLabel(), acc: null,
     takebacks: S.takebacks, peeks: Object.keys(S.peeks).length, moves: S.game.history().length, pgn: S.game.pgn(), opening: fromPosition(S.game) ? null : savedOpening(S.game), fromFen: fromPosition(S.game) || undefined });
 }
 function savedOpening(g) {
@@ -2883,7 +3124,8 @@ function savedOpening(g) {
   return o ? { eco: o.eco, name: o.name } : null;
 }
 
-function oppLabel(elo = S.elo) {
+function oppLabel(elo = S.elo, bot = S.bot) {
+  if (bot) return `${bot.name} · ${bot.elo ?? 'full strength'}`;
   const max = +$('#play-elo').max;
   if (elo >= max) return 'Stockfish · full strength';
   const tier = elo < 1500 ? 'Casual' : elo < 1800 ? 'Club' : elo < 2100 ? 'Strong club' : elo < 2500 ? 'Expert' : 'Master';
@@ -2897,8 +3139,11 @@ function gameInProgress() {
 function resumePlay() {
   const saved = S.saved.play;
   S.saved.play = null;
-  if (!saved || saved.game.isGameOver() || saved.game.history().length === 0 || saved.recorded) return newGame();
-  S.game = saved.game; S.tags = saved.tags; S.lossByPly = saved.lossByPly; S.lastVerdict = saved.verdict; S.recorded = false; S.takebacks = saved.takebacks || 0; S.peek = null; S.peeks = saved.peeks || {};
+  if (!saved || saved.game.isGameOver() || saved.game.history().length === 0 || saved.recorded) return toSetup();
+  S.game = saved.game; S.tags = saved.tags; S.verdicts = saved.verdicts || {}; S.bot = saved.bot || null;
+  if (saved.elo) S.elo = saved.elo;
+  S.custom = !!saved.custom;
+  S.playStage = 'game'; syncStage(); S.lossByPly = saved.lossByPly; S.lastVerdict = saved.verdict; S.recorded = false; S.takebacks = saved.takebacks || 0; S.peek = null; S.peeks = saved.peeks || {};
   S.orient = S.playColor; S.arrows = []; S.viewPly = null;
   S.mg = saved.mg || null;
   S.pick = saved.pick || null;
@@ -2910,15 +3155,21 @@ function resumePlay() {
 }
 
 function newGame() {
+  S.learnPlay = null;
   S.saved.play = null;
   S.epoch++;
   S.game = new Chess();
-  const pf = pickFamily(P.data.settings.playOpening);
+  const mode = playMode();
+  const pf = mode === 'opening' ? pickFamily($('#play-opening').value || P.data.settings.playOpening) : null;
   S.pick = pf ? pf.id : null;
+  S.bot = mode === 'bots' ? currentBot() : null;
+  S.custom = false;
+  S.elo = S.bot ? (S.bot.elo ?? +$('#play-elo').max) : +$('#play-elo').value;
   S.playColor = S.colorPref === 'r' ? (pf ? pf.side : Math.random() < 0.5 ? 'w' : 'b') : S.colorPref;
   S.orient = S.playColor;
   resetPlayState();
   S.mg = null;
+  S.playStage = 'game'; syncStage();
   renderPlayPlan();
   hideBanner();
   updateEval(null);
@@ -2934,6 +3185,7 @@ function afterPositionChange() {
   if (S.game.turn() !== S.playColor) return engineReply();
   const fen = S.game.fen();   // prefetch so the verdict is instant
   analyse(fen).then((r) => { if (S.game.fen() === fen) updateEval(r.lines[0]); }).catch(() => {});
+  if (S.tab === 'play' && !isStatic() && peekAllowed()) peekSearches(fen).catch(() => {});   // so Show Stockfish's move is instant
 }
 
 function accuracy(lossByPly = S.lossByPly, peeks = S.peeks) {   // a move you were shown is not your move
@@ -2961,19 +3213,22 @@ function gameOver() {
 async function finishGame(result, msg, resigned) {
   if (S.recorded) return;
   S.recorded = true;
+  const learnKey = S.learnPlay;   // Learn's Play it out: read before the awaits below
+  S.learnPlay = null;
   if (S.peek) { S.peek = null; S.arrows = []; drawArrows(); }
   syncPeek();
   const ep = S.epoch;
   // snapshot now: a new game or tab switch while we wait must not lose this one
   const peeks = Object.keys(S.peeks).length;
-  const snap = { game: S.game, tags: S.tags, lossByPly: S.lossByPly, color: S.playColor, elo: S.elo, opp: oppLabel(), takebacks: S.takebacks, peeks: S.peeks, id: S.gameId };
+  const snap = { game: S.game, tags: S.tags, lossByPly: S.lossByPly, verdicts: S.verdicts, color: S.playColor, elo: S.elo, opp: oppLabel(), takebacks: S.takebacks, peeks: S.peeks, id: S.gameId };
   await waitForJudging();
   const acc = accuracy(snap.lossByPly, snap.peeks);
   const counts = { inaccuracy: 0, mistake: 0, blunder: 0 };
   for (const t of Object.values(snap.tags)) counts[t]++;
   const myMoves = Object.keys(snap.lossByPly).length;
   const fromFen = fromPosition(snap.game);
-  recordGame({ id: snap.id, opening: fromFen ? null : savedOpening(snap.game), result, resigned, color: snap.color, elo: snap.elo, oppLabel: snap.opp, acc, counts, takebacks: snap.takebacks, peeks, moves: snap.game.history().length, pgn: snap.game.pgn(), fromFen: fromFen || undefined });
+  if (learnKey) Learn.mark(learnKey, 'play');
+  recordGame({ id: snap.id, opening: fromFen ? null : savedOpening(snap.game), result, resigned, color: snap.color, elo: snap.elo, bot: S.bot?.id, oppLabel: snap.opp, acc, counts, takebacks: snap.takebacks, peeks, moves: snap.game.history().length, pgn: snap.game.pgn(), fromFen: fromFen || undefined });
   // XP for finished games only: resigning or a very short game pays nothing, take-backs and looking at Stockfish's move halve it
   let xp = !resigned && myMoves >= 10 ? 15 + (result === 'win' ? 25 : result === 'draw' ? 10 : 0) + Math.round((acc || 0) / 10) : 0;
   if (snap.takebacks || peeks) xp = Math.floor(xp / 2);
@@ -2983,20 +3238,68 @@ async function finishGame(result, msg, resigned) {
   if (S.tab === 'games') paintGames();
   if (ep !== S.epoch || S.tab !== 'play') return;
   sfx(result === 'win' ? 'good' : result === 'loss' ? 'bad' : 'move');
-  const dueM = dueMistakes().length;
-  const actions = [['Rematch', newGame, true], ['Review this game', () => Review.reviewGame(snap.game.pgn(), snap.color)], ['Analyze this game', () => { if (S.review) Review.exit(); S.boardColor = snap.color; switchTab('analyze'); }]];
-  actions.push(['All my games', () => switchTab('games')]);
-  if (dueM) actions.push([`Fix my mistakes (${dueM})`, () => { S.pz.src = 'mistakes'; S.saved.puzzles = null; document.querySelectorAll('[data-psrc]').forEach((x) => x.classList.toggle('active', x.dataset.psrc === 'mistakes')); switchTab('puzzles'); }]);
+  syncStage();   // the rail's Fix mistakes count may have gone up; Resign and Take back go
+  const actions = [
+    [S.custom ? 'New game' : S.bot ? `Rematch ${S.bot.name}` : 'Rematch', newGame, true],
+    ['Review the game', () => Review.reviewGame(snap.game.pgn(), snap.color)],
+    ['Show my worst move', () => showWorstMove(snap)],
+    ['Show my best move', () => showBestMove(snap)],
+    ['Pick something else', toSetup],
+  ];
   banner(result === 'loss' ? 'bad' : 'ok',
     `<b>${msg}</b>${xpNote(resigned, myMoves, snap.takebacks, peeks)}
-     <div class="summary">
+     <div class="summary two">
        <div><b>${acc ?? '–'}${acc === null ? '' : '%'}</b><span>Accuracy</span></div>
-       <div><b>${counts.inaccuracy}</b><span>Inaccuracies</span></div>
-       <div><b>${counts.mistake + counts.blunder}</b><span>Mistakes</span></div>
        <div><b>+${xp}</b><span>XP</span></div>
-     </div>`, actions);
+     </div>
+     <div class="sum-rows"><div><span>Inaccuracies</span><b>${counts.inaccuracy}</b></div><div><span>Mistakes</span><b>${counts.mistake}</b></div><div><span>Blunders</span><b>${counts.blunder}</b></div></div>`, actions);
   setPlayNote('');
   updateHud();
+}
+
+// Game over: put a move of yours on the board. Worst = the one that cost the most (red arrow, with
+// Stockfish's better move in green). Best = of your out-of-book moves that matched Stockfish's top
+// choice, the one where the next-best move was furthest behind (multipv 2 on the aux lane).
+function myPlies(snap) {
+  const n = snap.game.history().length;
+  return Object.keys(snap.lossByPly).map(Number).filter((p) => p < n);
+}
+function showGameMove(snap, ply, arrows, note) {
+  if (S.game !== snap.game || S.tab !== 'play') return;
+  setView(ply);
+  S.arrows = arrows;
+  drawArrows();
+  setPlayNote(note);
+}
+function showWorstMove(snap) {
+  const worst = myPlies(snap).sort((a, b) => snap.lossByPly[b] - snap.lossByPly[a])[0];
+  if (worst === undefined) return toast('<b>No moves yet</b>Play a few moves first.');
+  const h = snap.game.history({ verbose: true })[worst], v = snap.verdicts[worst];
+  const small = snap.lossByPly[worst] < 5;
+  const arrows = [{ from: h.from, to: h.to, kind: 'bad' }];
+  if (v?.bestUci) arrows.push({ from: v.bestUci.slice(0, 2), to: v.bestUci.slice(2, 4), kind: 'good' });
+  showGameMove(snap, worst, arrows, `<b>Your worst move: ${esc(moveLabel(worst, h.san))}</b> ${small ? `Nothing serious: it gave away only ${Math.round(snap.lossByPly[worst])}% winning chances.${v?.bestSan ? ` Stockfish preferred <b>${esc(v.bestSan)}</b>.` : ''}` : v ? verdictCost(v) : ''}`);
+}
+async function showBestMove(snap) {
+  const hist = snap.game.history({ verbose: true }), lastBook = gameOpening(snap.game)?.lastBook ?? -1;
+  let mine = myPlies(snap).filter((p) => p > lastBook);
+  if (!mine.length) mine = myPlies(snap);   // the whole game was book: pick from all of it
+  let cands = mine.filter((p) => snap.verdicts[p]?.cls === 'best').slice(-10);
+  if (!cands.length) cands = mine.sort((a, b) => snap.lossByPly[a] - snap.lossByPly[b]).slice(0, 1);
+  if (!cands.length) return toast('<b>No moves yet</b>Play a few moves first.');
+  setPlayNote('Finding your best move…');
+  const lane = isStatic() ? 'main' : 'aux';
+  const win = (l) => (snap.color === 'w' ? winPct(l) : 100 - winPct(l));
+  const scored = await Promise.all(cands.map(async (p) => {
+    const r = await analyse(hist[p].before, 500, 2, lane).catch(() => null);
+    return { p, gap: r && r.lines.length > 1 ? win(r.lines[0]) - win(r.lines[1]) : 0 };
+  }));
+  const best = scored.sort((a, b) => b.gap - a.gap)[0], h = hist[best.p];
+  const top = snap.verdicts[best.p]?.cls === 'best';
+  const why = !top ? 'Your most accurate move after the opening.'
+    : best.gap >= 10 ? `Stockfish's top choice, and the only good one: the next-best move was ${Math.round(best.gap)}% worse.`
+    : "Stockfish's top choice.";
+  showGameMove(snap, best.p, [{ from: h.from, to: h.to, kind: 'good' }], `<b>Your best move: ${esc(moveLabel(best.p, h.san))}</b> ${why}`);
 }
 
 function xpNote(resigned, myMoves, takebacks, peeks) {
@@ -3034,6 +3337,28 @@ function syncPeek() {
   $('#sf-ask').onclick = () => ask(`Why does ${p.san} work in this position? Explain the idea, using Stockfish's line.`);
 }
 
+// The searches behind Show Stockfish's move. The move itself is the analyser's multipv-1 search
+// (the same one judge() and the eval prefetch use); the alternatives and the threat checks run on
+// the aux lane, beside it. afterPositionChange() starts all of this on your turn, so the button
+// usually answers from cache. The hosted version has one WASM engine, so it stays on one lane.
+const peekLine = (main) => (main.lines[0].pv?.[0] === main.bestmove ? main.lines[0] : { ...main.lines[0], pv: [main.bestmove] });
+function peekSearches(fen) {
+  const lane = isStatic() ? 'main' : 'aux';
+  const main = analyse(fen, 700, 1), wide = analyse(fen, 900, 3, lane);
+  const threatOf = async (f) => {
+    const pass = passFen(f);
+    return pass ? threatIn(pass, await analyse(pass, 500, 1, lane).catch(() => null)) : null;
+  };
+  const now = threatOf(fen);   // needs no move, so it starts at once
+  const next = main.then((m) => {
+    if (!m.bestmove || !m.lines[0]) throw new Error('no move found');
+    const afterFen = new Chess(fen);
+    uciMove(afterFen, m.bestmove);
+    return threatOf(afterFen.fen());
+  });
+  return Promise.all([main, wide, now, next]).then(([m, w, threatNow, threatNext]) => ({ main: m, wide: w, threatNow, threatNext }));
+}
+
 async function togglePeek() {
   if (S.peek) {
     S.peek = null; S.arrows = [];
@@ -3046,17 +3371,8 @@ async function togglePeek() {
   syncPeek();
   const stale = () => ep !== S.epoch || S.peek !== peek;
   try {
-    const [main, wide] = await Promise.all([analyse(fen, 700, 1), analyse(fen, 900, 3)]);
-    const best = main.bestmove;
-    if (!best || !main.lines[0]) throw new Error('no move found');
-    const line = main.lines[0].pv?.[0] === best ? main.lines[0] : { ...main.lines[0], pv: [best] };
-    const afterFen = new Chess(fen);
-    uciMove(afterFen, best);
-    const threatOf = async (f) => {
-      const pass = passFen(f);
-      return pass ? threatIn(pass, await analyse(pass, 500, 1).catch(() => null)) : null;
-    };
-    const [threatNow, threatNext] = await Promise.all([threatOf(fen), threatOf(afterFen.fen())]);
+    const { main, wide, threatNow, threatNext } = await peekSearches(fen);
+    const best = main.bestmove, line = peekLine(main);
     if (stale()) return;
     const winOf = (l) => (me === 'w' ? winPct(l) : 100 - winPct(l));
     const next = wide.lines.find((l) => l.pv?.[0] && l.pv[0] !== best);
@@ -3086,11 +3402,12 @@ async function onPlayMove(mv, fenBefore) {
   const ep = S.epoch;
   const ply = S.game.history().length - 1;
   const fenAfter = S.game.fen();
-  const game = S.game, tags = S.tags, losses = S.lossByPly;
+  const game = S.game, tags = S.tags, losses = S.lossByPly, verdicts = S.verdicts;
   const p = judge(fenBefore, fenAfter, mv).then((v) => {
     const h = game.history({ verbose: true })[ply];
     if (!h || h.before !== fenBefore || h.san !== mv.san) return null;   // move taken back
     losses[ply] = v.loss;
+    verdicts[ply] = v;
     if (['inaccuracy', 'mistake', 'blunder'].includes(v.cls)) tags[ply] = v.cls;
     if ((v.cls === 'mistake' || v.cls === 'blunder') && v.bestUci) addMistake({ fen: fenBefore, best: v.bestUci, played: v.label, cls: v.cls });
     return v;
@@ -3107,7 +3424,7 @@ async function onPlayMove(mv, fenBefore) {
     return;
   }
   S.busy = true;
-  setPlayNote('Coach is checking your move…');
+  setPlayNote(S.comments ? 'Coach is checking your move…' : '');
   try {
     const v = await p;
     if (!v || ep !== S.epoch) return;
@@ -3129,10 +3446,10 @@ async function onPlayMove(mv, fenBefore) {
       ]);
       return;
     }
-    if (v.cls === 'inaccuracy') banner('warn', verdictText(v));
+    if (v.cls === 'inaccuracy' && S.comments) banner('warn', verdictText(v));
     else hideBanner();
     const acc = accuracy();
-    setPlayNote(verdictText(v) + (acc !== null ? `<br><span class="muted small">Accuracy so far: ${acc}%</span>` : ''));
+    setPlayNote(S.comments ? verdictText(v) + (acc !== null ? `<br><span class="muted small">Accuracy so far: ${acc}%</span>` : '') : '');
   } catch (e) {
     if (ep !== S.epoch) return;
     setPlayNote(`Coach unavailable: ${esc(e.message)}`);
@@ -3148,7 +3465,7 @@ async function engineReply() {
   const started = Date.now();
   try {
     const movetime = Math.round(300 + (S.elo - 1320) / 2);
-    const book = S.pick ? pickBookReply() : null;   // the opening you picked: Stockfish plays its book replies first
+    const book = S.pick ? pickBookReply() : S.bot ? botBookReply() : null;   // the opening you picked, or the bot's own: book replies first
     const r = book ? { bestmove: book } : await api('/api/move', { fen: S.game.fen(), elo: S.elo, movetime });
     const wait = 350 - (Date.now() - started);   // a beat, so instant replies don't feel robotic
     if (wait > 0) await new Promise((res) => setTimeout(res, wait));
@@ -3272,6 +3589,7 @@ function pruneTags() {   // drop ?/?? marks for plies that are no longer on the 
   const n = S.game.history().length;
   for (const k of Object.keys(S.tags)) if (+k >= n) delete S.tags[k];
   for (const k of Object.keys(S.lossByPly)) if (+k >= n) delete S.lossByPly[k];
+  for (const k of Object.keys(S.verdicts)) if (+k >= n) delete S.verdicts[k];
 }
 
 function takeBack() {
@@ -3358,7 +3676,7 @@ function switchTab(tab, reset = true) {
   if (S.tab === 'analyze' && tab !== S.tab && S.review) { Review.leave(); S.tags = {}; S.arrows = []; }
   if ((S.tab === 'play' || S.tab === 'puzzles') && tab !== S.tab) {
     // keep this game to come back to; other tabs work on a copy
-    if (S.tab === 'play') S.saved.play = { game: S.game, tags: S.tags, lossByPly: S.lossByPly, verdict: S.lastVerdict, recorded: S.recorded, takebacks: S.takebacks, peeks: S.peeks, mg: S.mg, pick: S.pick, book: S.book };
+    if (S.tab === 'play') S.saved.play = { game: S.game, tags: S.tags, lossByPly: S.lossByPly, verdicts: S.verdicts, verdict: S.lastVerdict, recorded: S.recorded, takebacks: S.takebacks, peeks: S.peeks, mg: S.mg, pick: S.pick, bot: S.bot, elo: S.elo, custom: S.custom, book: S.book };
     else S.saved.puzzles = S.game;
     S.game = cloneGame(S.game);
     S.tags = { ...S.tags }; S.lossByPly = {};
@@ -3370,17 +3688,19 @@ function switchTab(tab, reset = true) {
   }
   S.tab = tab;
   syncPage();
+  syncStage();
+  const navTab = ['openings', 'rep', 'elo'].includes(tab) ? 'learn' : tab;   // Learn holds the Openings, Repertoire and Lessons screens
   document.querySelectorAll('.tab').forEach((b) => {
-    const on = b.dataset.tab === tab;
+    const on = b.dataset.tab === navTab;
     b.classList.toggle('active', on);
     if (b.closest('.tabs')) b.setAttribute('aria-selected', String(on));
     else if (on) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
-  $('#more-btn').classList.toggle('active', ['elo', 'analyze', 'games', 'progress'].includes(tab));
+  $('#more-btn').classList.toggle('active', ['analyze', 'games', 'progress'].includes(tab));
   setMore(false);
   if (narrow.matches) $('.layout').scrollTop = 0;   // phones share one scroller: a new tab starts at its top
-  for (const t of ['openings', 'puzzles', 'play', 'games', 'analyze', 'progress', 'elo', 'rep']) $(`#panel-${t}`).classList.toggle('hidden', t !== tab);
+  for (const t of ['learn', 'openings', 'puzzles', 'play', 'games', 'analyze', 'progress', 'elo', 'rep']) $(`#panel-${t}`).classList.toggle('hidden', t !== tab);
   S.epoch++;
   S.busy = false; S.paused = false; S.selected = null; S.hint = null; S.viewPly = null; S.whatIf = null;
   hideBanner();
@@ -3388,6 +3708,7 @@ function switchTab(tab, reset = true) {
   refreshChips();
   if (!reset) return;
   if (tab === 'openings') startOpening();
+  else if (tab === 'learn') { S.arrows = []; Learn.open(); }
   else if (tab === 'play') { fillPlayOpenings(); resumePlay(); }
   else if (tab === 'puzzles') {
     renderPuzzleStats();
@@ -3426,9 +3747,8 @@ function continueSavedGame(g) {
   if (S.saved.play && !S.saved.play.recorded && S.gameId === g.id) return switchTab('play');   // it is simply parked
   const c = new Chess();
   try { c.loadPgn(g.pgn); } catch { toast('<b>Could not open</b>that game'); return; }
-  if (g.elo) { S.elo = g.elo; $('#play-elo').value = g.elo; $('#elo-label').textContent = oppLabel(); }
   S.resumeId = g.id;
-  startPlayFrom(c.history(), g.color, null);
+  startPlayFrom(c.history(), g.color, null, { elo: g.elo || undefined, bot: botById(g.bot) });
   S.resumeId = null;   // the start was cancelled, or already used
 }
 
@@ -3461,15 +3781,19 @@ document.querySelectorAll('[data-color]').forEach((b) => b.addEventListener('cli
   S.colorPref = b.dataset.color;
   P.data.settings.color = S.colorPref; save();
   document.querySelectorAll('[data-color]').forEach((x) => x.classList.toggle('active', x === b));
-  newGame();
+  if (S.tab === 'play') toSetup();   // Start begins the game
 }));
 $('#play-elo').addEventListener('input', (e) => {
   S.elo = +e.target.value;
-  $('#elo-label').textContent = oppLabel();
+  $('#elo-label').textContent = oppLabel(S.elo, null);
 });
 $('#play-elo').addEventListener('change', () => { P.data.settings.elo = S.elo; save(); });
 $('#coach-on').addEventListener('change', (e) => { S.coachOn = e.target.checked; P.data.settings.coach = S.coachOn; save(); });
-$('#btn-newgame').addEventListener('click', () => { if (!gameInProgress() || confirm('Start a new game? This one stays in Games as unfinished.')) newGame(); });
+$('#coach-comments').addEventListener('change', (e) => {
+  S.comments = e.target.checked; P.data.settings.coachComments = S.comments; save();
+  if (!S.comments) { setPlayNote(''); if ($('#banner').classList.contains('warn')) hideBanner(); }
+  else if (S.lastVerdict && !S.lastVerdict.takenBack && S.playStage === 'game' && !S.recorded) setPlayNote(verdictText(S.lastVerdict));
+});
 $('#btn-resign').addEventListener('click', resign);
 $('#btn-sf').addEventListener('click', togglePeek);
 
@@ -3529,6 +3853,7 @@ function refreshChips() {
     progress: ['What should I train next?'],
     elo: [],
     rep: [],
+    learn: [],
     games: [],
   }[S.tab];
   const box = $('#chips');
@@ -3575,7 +3900,7 @@ async function buildContext() {
     const d = P.data;
     const weak = OPENINGS.filter((o) => d.openings[o.id] && d.openings[o.id].box < 2).map((o) => o.name);
     out.push(`Mode: training advice. Puzzle rating ${d.puzzles.rating}; ${d.games.length} games, recent accuracy ${d.games.filter((x) => x.acc != null).slice(0, 5).map((x) => x.acc).join('/') || 'n/a'}; mistake deck ${d.mistakes.length}; weak opening lines: ${weak.join(', ') || 'none'}.`);
-  } else if (S.review) {
+  } else if (S.tab === 'analyze' && Review.context().length) {
     out.push(...Review.context());
   } else {
     out.push('Mode: free analysis board (student moves both sides).');
@@ -3751,6 +4076,8 @@ async function boot() {
   document.querySelectorAll('[data-color]').forEach((x) => x.classList.toggle('active', x.dataset.color === S.colorPref));
   S.coachOn = P.data.settings.coach;
   $('#coach-on').checked = S.coachOn;
+  S.comments = P.data.settings.coachComments ?? true;
+  $('#coach-comments').checked = S.comments;
   S.elo = P.data.settings.elo;
   updateHud();
   Object.assign(repFilter(), { mine: 'mine', side: 'all', first: 'all', status: 'all' });   // filters last a session; group and folds stay saved
@@ -3806,6 +4133,7 @@ async function boot() {
   fillOpeningList();
   setOTab(S.otab);
   setOpeningMode(S.omode);
+  switchTab('play');   // the app opens on Play (Kevin, 14 Dec 2026)
   statsReady.then(() => {   // real-game numbers arrive after the first paint
     if (!STATS) return;
     fillOpeningList();
@@ -3813,6 +4141,7 @@ async function boot() {
     if (studying()) studyShow();
   });
   explorerReady.then(() => {   // the offline opening explorer is the biggest file: it arrives last
+    Learn.refresh();
     if (!EXPLORER || S.tab !== 'openings') return;
     renderPopular(S.family);
     if (studying()) studyShow();
