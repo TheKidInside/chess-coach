@@ -403,32 +403,6 @@ function branchScore(o, x, n) {   // " · 52% of games, you score 49%" for the p
 // teaching, distilled into lessons/<slug>.json; their per-opening advice also shows under
 // "From the masters". Adding a GM is a data change: a lessons file plus a style entry.
 let COACHES = null;
-// Danya's opening puzzles: real positions from his opening advice, each carrying the note it teaches.
-let DANYA = [];
-const DANYA_KEY = 'chess-coach-danya-v1';
-const fenKey = (fen) => fen.split(' ').slice(0, 4).join(' ');
-const danyaByFen = new Map();
-const danyaSolved = () => { try { return JSON.parse(localStorage.getItem(DANYA_KEY) || '{}'); } catch { return {}; } };
-const danyaFamily = (f) => DANYA.filter((p) => p.family === (f.topic || f.id));
-// The Danya puzzle a repertoire move answers, if any
-function danyaAt(fen, san) {
-  const p = danyaByFen.get(fenKey(fen));
-  if (!p) return null;
-  const m = new Chess(fen).move(san);
-  return p.accept.includes(m.from + m.to + (m.promotion || '')) ? p : null;
-}
-fetch('lessons/naroditsky-puzzles.json').then((r) => r.json()).then((list) => {
-  DANYA = list.map((p) => ({ ...p, rating: 0, themes: [], solution: [p.solution], lesson: true }));
-  for (const p of DANYA) {
-    const g = new Chess();
-    p.pgn.split(' ').forEach((m) => g.move(m));
-    danyaByFen.set(fenKey(g.fen()), p);
-  }
-  const fams = [...new Set(DANYA.map((p) => p.family))].map((id) => FAMILIES.find((f) => f.id === id)).filter(Boolean);
-  $('#pz-danya').innerHTML = `<option value="all">All openings (${DANYA.length})</option>` +
-    fams.map((f) => `<option value="${esc(f.id)}">${esc(f.name)} (${DANYA.filter((p) => p.family === f.id).length})</option>`).join('');
-  if (S.tab === 'openings' && S.family) renderFamily();
-}).catch(() => {});
 const LIBS = {};   // slug -> lesson library
 fetch('coaches.json').then((r) => r.json()).then(async (c) => {
   COACHES = c;
@@ -459,10 +433,10 @@ function renderBoardHead(info) {
     ? `<img src="pieces/${S.playColor}K.svg" alt=""><span>You · ${colorName(S.playColor)}</span>` : '';
   if (S.tab === 'puzzles') {   // a prompt card: whose move, then #pz-status says what to find
     const z = S.pz, side = z.p || z.mistake || z.judge ? z.color : null;
-    const sub = z.p ? (z.p.lesson ? "Danya's opening puzzle" : `Rated ${Number(z.p.rating) || '?'}`)
+    const sub = z.p ? `Rated ${Number(z.p.rating) || '?'}`
       : z.mistake ? `Your mistake from ${esc(z.mistake.date)}` : z.judge ? 'Who is better?' : '';
     el.innerHTML = side
-      ? `<span class="pz-side ${side}" aria-hidden="true"></span><b class="pz-title">${colorName(side)} to move</b><span class="pz-rated">${sub}</span>`
+      ? `<span class="pz-side ${side}" aria-hidden="true"><img src="pieces/${side}K.svg" alt=""></span><b class="pz-title">${colorName(side)} to move</b><span class="pz-rated">${sub}</span>`
       : '<span class="pz-side" aria-hidden="true"></span><b class="pz-title">Puzzles</b>';
     return;
   }
@@ -562,6 +536,7 @@ function render() {
   if (S.review && S.tab === 'analyze') Review.decorateBoard();
   else if (S.tab === 'analyze') freeBadge();
   syncPeek();
+  syncMistakeNav();
 }
 
 function slide({ from, to }) {
@@ -608,9 +583,12 @@ function renderMoves(book) {
   const box = $('#movelist');
   const named = new Map(nameTrail(verbose.map((m) => m.after)).map((t) => [t.ply, t]));
   let html = '';
-  for (let i = 0; i < sans.length; i += 2) {
-    html += `<span class="num">${i / 2 + 1}.</span>`;
+  // A game from a position (a mistake's lead-in, a loaded FEN) keeps its real move numbers
+  const start = verbose[0]?.before.split(' ') || [], off = start[1] === 'b' ? 1 : 0, num0 = parseInt(start[5], 10) || 1;
+  for (let i = -off; i < sans.length; i += 2) {
+    html += `<span class="num">${num0 + (i + off) / 2}.</span>`;
     for (const p of [i, i + 1]) {
+      if (p < 0) { html += '<span class="muted">…</span>'; continue; }
       if (p >= sans.length) { html += '<span></span>'; continue; }
       const t = S.tags[p];
       const cls = ['mv', p === cur ? 'cur' : '', book.has(p) && !t ? 'book' : ''].filter(Boolean).join(' ');
@@ -865,6 +843,7 @@ function updateHud() {
   }
   const mDue = dueMistakes().length;
   $('#mistake-count').textContent = mDue ? `(${mDue})` : '';
+  $('#coll-count').textContent = coll().length ? `(${coll().length})` : '';
 }
 
 onEvent((ev) => {
@@ -1285,16 +1264,11 @@ function renderFamily() {
   $('#family-idea').textContent = f.idea;
   renderMineToggle();
   renderPopular(f);
-  const gm = Object.values(LIBS).flatMap((lib) => (lib.openings[f.topic || f.id] || []).map((d) => ({ ...d, who: lib.short })));
-  $('#masters').classList.toggle('hidden', !f.masters.length && !gm.length);
-  const dn = danyaFamily(f).length;
+  $('#masters').classList.toggle('hidden', !f.masters.length);
   const walk = WALKS[f.topic || f.id];
   $('#walk-family').classList.toggle('hidden', !walk);
   $('#walk-family').textContent = `Watch the ${walk} start to finish`;
-  $('#danya-family').classList.toggle('hidden', !dn);
-  $('#danya-family').textContent = `Danya's puzzles for this opening (${dn})`;
   $('#masters-list').innerHTML = f.masters.map((m) => `<li>${esc(m)}</li>`).join('') +
-    gm.map((d) => `<li class="gm-note"><span class="eyebrow">${esc(d.who)}'s videos</span> ${esc(d.text)} <span class="small">${sourceLinks(d.sources)}</span></li>`).join('') +
     (f.source ? `<li class="gm-note"><span class="eyebrow">Lichess study</span> <a href="${lichessUrl(f.source.url)}" target="_blank" rel="noopener">${esc(f.source.study)}</a>${f.source.author ? ` by ${esc(f.source.author)}` : ''}</li>` : '');
   renderRealGames();
   const all = familyLines(f);
@@ -2013,12 +1987,6 @@ function openingNote() {
   const ply = S.game.history().length;
   let html = '';
   if (ply > 0) html += `<p><b>${moveLabel(ply - 1, o.moves[ply - 1])}</b>: ${esc(o.notes[ply - 1])}</p>`;
-  if (ply > 0 && (ply - 1) % 2 === (mySide(o) === 'w' ? 0 : 1)) {       // the move you just played
-    const g = new Chess();
-    o.moves.slice(0, ply - 1).forEach((m) => g.move(m));
-    const dp = danyaAt(g.fen(), o.moves[ply - 1]);
-    if (dp) html += `<div class="danya-note"><span class="eyebrow">From Danya's videos</span><p>${esc(dp.text)} <span class="small">${sourceLinks(dp.sources)}</span></p></div>`;
-  }
   if (ply < o.moves.length && S.game.turn() === mySide(o)) {
     if (S.checkedPly < ply && S.flip && isTrapLine(o)) html += '<p class="muted">Checking the next move with Stockfish…</p>';
     else if (S.expect?.ply === ply) {
@@ -2027,7 +1995,7 @@ function openingNote() {
     } else {
       html += S.omode === 'learn'
         ? `<p>Your move: <b>${esc(o.moves[ply])}</b> (green arrow). ${esc(o.notes[ply])}</p>`
-        : `<p>Your move. Play the book move from memory.</p>${danyaAt(S.game.fen(), o.moves[ply]) ? `<div class="danya-note"><span class="eyebrow">Question on Danya's lesson</span><p>${esc(danyaAt(S.game.fen(), o.moves[ply]).ask)}</p></div>` : ''}`;
+        : '<p>Your move. Play the book move from memory.</p>';
     }
   }
   $('#opening-note').innerHTML = html;
@@ -2472,12 +2440,13 @@ function puzzleButtons() {
   const active = (z.p || z.mistake) && !z.done;
   $('#pz-hint').disabled = !active || S.busy;
   $('#pz-solution').disabled = !active || S.busy;
-  $('#pz-next .lbl').textContent = z.src === 'mistakes' ? 'Next mistake' : z.src === 'judge' ? 'Skip' : 'Next puzzle';
+  $('#pz-next .lbl').textContent = z.src === 'mistakes' ? 'Next mistake' : z.src === 'judge' ? 'Skip' : z.src === 'collection' ? 'Next saved' : 'Next puzzle';
+  syncStar();
   $('#pz-judge').classList.toggle('hidden', z.src !== 'judge');
   syncPage();
   $('#pz-theme-field').classList.toggle('hidden', z.src !== 'lichess');
-  $('#pz-danya-field').classList.toggle('hidden', z.src !== 'danya');
   syncThemeChips();
+  syncMistakeNav();
 }
 
 // Theme chips: one per option of the (hidden) #pz-theme select, which stays the source of truth
@@ -2520,19 +2489,6 @@ async function fetchPuzzle() {
   return null;
 }
 
-// Unsolved first, then anything but the one just shown
-function nextDanyaPuzzle() {
-  const fam = $('#pz-danya').value;
-  const pool = DANYA.filter((p) => fam === 'all' || p.family === fam);
-  const done = danyaSolved();
-  const fresh = pool.filter((p) => !done[p.id]);
-  const from = (fresh.length ? fresh : pool).filter((p) => p.id !== S.pz.lastDanya);
-  const list = from.length ? from : pool;
-  const p = list[Math.floor(Math.random() * list.length)];
-  S.pz.lastDanya = p?.id;
-  return p;
-}
-
 function prefetchPuzzle() {
   if (S.pz.src !== 'lichess') return;
   S.pz.next = fetchPuzzle().catch(() => null);
@@ -2542,20 +2498,22 @@ async function loadPuzzle() {
   const z = S.pz;
   const ep = ++S.epoch;
   if (z.mistake && !z.done) z.skipped.add(z.mistake.id);   // skipping rotates to the next due mistake
-  Object.assign(z, { p: null, mistake: null, judge: null, judgeAnswered: false, step: 0, failed: false, done: false, pending: null });
+  Object.assign(z, { p: null, mistake: null, judge: null, judgeAnswered: false, step: 0, failed: false, done: false, pending: null, retry: false, lines: null, showing: null, practice: false });
   S.viewPly = null; S.arrows = []; S.hint = null; S.tags = {}; S.lastVerdict = null; S.busy = false;
   $('#pz-meta').innerHTML = '';
   hideBanner();
   updateEval(null);
   refreshChips();
+  renderColl();
   if (z.src === 'mistakes') return loadMistake();
   if (z.src === 'judge') return loadJudge(ep);
+  if (z.src === 'collection') return loadCollection(ep);
   pzStatus('', 'Loading a puzzle…');
   puzzleButtons();
   let p = null;
   try {
     const pre = z.src === 'lichess' && z.next && (await z.next);
-    p = z.src === 'danya' ? nextDanyaPuzzle() : pre && pre.theme === $('#pz-theme').value ? pre : await fetchPuzzle();
+    p = pre && pre.theme === $('#pz-theme').value ? pre : await fetchPuzzle();
     if (!p) throw new Error('No puzzles loaded');
   } catch (e) {
     if (ep !== S.epoch) return;
@@ -2564,8 +2522,15 @@ async function loadPuzzle() {
   }
   if (ep !== S.epoch || S.tab !== 'puzzles') return;
   z.next = null;
+  setupPuzzle(p, ep, false);
+}
+
+// Puts a Lichess puzzle on the board. practice = replayed from My collection: no rating, no XP.
+function setupPuzzle(p, ep, practice) {
+  const z = S.pz;
   const g = new Chess();
-  try { for (const san of p.pgn.split(' ')) g.move(san); } catch { return loadPuzzle(); }
+  try { for (const san of p.pgn.split(' ')) g.move(san); } catch { if (practice) { pzStatus('bad', "<b>This puzzle couldn't be set up.</b>"); return; } return loadPuzzle(); }
+  z.practice = practice;
   const last = g.undo();                         // replay the opponent's last move on screen
   z.p = p;
   z.color = last.color === 'w' ? 'b' : 'w';
@@ -2577,7 +2542,7 @@ async function loadPuzzle() {
   puzzleButtons();
   // the prompt card above the board already says whose move it is
   const themeName = p.theme && p.theme !== 'mix' ? $(`#pz-theme option[value="${p.theme}"]`)?.textContent : '';
-  pzStatus('', p.lesson ? esc(p.ask) : `Find the best move.${themeName ? ` Theme: ${esc(themeName)}` : ''}`);
+  pzStatus('', `Find the best move.${themeName ? ` Theme: ${esc(themeName)}` : ''}`);
   setTimeout(() => {
     if (ep !== S.epoch) return;
     settlePuzzle();
@@ -2585,7 +2550,7 @@ async function loadPuzzle() {
     render();
     puzzleButtons();
   }, 500);
-  prefetchPuzzle();
+  if (!practice) prefetchPuzzle();
 }
 
 // "Who is better?": the board shows the position, the side panel takes the answer (judge.js).
@@ -2631,14 +2596,125 @@ function loadMistake() {
       : '<b>Your mistake deck is empty.</b> Play games in the Play tab: every mistake or blunder you make lands here, so you can fix it for good.');
     return;
   }
-  const m = due[0];
-  z.mistake = m;
-  S.game = new Chess(m.fen);
+  startMistake(due[0], false);
+}
+
+// Sets the board up at a mistake. The game's moves before it lead in (step back with Back), so the
+// opponent's last move is highlighted; the move you played is the red arrow. retry = another go at a
+// mistake already done this time: nothing is scheduled and no XP is paid.
+function startMistake(m, retry, head = retry ? 'Try again. ' : '') {
+  const z = S.pz;
+  Object.assign(z, { mistake: m, retry, step: 0, failed: false, done: false, pending: null, lines: null, showing: null });
+  S.game = mistakeGame(m);
+  z.base = S.game.history().length;   // ply of the mistake in S.game
   z.color = S.game.turn();
   S.orient = z.color;
+  S.viewPly = null; S.hint = null; S.tags = {};
+  const mine = playedMove(m);
+  S.arrows = mine ? [{ from: mine.from, to: mine.to, kind: 'bad' }] : [];
+  $('#pz-meta').innerHTML = '';
   render();
   puzzleButtons();
-  pzStatus('', `<b>You played ${esc(m.played)}${TAG_MARK[m.cls] || ''} here.</b> Find the better move for ${colorName(z.color)}.`);
+  pzStatus('', `<b>${head}You played ${esc(m.played)}${TAG_MARK[m.cls] || ''} here${mine ? ' (red arrow)' : ''}.</b> ` +
+    `${z.base ? 'Their last move is highlighted. ' : ''}Find a better move.`);
+}
+
+// The game moves that led to a mistake. New deck entries carry them (ctx); older ones are looked up
+// once in the saved games and reviews. Without them the board starts from the bare position.
+function mistakeGame(m) {
+  if (m.ctx === undefined) {
+    m.ctx = null;
+    for (const g of [...(P.data.games || []), ...(P.data.reviews || [])]) {
+      if (!g.pgn) continue;
+      const c = new Chess();
+      try { c.loadPgn(g.pgn); } catch { continue; }
+      const h = c.history({ verbose: true }), i = h.findIndex((x) => x.after === m.fen);
+      if (i >= 0) { m.ctx = ctxOf(h, i + 1); break; }
+    }
+  }
+  if (m.ctx) {
+    try {
+      const g = new Chess(m.ctx.fen);
+      for (const san of m.ctx.moves) g.move(san);
+      if (g.fen() === m.fen) return g;
+    } catch {}
+  }
+  return new Chess(m.fen);
+}
+
+// After a fix or a shown solution: Stockfish's line after the better move, and what the move you
+// played in the game ran into. Either can be played out on the board and stepped through.
+async function mistakeLines(betterUci) {
+  const z = S.pz, m = z.mistake, ep = S.epoch;
+  const mine = playedMove(m);
+  const lineFrom = async (uci) => {
+    if (!uci) return null;
+    const g = new Chess(m.fen);
+    try { uciMove(g, uci); } catch { return null; }
+    const r = g.isGameOver() ? null : await analyse(g.fen(), 900);
+    const pv = r?.lines?.[0]?.pv || [];
+    return { ucis: [uci, ...pv.slice(0, 9)], eval: r ? evalText(r.lines[0]) : g.isCheckmate() ? '#' : '' };
+  };
+  $('#pz-meta').innerHTML = '<p class="mx-wait">Stockfish is working out the lines…</p>';
+  let better = null, yours = null;
+  try { [better, yours] = await Promise.all([lineFrom(betterUci), lineFrom(mine && mine.from + mine.to + (mine.promotion || ''))]); } catch {}
+  if (ep !== S.epoch || z.mistake !== m) return;
+  z.lines = { better, yours };
+  renderMistakeLines();
+}
+
+function renderMistakeLines() {
+  const z = S.pz, l = z.lines;
+  if (!l || (!l.better && !l.yours)) { $('#pz-meta').innerHTML = ''; return; }
+  const row = (kind, head) => !l[kind] ? '' :
+    `<button class="mx-line${z.showing === kind ? ' active' : ''}" data-mxline="${kind}"><span class="mx-head">${head}<span class="mono">${esc(l[kind].eval)}</span></span>` +
+    `<span class="mx-moves mono">${esc(pvToSan(z.mistake.fen, l[kind].ucis, 10))}</span></button>`;
+  $('#pz-meta').innerHTML = `<div class="mx-lines"><span class="eyebrow">Lines</span>` +
+    row('better', z.found ? 'Your fix' : 'Better move') + row('yours', `Your game move ${esc(z.mistake.played)}`) +
+    `<p class="mx-tip">Tap a line to play it on the board, then step with Back and Forward (or the arrow keys).</p></div>`;
+}
+
+function showMistakeLine(kind) {
+  const z = S.pz, l = z.lines?.[kind];
+  if (!l || S.busy) return;
+  const g = mistakeGame(z.mistake);
+  for (const u of l.ucis) { try { uciMove(g, u); } catch { break; } }
+  S.game = g;
+  z.showing = kind;
+  S.tags = kind === 'yours' ? { [z.base]: z.mistake.cls } : {};
+  S.arrows = [];
+  setView(z.base + 1);
+  renderMistakeLines();
+}
+
+$('#pz-meta').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-mxline]');
+  if (b) showMistakeLine(b.dataset.mxline);
+});
+
+function syncMistakeNav() {
+  const on = S.tab === 'puzzles' && !!S.pz.mistake;
+  $('#pz-back').classList.toggle('hidden', !on);
+  $('#pz-fwd').classList.toggle('hidden', !on);
+  $('#pz-retry').classList.toggle('hidden', !on || !S.pz.done);
+  $('#pz-hint').classList.toggle('hidden', on && S.pz.done);
+  $('#pz-solution').classList.toggle('hidden', on && S.pz.done);
+  if (!on) return;
+  const n = S.game.history().length, cur = S.viewPly ?? n;
+  $('#pz-back').disabled = cur <= 0 || S.busy;
+  $('#pz-fwd').disabled = cur >= n || S.busy;
+}
+$('#pz-back').addEventListener('click', () => navTo((S.viewPly ?? S.game.history().length) - 1));
+$('#pz-fwd').addEventListener('click', () => navTo((S.viewPly ?? S.game.history().length) + 1));
+$('#pz-retry').addEventListener('click', () => {
+  if (!S.pz.mistake || S.busy) return;
+  ++S.epoch;
+  startMistake(S.pz.mistake, true);
+});
+
+// The move you played, from its label ("12. Nxe5" or "12... Nxe5")
+function playedMove(m) {
+  try { return new Chess(m.fen).move(String(m.played).split(' ').pop()); } catch { return null; }
 }
 
 async function onPuzzleMove(mv, fenBefore) {
@@ -2672,7 +2748,7 @@ async function onPuzzleMove(mv, fenBefore) {
   S.busy = true;
   render();
   puzzleFailed();
-  pzStatus('bad', z.p.lesson ? '<b>Not the move this lesson is about.</b> Try again, or show the solution.' : '<b>Not it.</b> Try again, or show the solution.');
+  pzStatus('bad', '<b>Not it.</b> Try again, or show the solution.');
   z.pending = { kind: 'undo' };
   puzzleButtons();
   const ep = S.epoch;
@@ -2699,19 +2775,9 @@ function puzzleFailed() {   // the first miss (or a hint) is what the rating cou
   const z = S.pz;
   if (z.failed) return;
   z.failed = true;
-  if (z.p.lesson) return;        // these don't move your puzzle rating
+  if (z.practice) return;   // a saved puzzle replayed from My collection doesn't move the rating
   const delta = recordPuzzle(z.p, false);
   renderPuzzleStats(delta);
-}
-
-// Solved or shown, a Danya puzzle ends with the lesson it was built on.
-function danyaReveal(head) {
-  const z = S.pz;
-  const done = danyaSolved();
-  done[z.p.id] = 1;
-  try { localStorage.setItem(DANYA_KEY, JSON.stringify(done)); } catch {}
-  pzStatus(z.failed ? '' : 'ok', `<b>${head}</b> Press Enter for the next one.`);
-  $('#pz-meta').innerHTML = `<div class="danya-note"><span class="eyebrow">From Danya's videos</span><p>${esc(z.p.text)}</p><span class="small">${sourceLinks(z.p.sources)}</span></div>`;
 }
 
 function puzzleSolved() {
@@ -2719,14 +2785,12 @@ function puzzleSolved() {
   z.done = true;
   S.hint = null;
   puzzleButtons();
-  if (z.p.lesson) {
-    if (!z.failed) { sfx('good'); addXp(10, "Danya's puzzle"); }
-    danyaReveal(z.failed ? 'Solved after a miss.' : 'Solved.');
-    return refreshChips();
-  }
   const themes = `<div class="themes">${z.p.themes.map((t) => `<span>${esc(t.replace(/([A-Z])/g, ' $1').toLowerCase())}</span>`).join('')}</div>`;
   $('#pz-meta').innerHTML = `Puzzle ${esc(z.p.id)} · rated ${Number(z.p.rating) || '?'} · <a href="https://lichess.org/training/${encodeURIComponent(z.p.id)}" target="_blank" rel="noopener">open on Lichess</a>${themes}`;
-  if (!z.failed) {
+  if (z.practice) {
+    if (!z.failed) sfx('good');
+    pzStatus(z.failed ? '' : 'ok', `<b>${z.failed ? 'Solved after a miss.' : 'Solved.'}</b> Press Enter for the next one in your collection.`);
+  } else if (!z.failed) {
     const delta = recordPuzzle(z.p, true);
     renderPuzzleStats(delta);
     sfx('good');
@@ -2744,15 +2808,17 @@ function showSolution() {
   const z = S.pz;
   if (z.done || S.busy) return;
   if (z.mistake) {
-    recordMistakeReview(z.mistake.id, false);
-    z.done = true;
+    if (!z.retry) recordMistakeReview(z.mistake.id, false);
+    z.done = true; z.found = false;
     const best = z.mistake.best;
-    S.arrows = [{ from: best.slice(0, 2), to: best.slice(2, 4), kind: 'good' }];
+    S.arrows = [...S.arrows.filter((a) => a.kind === 'bad'), { from: best.slice(0, 2), to: best.slice(2, 4), kind: 'good' }];
+    S.hint = null;
     render();
     puzzleButtons();
-    pzStatus('', `<b>Best was ${esc(uciToSan(S.game.fen(), best))}.</b> This one comes back tomorrow.`);
+    pzStatus('', `<b>Best was ${esc(uciToSan(z.mistake.fen, best))} (green arrow).</b> ${z.retry ? '' : 'Back tomorrow. '}Try again to play it yourself.`);
     updateHud();
     refreshChips();
+    mistakeLines(best);
     return;
   }
   puzzleFailed();
@@ -2766,8 +2832,7 @@ function showSolution() {
       S.busy = false;
       z.done = true;
       puzzleButtons();
-      if (z.p.lesson) danyaReveal('That was the move.');
-      else pzStatus('', '<b>That was the solution.</b> Step back through it with the arrow keys, or press Enter for the next puzzle.');
+      pzStatus('', '<b>That was the solution.</b> Step back through it with the arrow keys, or press Enter for the next puzzle.');
       refreshChips();
       return;
     }
@@ -2786,13 +2851,13 @@ function showHint() {
   S.hint = target.slice(0, 2);
   if (z.mistake) z.failed = true; else puzzleFailed();
   render();
-  pzStatus('', `<b>Hint:</b> move the highlighted piece. ${z.mistake ? 'Hinted fixes come back tomorrow.' : z.p.lesson ? '' : 'Hints count as a miss for your rating.'}`);
+  pzStatus('', `<b>Hint:</b> move the highlighted piece. ${z.mistake ? (z.retry ? '' : 'Hinted fixes come back tomorrow.') : z.practice ? '' : 'Hints count as a miss for your rating.'}`);
 }
 
 async function onMistakeMove(mv, fenBefore) {
   const z = S.pz, m = z.mistake;
   const uci = mv.from + mv.to + (mv.promotion || '');
-  let ok = uci === m.best;
+  let ok = uci === m.best, reply = null;
   const ep = S.epoch;
   if (!ok) {
     S.busy = true;
@@ -2802,6 +2867,7 @@ async function onMistakeMove(mv, fenBefore) {
     try {
       const v = await judge(fenBefore, S.game.fen(), mv);
       ok = v.loss <= 8;
+      reply = v.replySan;
     } catch { ok = false; }
     if (ep !== S.epoch) return;
     z.pending = null;
@@ -2811,17 +2877,23 @@ async function onMistakeMove(mv, fenBefore) {
     z.done = true;
     S.hint = null;
     S.flash = { sq: mv.to, kind: 'good' };
-    if (uci !== m.best) S.arrows = [{ from: m.best.slice(0, 2), to: m.best.slice(2, 4), kind: 'alt' }];
+    if (uci !== m.best) S.arrows = [...S.arrows.filter((a) => a.kind === 'bad'), { from: m.best.slice(0, 2), to: m.best.slice(2, 4), kind: 'alt' }];
+    z.found = true;
     render();
     sfx('good');
-    recordMistakeReview(m.id, !z.failed);
-    const days = INTERVALS[m.box];
-    pzStatus('ok', z.failed ? '<b>Got it on a retry.</b> It comes back tomorrow.'
-      : `<b>Fixed.</b> ${uci === m.best ? 'That is the engine move.' : 'Stockfish agrees that works too (blue arrow: its first choice).'} Next review in ${days} day${days > 1 ? 's' : ''}.`);
-    if (!z.failed) addXp(15, 'Mistake fixed');
+    const how = uci === m.best ? 'The engine move.' : "That works too; blue arrow = Stockfish's first choice.";
+    if (z.retry) pzStatus('ok', `<b>Fixed.</b> ${how}`);
+    else {
+      recordMistakeReview(m.id, !z.failed);
+      const days = INTERVALS[m.box];
+      pzStatus('ok', z.failed ? '<b>Got it after a miss.</b> It comes back tomorrow.'
+        : `<b>Fixed.</b> ${how} Back in ${days} day${days > 1 ? 's' : ''}.`);
+      if (!z.failed) addXp(15, 'Mistake fixed');
+    }
     puzzleButtons();
     updateHud();
     refreshChips();
+    mistakeLines(uci);
     return;
   }
   sfx('bad');
@@ -2831,13 +2903,118 @@ async function onMistakeMove(mv, fenBefore) {
   S.viewPly = null;
   render();
   puzzleButtons();
-  pzStatus('bad', '<b>Still not the move.</b> Look for checks, captures and threats first.');
+  pzStatus('bad', `<b>Still not the move.</b> ${reply ? `Stockfish would answer ${esc(mv.san)} with ${esc(reply)}. ` : ''}Look for checks, captures and threats first.`);
 }
+
+// ------------------------------------------------------------ My collection ---
+// Puzzles and mistakes you star are copied into P.data.collection, so they stay even after the
+// mistake deck trims or reschedules the original. Replaying one never touches rating, XP or schedule.
+function coll() { return (P.data.collection ||= []); }
+function collKeyNow() { return S.pz.p ? `p:${S.pz.p.id}` : S.pz.mistake ? `m:${S.pz.mistake.id}` : null; }
+function isSaved(key) { return coll().some((c) => c.key === key); }
+function starSvg() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>'; }
+
+function mistakeSnap(m) {
+  mistakeGame(m);   // fills in the lead-in moves when the game can still be found
+  const { id, fen, best, played, cls, ctx, date } = m;
+  return { id, fen, best, played, cls, ctx: ctx || null, date };
+}
+
+function toggleSaved(key, item) {
+  const list = coll(), i = list.findIndex((c) => c.key === key);
+  if (i >= 0) list.splice(i, 1);
+  else list.unshift({ key, at: today(), ...item });
+  save();
+  updateHud();
+  syncStar();
+  renderColl();
+  return i < 0;
+}
+
+function starCurrent() {
+  const z = S.pz, key = collKeyNow();
+  if (!key) return;
+  const item = z.p
+    ? { kind: 'puzzle', p: { id: z.p.id, pgn: z.p.pgn, solution: z.p.solution, rating: z.p.rating, themes: z.p.themes || [], theme: z.p.theme } }
+    : { kind: 'mistake', m: mistakeSnap(z.mistake) };
+  const added = toggleSaved(key, item);
+  toast(added ? '<b>Saved</b>to My collection' : '<b>Removed</b>from My collection');
+}
+
+function syncStar() {
+  const key = S.tab === 'puzzles' && collKeyNow(), on = !!key && isSaved(key);
+  const b = $('#pz-star');
+  b.classList.toggle('hidden', !key);
+  b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', String(on));
+  b.title = on ? 'Saved in My collection (click to remove)' : 'Save to My collection';
+}
+$('#pz-star').addEventListener('click', starCurrent);
+
+function themeLabel(t) { return $(`#pz-theme option[value="${t}"]`)?.textContent || t.replace(/([A-Z])/g, ' $1').toLowerCase(); }
+function collRows() {   // what the list shows under the current filter
+  const f = S.pz.cf || 'all';
+  if (f === 'deck') return P.data.mistakes.map((m) => ({ key: `m:${m.id}`, kind: 'mistake', m, deck: true }));
+  return coll().filter((c) => f === 'all' || c.kind === f);
+}
+
+function renderColl() {
+  const box = $('#pz-coll');
+  box.classList.toggle('hidden', S.pz.src !== 'collection');
+  if (S.pz.src !== 'collection') return;
+  const f = S.pz.cf || 'all';
+  box.querySelectorAll('[data-cf]').forEach((b) => b.classList.toggle('active', b.dataset.cf === f));
+  const rows = collRows();
+  const star = (key, on) => `<button class="coll-star${on ? ' on' : ''}" data-cstar="${esc(key)}" aria-pressed="${on}" title="${on ? 'Remove from' : 'Add to'} My collection">${starSvg()}</button>`;
+  $('#coll-list').innerHTML = rows.length ? rows.map((c) => {
+    const title = c.kind === 'puzzle'
+      ? `Puzzle · rated ${Number(c.p.rating) || '?'}`
+      : `${esc(c.m.played)}<span class="tag ${esc(c.m.cls)}">${TAG_MARK[c.m.cls] || ''}</span>`;
+    const sub = c.kind === 'puzzle'
+      ? esc((c.p.themes || []).filter((x) => !/^(short|long|veryLong|oneMove|middlegame|opening|endgame|master|masterVsMaster|superGM|advantage|crushing|equality|mate)$/.test(x)).slice(0, 3).map(themeLabel).join(', ') || 'Lichess puzzle')
+      : `Your game, ${esc(c.m.date)}`;
+    const cur = c.key === collKeyNow() ? ' cur' : '';
+    return `<div class="coll-row${cur}"><button class="coll-play" data-cplay="${esc(c.key)}"><span class="coll-kind ${c.kind}">${c.kind === 'puzzle' ? 'Puzzle' : 'Mistake'}</span>` +
+      `<span class="coll-title">${title}</span><span class="coll-sub">${sub}</span></button>${star(c.key, c.deck ? isSaved(c.key) : true)}</div>`;
+  }).join('') : `<p class="coll-empty">${f === 'deck' ? 'No mistakes yet. Every mistake or blunder from your games lands here.'
+    : 'Nothing saved yet. Press the star next to the board on any puzzle or mistake, or open <b>Add mistakes</b> to pick from your whole deck.'}</p>`;
+}
+
+function loadCollection(ep) {
+  const z = S.pz, rows = collRows();
+  if (!rows.length) {
+    z.collKey = null;
+    S.game = new Chess();
+    render();
+    puzzleButtons();
+    renderColl();
+    pzStatus('', (z.cf || 'all') === 'deck' ? '<b>Your mistake deck is empty.</b>' : '<b>My collection is empty.</b> Star puzzles and mistakes to keep them here.');
+    return;
+  }
+  let it = z.collPick && rows.find((r) => r.key === z.collPick);
+  if (!it) { const i = rows.findIndex((r) => r.key === z.collKey); it = rows[(i + 1) % rows.length]; }
+  z.collPick = null;
+  z.collKey = it.key;
+  if (it.kind === 'mistake') startMistake(it.m, true, '');
+  else setupPuzzle(it.p, ep, true);
+  renderColl();
+}
+
+$('#pz-coll').addEventListener('click', (e) => {
+  const f = e.target.closest('[data-cf]'), st = e.target.closest('[data-cstar]'), pl = e.target.closest('[data-cplay]');
+  if (f) { S.pz.cf = f.dataset.cf; S.pz.collKey = null; loadPuzzle(); return; }
+  if (st) {
+    const key = st.dataset.cstar, m = key.startsWith('m:') && P.data.mistakes.find((x) => `m:${x.id}` === key);
+    const saved = coll().find((c) => c.key === key);
+    toggleSaved(key, saved || (m ? { kind: 'mistake', m: mistakeSnap(m) } : null));
+    return;
+  }
+  if (pl) { S.pz.collPick = pl.dataset.cplay; loadPuzzle(); }
+});
 
 $('#pz-next').addEventListener('click', loadPuzzle);
 $('#pz-hint').addEventListener('click', showHint);
 $('#pz-solution').addEventListener('click', showSolution);
-$('#pz-danya').addEventListener('change', loadPuzzle);
 $('#walk-family').addEventListener('click', () => {
   S.eloAt = { id: `walk-${S.family.topic || S.family.id}` };
   switchTab('elo');
@@ -2856,14 +3033,6 @@ for (const [type, pane] of [['chess:open-plan', 'plan'], ['chess:open-train', 't
 }
 // A walkthrough without an opening family ends with a game against the engine from its first moves.
 document.addEventListener('chess:play-from', (e) => startPlayFrom(e.detail.moves.split(' '), e.detail.side));
-$('#danya-family').addEventListener('click', () => {
-  S.pz.src = 'danya';
-  document.querySelectorAll('[data-psrc]').forEach((x) => x.classList.toggle('active', x.dataset.psrc === 'danya'));
-  $('#pz-danya').value = S.family.topic || S.family.id;
-  $('#pz-lesson').classList.add('hidden');
-  switchTab('puzzles');
-  loadPuzzle();
-});
 $('#pz-theme').addEventListener('change', () => { S.pz.next = null; $('#pz-lesson').classList.add('hidden'); loadPuzzle(); });
 document.querySelectorAll('[data-psrc]').forEach((b) => b.addEventListener('click', () => {
   S.pz.src = b.dataset.psrc;
@@ -3394,6 +3563,11 @@ async function togglePeek() {
   syncPeek();
 }
 
+// The moves (up to 8 plies) before ply n of a verbose history, so a deck entry can replay its lead-in
+function ctxOf(h, n) {
+  const from = Math.max(0, n - 8);
+  return n > 0 && h[from] ? { fen: h[from].before, moves: h.slice(from, n).map((x) => x.san) } : null;
+}
 let judging = Promise.resolve();
 function waitForJudging() { return judging.catch(() => {}); }
 
@@ -3409,7 +3583,7 @@ async function onPlayMove(mv, fenBefore) {
     losses[ply] = v.loss;
     verdicts[ply] = v;
     if (['inaccuracy', 'mistake', 'blunder'].includes(v.cls)) tags[ply] = v.cls;
-    if ((v.cls === 'mistake' || v.cls === 'blunder') && v.bestUci) addMistake({ fen: fenBefore, best: v.bestUci, played: v.label, cls: v.cls });
+    if ((v.cls === 'mistake' || v.cls === 'blunder') && v.bestUci) addMistake({ fen: fenBefore, best: v.bestUci, played: v.label, cls: v.cls, ctx: ctxOf(game.history({ verbose: true }), ply) });
     return v;
   });
   judging = p;
@@ -3880,8 +4054,6 @@ async function buildContext() {
     const p = g.history().length - 1;
     if (S.whatIf) out.push(`The student is trying a move OFF the line: ${moveLabel(S.whatIf.base, S.whatIf.sans[0])} instead of the line's ${S.whatIf.base < o.moves.length ? moveLabel(S.whatIf.base, o.moves[S.whatIf.base]) : '(line ended)'}. Explain concretely why it is worse (or fine), using the Stockfish lines below.`);
     else if (S.omode === 'study' && p >= 0 && p < o.moves.length) out.push(`Study commentary on the last move ${moveLabel(p, o.moves[p])}: ${o.notes[p]} ${STUDY[o.id]?.why?.[p] || ''}`);
-    const lib = styleLib(), dn = lib?.openings[f.topic || f.id];
-    if (dn?.length) out.push(`${lib.short}'s advice on this opening (from the lesson notes): ${dn.map((x) => x.text).join(' ')}`);
     if (S.section === MG.id) out.push(`The student is reading this opening's MIDDLEGAME section. ${planText(o, mySide(o))}`);
   } else if (S.tab === 'play') {
     out.push(`Mode: practice game vs Stockfish (${oppLabel()}). Student plays ${colorName(S.playColor)}.`);

@@ -14,6 +14,8 @@ export const MARK = { brilliant: '!!', great: '!', best: '★', excellent: '✓'
 const KEY = new Set(['brilliant', 'great', 'inaccuracy', 'mistake', 'miss', 'blunder']);
 const GRAPH_DOTS = new Set(['brilliant', 'great', 'mistake', 'miss', 'blunder']);
 const DECK = new Set(['miss', 'mistake', 'blunder']);
+// Up to 8 plies before ply n, so the mistake deck can replay how the game got there
+const leadIn = (moves, n) => { const f = Math.max(0, n - 8); return n > 0 && moves[f] ? { fen: moves[f].before, moves: moves.slice(f, n).map((x) => x.san) } : null; };
 const posKey = (fen) => fen.split(' ').slice(0, 4).join(' ');
 const who = (h, side) => (h[side] && h[side] !== '?' ? h[side] : side);   // a game with no player names says White and Black
 
@@ -289,7 +291,7 @@ export function createReview({ S, $, esc, render, syncTools, runAnalysis, setVie
     });
     if (P.data.games.some((g) => g.id === game.id)) recordGame({ id: game.id, acc: sum[you].acc });
     for (const m of moments) {
-      if (DECK.has(m.cls) && m.best) addMistake({ fen: m.fen, best: m.best, played: m.label, cls: m.cls });
+      if (DECK.has(m.cls) && m.best) addMistake({ fen: m.fen, best: m.best, played: m.label, cls: m.cls, ctx: leadIn(game.moves, m.ply) });
     }
   }
 

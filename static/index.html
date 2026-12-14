@@ -6,6 +6,7 @@
 <title>Chess Coach</title>
 <link rel="icon" href="pieces/wN.svg">
 <link rel="stylesheet" href="style.css">
+<script src="local-backup.js"></script>
 <script>
   // Apply the saved theme before first paint so there is no flash.
   try { const t = localStorage.getItem('chess-coach-theme'); if (t && t !== 'system') document.documentElement.dataset.theme = t; } catch {}
@@ -149,8 +150,12 @@
       <button class="tool" id="btn-reset" title="Start this line, game, or board over"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Restart</button>
       <!-- Puzzles only: the puzzle's own actions take the toolbar -->
       <div class="pz-actions">
+        <button class="tool icon-tool hidden" id="pz-back" aria-label="Back one move" title="Back one move (Left arrow)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6l-8 6 8 6z"/></svg>Back</button>
+        <button class="tool icon-tool hidden" id="pz-fwd" aria-label="Forward one move" title="Forward one move (Right arrow)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l8 6-8 6z"/></svg>Forward</button>
         <button class="tool" id="pz-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></svg>Hint</button>
         <button class="tool" id="pz-solution"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Show solution</button>
+        <button class="tool hidden" id="pz-retry" title="Set the mistake up again (no XP, no change to its schedule)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Try again</button>
+        <button class="tool icon-tool star-tool hidden" id="pz-star" aria-pressed="false" aria-label="Save to My collection" title="Save to My collection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>Save</button>
         <span class="spacer"></span>
         <button class="tool primary next-btn" id="pz-next"><span class="lbl">Next puzzle</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
       </div>
@@ -185,7 +190,6 @@
             <div id="pop-body" class="pop-body"></div>
           </details>
           <button id="walk-family" class="hidden">Watch the London start to finish</button>
-          <button id="danya-family" class="hidden">Danya's puzzles for this opening</button>
           <details class="masters" id="masters">
             <summary>From the masters</summary>
             <ul id="masters-list"></ul>
@@ -241,15 +245,21 @@
         <div class="field"><span class="eyebrow">Source</span>
           <div class="seg" role="radiogroup" aria-label="Puzzle source">
             <button class="seg-btn active" data-psrc="lichess">Lichess</button>
-            <button class="seg-btn" data-psrc="danya">Danya's openings</button>
             <button class="seg-btn" data-psrc="mistakes">My mistakes <span id="mistake-count" class="count"></span></button>
+            <button class="seg-btn" data-psrc="collection" title="Puzzles and mistakes you starred">My collection <span id="coll-count" class="count"></span></button>
             <button class="seg-btn" data-psrc="judge" title="Look at a position and say who stands better">Who is better?</button>
           </div>
         </div>
         <div id="pz-lesson" class="note hidden"></div>
-        <label class="field hidden" id="pz-danya-field"><span class="eyebrow">Opening</span>
-          <select id="pz-danya"></select>
-        </label>
+        <div id="pz-coll" class="coll hidden">
+          <div class="seg coll-filter" role="radiogroup" aria-label="Show">
+            <button class="seg-btn active" data-cf="all">All</button>
+            <button class="seg-btn" data-cf="puzzle">Puzzles</button>
+            <button class="seg-btn" data-cf="mistake">Mistakes</button>
+            <button class="seg-btn" data-cf="deck" title="Every mistake in your deck: star one to add it">Add mistakes</button>
+          </div>
+          <div id="coll-list" class="coll-list"></div>
+        </div>
         <div class="field" id="pz-theme-field"><span class="eyebrow" id="pz-theme-label">Theme</span>
           <div class="theme-chips" id="pz-chips" role="radiogroup" aria-labelledby="pz-theme-label"></div>
           <!-- the chips drive this select; app.js reads its value -->

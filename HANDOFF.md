@@ -9,7 +9,7 @@ Laptop app = `server.py` on port 8765; the coach is Claude through Claude Code (
 
 ## How to run it
 
-Double-click `start-chess.cmd` (starts `server.py` without a console, opens an Edge app window). Manual: `py server.py`, then http://127.0.0.1:8765.
+Start menu > Chess Coach (desktop app, `app/chess_app.py`, see HOW_IT_WORKS "The desktop app"). Older way: double-click `start-chess.cmd` (starts `server.py` without a console, opens an Edge app window). Manual: `py server.py`, then http://127.0.0.1:8765.
 
 ## How to verify it works
 

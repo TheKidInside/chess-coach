@@ -25,6 +25,7 @@ function fresh() {
     openings: {},                              // id -> {runs, clean, box, due}
     puzzles: { rating: 1200, solved: 0, failed: 0, run: 0, bestRun: 0, history: [], seen: [] },
     mistakes: [],                              // {id, fen, best, played, label, cls, date, box, due}
+    collection: [],                            // My collection, newest first: {key, kind: puzzle|mistake, at, p | m}
     games: [],                                 // newest first
     reviews: [],                               // reviewed games, newest first: moments + patterns, see saveReview
     settings: { sound: true, theme: 'system', coachOpen: true, coachStyle: 'standard', repOpen: true, elo: 1500, color: 'w', coach: true, statsBand: -1 },

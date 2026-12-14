@@ -443,7 +443,7 @@ export function createLearn(h) {
       cta = `<button class="lr-btn primary" data-act="step" data-i="${Math.min(pr.cur, 4)}">${pr.cur >= 5 ? 'Review it' : pr.count === 0 ? 'Start the lesson' : `Continue: ${esc(STEPS[pr.cur].name)}`}</button>`;
     }
     return `<section class="lr-panel" aria-labelledby="lr-sel">
-      <div class="lr-panel-board">${board(fenOf(n.prefix), { flip: c.side === 'b', size: 260, marks: n.marks })}<span class="mono">${esc(moveText(n.prefix))}</span></div>
+      <div class="lr-panel-board">${board(fenOf(n.prefix), { flip: c.side === 'b', size: 340, marks: n.marks })}<span class="mono">${esc(moveText(n.prefix))}</span></div>
       <div class="lr-panel-body"><span class="lr-eyebrow">${esc(path)}</span>
         <div class="lr-panel-title"><h2 id="lr-sel">${esc(n.title)}</h2><span class="muted">${n.share != null ? `${pct(n.share)} of ${esc(c.name)} games · ` : ''}${n.lines.length} line${n.lines.length === 1 ? '' : 's'} · ${traps}</span></div>
         <p class="muted">${esc(n.blurb)}</p>${steps}

@@ -39,6 +39,7 @@ if HEADLESS:
 STATIC = ROOT / "static"
 DATA = Path(os.environ.get("CHESS_DATA_DIR") or ROOT / "data")
 PROFILE = DATA / "profile.json"
+LOCAL_BACKUP = DATA / "local-backup.json"   # the page's browser-storage keys (static/local-backup.js)
 PROFILE_MAX = 50_000_000   # bytes; the game log has no cap, and a game is under 1 KB
 PUZZLE_DIFFICULTY = {"easiest", "easier", "normal", "harder", "hardest"}
 PUZZLE_ANGLE = re.compile(r"^[A-Za-z0-9]{1,40}$")
@@ -430,6 +431,11 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(200, {"ok": True})
         if self.path == "/api/profile":
             return self._json(200, read_profile())
+        if self.path == "/api/local-backup":
+            try:
+                return self._json(200, json.loads(LOCAL_BACKUP.read_text(encoding="utf-8")))
+            except (OSError, ValueError):
+                return self._json(200, {})
         if self.path.startswith("/api/puzzle"):
             q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             try:
@@ -455,6 +461,16 @@ class Handler(SimpleHTTPRequestHandler):
                 if not isinstance(body, dict) or body.get("v") != 1:
                     return self._json(400, {"error": "bad profile"})
                 write_profile(body)
+                return self._json(200, {"ok": True})
+
+            if self.path == "/api/local-backup":   # static/local-backup.js: the page's 'chess-coach-*' storage keys
+                if not isinstance(body, dict) or not all(
+                        isinstance(k, str) and k.startswith("chess-coach-") and isinstance(v, str) for k, v in body.items()):
+                    return self._json(400, {"error": "bad backup"})
+                DATA.mkdir(parents=True, exist_ok=True)
+                tmp = LOCAL_BACKUP.with_suffix(".tmp")
+                tmp.write_text(json.dumps(body), encoding="utf-8")
+                tmp.replace(LOCAL_BACKUP)
                 return self._json(200, {"ok": True})
 
             if self.path == "/api/analyse":

@@ -1992,6 +1992,7 @@ button.lr-pill[aria-disabled="true"] { cursor: default; opacity: .7; }
 .lr-node.new .lr-dots span { background: var(--line); }
 .lr-panel { display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch; background: var(--surface); border: 2px solid #f0c43c; border-radius: 20px; padding: 20px; }
 .lr-panel-board { flex: none; display: flex; flex-direction: column; gap: 10px; }
+.lr-panel-board .lr-board { width: var(--rb); max-width: 100%; }   /* a % width inside this shrink-to-fit column collapsed the board to the width of its move text */
 .lr-panel-board .mono { font-size: 13px; }
 .lr-panel-body { flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .lr-panel-body > p { margin: 0; font-size: 15px; max-width: 760px; }
@@ -2088,7 +2089,7 @@ button.lr-pill[aria-disabled="true"] { cursor: default; opacity: .7; }
   .lr-gpill { flex: none; flex-direction: row; justify-content: space-between; align-items: baseline; width: 100%; }
   .lr-node { width: calc(50% - 4px) !important; }
   .lr-panel { padding: 14px; }
-  .lr-panel-board .lr-board { --rb: min(260px, calc(100vw - 64px)) !important; }
+  .lr-panel-board .lr-board { --rb: min(340px, calc(100vw - 64px)) !important; }
   .lr-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lr-lines { max-width: none; order: 3; }
   .lr-stepboard { width: 100%; align-items: center; }
@@ -2108,3 +2109,39 @@ button.lr-pill[aria-disabled="true"] { cursor: default; opacity: .7; }
   .lr-steprow { gap: 14px; }
 }
 @media (max-width: 960px) { .lr-stepboard .lr-board { --rb: min(480px, calc(100vw - 32px), 48svh) !important; } .lr-li, .lr-chip { min-height: 44px; } }
+
+/* Mistake deck: the lines after a fix */
+.mx-lines { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.mx-line { display: flex; flex-direction: column; align-items: stretch; gap: 4px; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; }
+.mx-line:hover { border-color: var(--line-2); }
+.mx-line.active { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.mx-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; font-size: 13px; }
+.mx-moves { font-size: 13px; line-height: 1.5; color: var(--muted); white-space: normal; }
+.mx-tip, .mx-wait { margin: 0; font-size: 12px; color: var(--muted); }
+/* Puzzle prompt card: never squeezed by the board column, so a two-line status can't run into the title */
+body[data-tab="puzzles"] .board-head { flex-shrink: 0; align-content: center; }
+.pz-side { display: grid; place-items: center; overflow: hidden; }
+.pz-side img { width: 30px; height: 30px; }
+.pz-side.w, .pz-side.b { background: var(--surface-2); border-color: var(--line-2); }
+.pz-actions .icon-tool { width: 44px; padding: 0; gap: 0; font-size: 0; justify-content: center; }
+/* the status gets the card's full width under the title, so it rarely needs a second line */
+body[data-tab="puzzles"] .board-head { grid-template-areas: "side title rated" "side status status"; }
+/* My collection */
+.seg[aria-label="Puzzle source"] { flex-wrap: wrap; }
+.seg[aria-label="Puzzle source"] .seg-btn { flex: 1 1 40%; }
+.star-tool.on svg { fill: #e3a008; stroke: #e3a008; }
+.coll { display: flex; flex-direction: column; gap: 10px; }
+.coll-filter .seg-btn { padding: 6px 6px; font-size: 13px; }
+.coll-list { display: flex; flex-direction: column; gap: 6px; max-height: 340px; overflow-y: auto; padding-right: 2px; }
+.coll-row { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.coll-row.cur { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.coll-play { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr; grid-template-areas: "kind title" "kind sub"; column-gap: 10px; align-items: center; text-align: left; padding: 8px 10px; border: none; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+.coll-kind { grid-area: kind; font: 600 11px var(--f-mono); text-transform: uppercase; letter-spacing: .04em; padding: 3px 6px; border-radius: 6px; background: var(--surface-2); color: var(--muted); }
+.coll-kind.mistake { color: var(--bad-ink); background: var(--bad-bg); }
+.coll-title { grid-area: title; font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.coll-title .tag { margin-left: 2px; }
+.coll-sub { grid-area: sub; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.coll-star { flex: none; width: 44px; border: none; background: none; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+.coll-star svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.coll-star.on svg { fill: #e3a008; stroke: #e3a008; }
+.coll-empty { margin: 0; font-size: 13px; color: var(--muted); }
